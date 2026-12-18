@@ -75,7 +75,7 @@ jobs:
 
           IDENTITIES="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH")"
           echo "$IDENTITIES"
-          echo "$IDENTITIES" | grep -q "Developer ID Application:"
+          grep -q "Developer ID Application:" <<<"$IDENTITIES"
 
       - name: Verify iOS Apple Development certificate & password
         env:
@@ -117,7 +117,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
 
           IDENTITIES="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH")"
-          echo "$IDENTITIES" | grep -q "Apple Development:"
+          grep -q "Apple Development:" <<<"$IDENTITIES"
           echo "Apple Development signing identity ready"
 
       - name: Verify App Store Connect API key with notarytool
@@ -197,7 +197,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
 
           IDENTITIES="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH")"
-          echo "$IDENTITIES" | grep -q "Apple Development:"
+          grep -q "Apple Development:" <<<"$IDENTITIES"
           echo "Apple Development signing identity ready"
       - name: Archive & upload iOS build to TestFlight
         env:

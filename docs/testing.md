@@ -19,10 +19,11 @@ A Gooko session's `TMPDIR` has a `:` in it, which splits a `PATH` entry: tests p
 ## CI layout
 
 - **`.github/workflows/ci.yml`**:
-  - `verify-static`, `verify-unit` (two shards) and `verify-e2e-tear` (`ubuntu-latest`): run on every push to `main` and every PR (including while private) — `pnpm check`, `pnpm licenses:check`, base-commit `scripts/guard-tests.mjs` and `gitleaks`; the unit tests; `pnpm test:e2e` and `pnpm test:tear`.
-  - `verify-macos-only`, `app` and `ios` (macOS runners): manual while private, path-filtered once public. The `changes` job asks `scripts/verify-changed.mjs --github-output` which of them a pull request's paths turn on.
-  - `ci-gate`: single required status check aggregating all triggered jobs (and the path filter).
-- **`.github/workflows/nightly.yml`** (`ubuntu-latest`): extended `PBT_PROFILE=nightly` (1,000 cases/property), 2,000-run PCT Tear MBT, and Stryker mutation baseline.
+  - `Plan` (`ubuntu-slim`): asks `scripts/verify-changed.mjs --github-output` which macOS jobs the changed paths call for. A pull request is compared with its base, a push to `main` with the commit `main` was on before; a manual run runs everything.
+  - `Static checks`, `Unit tests (1/2, 2/2)` and `E2E and model tests` (`ubuntu-latest`): every push to `main` and every PR — `pnpm check`, `pnpm licenses:check`, the base commit's `scripts/guard-tests.mjs` and `gitleaks`; the unit tests; `pnpm test:e2e` and `pnpm test:tear`.
+  - `macOS tests and desktop app` (`macos-26`) and `iOS tests` (`xcode-27`): only when the plan turns them on. The iOS job runs `scripts/ios-test.sh` one test at a time with Xcode's compilation cache; caches are saved from `main` only.
+  - `CI result`: the single required status check, passing when every job that ran passed.
+- **`.github/workflows/nightly.yml`** (`ubuntu-latest`): extended `PBT_PROFILE=nightly` (1,000 cases/property), 2,000-run PCT Tear MBT, and Stryker mutation baseline. The schedule skips it when `main` has no commit from the last day.
 
 ## Live spikes (host Mac only, manual before release)
 

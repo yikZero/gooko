@@ -1,7 +1,7 @@
 # Nightly deep verification on Ubuntu: extended Tear PBT (1000 cases/property), extended Tear MBT (2000 runs, PCT
 # schedule), and Stryker mutation baseline for the 5 highest-risk modules.
-# Runs on schedule once public, and on demand via workflow_dispatch at any time.
-name: Nightly Verification
+# The schedule runs it only when main has a commit from the last day; a manual run always runs it.
+name: Nightly
 
 on:
   schedule:
@@ -16,8 +16,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deep-verify:
+  fresh:
+    name: Anything new
     if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: check
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 25 hours: the newest commit of main, with an hour of slack for a late schedule.
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$EVENT" != "schedule" ] || [ "$age" -lt 90000 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has not changed for $(( age / 3600 )) h: nothing new to verify"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deep-verify:
+    name: Deep verification
+    needs: fresh
+    if: ${{ needs.fresh.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -38,7 +63,8 @@ jobs:
           # Tear runs the models in Bun; node:sqlite needs a Bun that has it (1.3.11 does not).
           bun-version: 1.4.5
       # run_with_secrets runs commands in /bin/zsh, as on the Mac that hosts the server.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
+      - name: Install zsh
+        run: sudo apt-get install -y --no-install-recommends zsh || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh; }
       - run: pnpm install --frozen-lockfile
       - name: Nightly PBT & unit tests (1000 cases per property)
         env:
