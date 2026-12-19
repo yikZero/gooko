@@ -1,6 +1,6 @@
 # Deep verification on Ubuntu, beyond what CI runs per change (docs/testing.md, "CI layout"):
-# - Every night main has a new commit: unit tests at 1,000 cases per property, the real-Pi e2e tests, 2,000-run Tear
-#   model exploration, and a secret scan of the whole history.
+# - Every night main is at a commit no nightly run has verified yet: unit tests at 1,000 cases per property, the
+#   real-Pi e2e tests, 2,000-run Tear model exploration, and a secret scan of the whole history.
 # - Once a week: the Stryker mutation baseline of the 5 highest-risk modules (2,500+ mutants, about an hour).
 # A manual run runs the nightly part, and the mutation baseline when asked. A failure opens an issue, or comments on
 # the one still open.
@@ -38,20 +38,22 @@ jobs:
     if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
+    permissions:
+      actions: read # this workflow's earlier runs
     outputs:
       nightly: ${{ steps.plan.outputs.nightly }}
       mutation: ${{ steps.plan.outputs.mutation }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - id: plan
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           MUTATION_INPUT: ${{ inputs.mutation }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ]; then
             echo "nightly=true" >> "$GITHUB_OUTPUT"
             echo "mutation=$MUTATION_INPUT" >> "$GITHUB_OUTPUT"
@@ -62,14 +64,24 @@ jobs:
             echo "mutation=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # 25 hours: the newest commit of main, with an hour of slack for a late schedule.
-          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
           echo "mutation=false" >> "$GITHUB_OUTPUT"
-          if [ "$age" -lt 90000 ]; then
-            echo "nightly=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "main has not changed for $(( age / 3600 )) h: nothing new to verify"
+          # The commit the last successful nightly verified (a run whose nightly jobs ran, not a skipped or a
+          # mutation-only one). The commit's own date says nothing: an old commit can reach main late.
+          verified=""
+          while read -r id sha; do
+            passed="$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" \
+              --jq '.jobs[] | select(.name == "Unit tests, 1,000 cases per property" and .conclusion == "success") | .id')"
+            if [ -n "$passed" ]; then
+              verified="$sha"
+              break
+            fi
+          done < <(gh api "repos/$GH_REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&status=success&per_page=30" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')
+          if [ "$verified" = "$GITHUB_SHA" ]; then
+            echo "main is still at $GITHUB_SHA, which a nightly run has verified: nothing new"
             echo "nightly=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "nightly=true" >> "$GITHUB_OUTPUT"
           fi
 
   property-tests:

@@ -34,6 +34,8 @@ test("verify:changed maps changed paths to the checks they call for, locally and
     [[".github/workflows/ci.yml"], ["verify"], { ios: true, macos_tests: true, desktop_app: true }],
     [["scripts/verify-changed.mjs"], ["verify", "macos"], { ios: true, macos_tests: true, desktop_app: true }],
     [[".github/actions/setup/action.yml"], ["verify"], { ios: true, macos_tests: true, desktop_app: true }],
+    // The pinned Node: what the tests run on and the desktop app ships.
+    [["mise.toml"], ["verify", "macos"], { macos_tests: true, desktop_app: true }],
     // A file is matched whole, a folder by its prefix.
     [["LICENSE.md", "srcs/protocol.ts", "src/protocol.ts.bak"], ["verify", "macos"], { macos_tests: true, desktop_app: true }],
   ];

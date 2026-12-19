@@ -48,7 +48,8 @@ const IOS = [
   "scripts/i18n.mjs",
 ];
 
-const ROOT_MANIFESTS = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"];
+/** Dependencies and the toolchain: mise.toml pins the Node that runs everything and that the desktop app ships. */
+const ROOT_MANIFESTS = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "mise.toml"];
 
 /** Changing the workflow or this table runs every path-filtered job. */
 const CI_ITSELF = [".github/workflows/ci.yml", ".github/actions/", "scripts/verify-changed.mjs"];
