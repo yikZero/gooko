@@ -38,6 +38,9 @@ STATE="$(xcrun simctl list devices -j | node -e '
 ' "$UDID")"
 if [ "$STATE" != "Booted" ]; then
   trap 'xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true' EXIT
+  # Boot now, while XcodeGen and the build run: a cold simulator takes minutes on a CI runner, and xcodebuild waits
+  # for one that is still booting. A boot that fails here is retried by xcodebuild itself.
+  xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
 fi
 
 cd "$IOS_DIR"

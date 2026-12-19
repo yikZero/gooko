@@ -18,12 +18,14 @@ A Gooko session's `TMPDIR` has a `:` in it, which splits a `PATH` entry: tests p
 
 ## CI layout
 
+- Every job sets up through `.github/actions/setup`: pnpm from `packageManager`, Node from `mise.toml` (the version development runs and the desktop app ships, not the newest one `engines.node` allows), then Bun and zsh when the job asks.
 - **`.github/workflows/ci.yml`**:
   - `Plan` (`ubuntu-slim`): asks `scripts/verify-changed.mjs --github-output` which macOS jobs the changed paths call for. A pull request is compared with its base, a push to `main` with the commit `main` was on before; a manual run runs everything.
-  - `Static checks`, `Unit tests (1/2, 2/2)` and `E2E and model tests` (`ubuntu-latest`): every push to `main` and every PR — `pnpm check`, `pnpm licenses:check`, the base commit's `scripts/guard-tests.mjs` and `gitleaks`; the unit tests; `pnpm test:e2e` and `pnpm test:tear`.
-  - `macOS tests and desktop app` (`macos-26`) and `iOS tests` (`xcode-27`): only when the plan turns them on. The iOS job runs `scripts/ios-test.sh` one test at a time with Xcode's compilation cache; caches are saved from `main` only.
-  - `CI result`: the single required status check, passing when every job that ran passed.
-- **`.github/workflows/nightly.yml`** (`ubuntu-latest`): extended `PBT_PROFILE=nightly` (1,000 cases/property), 2,000-run PCT Tear MBT, and Stryker mutation baseline. The schedule skips it when `main` has no commit from the last day.
+  - `Static checks`, `Unit tests (1/2, 2/2)` and `E2E and model tests` (`ubuntu-latest`): every push to `main` and every PR — `pnpm check`, `pnpm licenses:check`, the base commit's `scripts/guard-tests.mjs`, `gitleaks` over the new commits, and actionlint and zizmor over `.github`; the unit tests; `pnpm test:e2e` and `pnpm test:tear`.
+  - `macOS tests and desktop app` (`macos-26`) and `iOS tests` (`xcode-27`): only when the plan turns them on. The iOS job runs `scripts/ios-test.sh` one test at a time with Xcode's compilation cache (per Xcode build, saved from `main` only) and uploads the `.xcresult` when a test fails.
+  - `CI result`: the single required status check. It passes when every job passed, `macOS tests and desktop app` and `iOS tests` may be left out by the plan, and a cancelled run fails it.
+- **`.github/workflows/nightly.yml`** (`ubuntu-latest`), each part a job of its own: every night `main` has a new commit, the unit tests at `PBT_PROFILE=nightly` (1,000 cases/property), the real-Pi e2e tests, 2,000-run Tear models and a secret scan of the whole history; on Sundays the Stryker mutation baseline (about an hour). A scheduled failure opens an issue, or comments on the open one.
+- **`.github/dependabot.yml`**: one grouped pull request a month for the SHA-pinned actions, releases a week old at least. The pinned binaries the workflows download (gitleaks, actionlint, zizmor, XcodeGen) are bumped by hand, with their checksums.
 
 ## Live spikes (host Mac only, manual before release)
 

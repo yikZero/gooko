@@ -15,6 +15,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # Tests rebase and commit in throwaway repositories; a runner has no git identity of its own.
+  GIT_AUTHOR_NAME: ci
+  GIT_AUTHOR_EMAIL: ci@example.com
+  GIT_COMMITTER_NAME: ci
+  GIT_COMMITTER_EMAIL: ci@example.com
+
 concurrency:
   group: ci-${{ github.ref }}
   # A newer push to a pull request makes the older run moot; every commit on main is checked.
@@ -34,6 +41,9 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' }}
         with:
           fetch-depth: 0
+          # Every commit and tree, no file contents: `git diff --name-only` compares trees only.
+          filter: blob:none
+          persist-credentials: false
       # The runner's own Node (24) runs the script: it needs nothing installed.
       - id: filter
         shell: bash
@@ -65,12 +75,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - run: pnpm check
       - run: pnpm licenses:check
       - name: Test guard, as the base commit has it
@@ -85,21 +91,46 @@ jobs:
           else
             node scripts/guard-tests.mjs --base "${BASE}"
           fi
+      # The commits this run brings: a pull request's since its base, a push's since main's previous commit. Nightly
+      # scans the whole history.
       - name: Secret scan
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c
           tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
-          if [ "$EVENT" = "pull_request" ]; then
-            "$RUNNER_TEMP/gitleaks" git . --no-banner --redact --log-opts="${PR_BASE}..HEAD"
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            "$RUNNER_TEMP/gitleaks" git . --no-banner --redact --log-opts="${base}..HEAD"
           else
             "$RUNNER_TEMP/gitleaks" git . --no-banner --redact
           fi
+      # The workflows themselves: actionlint for mistakes, zizmor for unsafe patterns (template injection, persisted
+      # credentials, secrets outside an environment). Online, zizmor also checks each pinned SHA against its tag
+      # (impostor commits, a comment that names another version) and the actions' security advisories.
+      - name: Workflow lint
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/actionlint.tgz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+          curl -sSfL -o "$RUNNER_TEMP/zizmor.tgz" https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  $RUNNER_TEMP/zizmor.tgz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/zizmor.tgz" -C "$RUNNER_TEMP" zizmor
+          "$RUNNER_TEMP/actionlint" -config-file .github/actionlint.yaml
+          "$RUNNER_TEMP/zizmor" --min-severity low .github
 
   unit:
     name: Unit tests (${{ matrix.shard }}/2)
@@ -109,49 +140,29 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2]
-    env:
-      # Tests rebase and commit in throwaway repositories; a runner has no git identity of its own.
-      GIT_AUTHOR_NAME: ci
-      GIT_AUTHOR_EMAIL: ci@example.com
-      GIT_COMMITTER_NAME: ci
-      GIT_COMMITTER_EMAIL: ci@example.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: package.json
-          cache: pnpm
-      # run_with_secrets runs commands in /bin/zsh, as on the Mac that hosts the server. The image's package lists
-      # usually have zsh already; refreshing them (10-20 s) only when they do not.
-      - name: Install zsh
-        run: sudo apt-get install -y --no-install-recommends zsh || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh; }
-      - run: pnpm install --frozen-lockfile
-      - run: node --test --test-timeout=60000 --test-force-exit --test-shard=${{ matrix.shard }}/2 test/*.test.ts
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          zsh: "true"
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: node --test --test-timeout=60000 --test-force-exit --test-shard="$SHARD/2" test/*.test.ts
 
   e2e-models:
     name: E2E and model tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      GIT_AUTHOR_NAME: ci
-      GIT_AUTHOR_EMAIL: ci@example.com
-      GIT_COMMITTER_NAME: ci
-      GIT_COMMITTER_EMAIL: ci@example.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: package.json
-          cache: pnpm
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
         with:
-          # Tear runs the models in Bun; node:sqlite needs a Bun that has it (1.3.11 does not).
-          bun-version: 1.4.5
-      - name: Install zsh
-        run: sudo apt-get install -y --no-install-recommends zsh || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh; }
-      - run: pnpm install --frozen-lockfile
+          bun: "true"
+          zsh: "true"
       - run: pnpm test:e2e
       - run: pnpm test:tear
 
@@ -166,12 +177,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # No pnpm cache here: on this runner restoring it took 27 s and saving it 40 s, a fresh install 15 s.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: package.json
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      # No pnpm cache here: on this runner restoring it took 27 s and saving it 40 s, a fresh install 15 s.
+      - uses: ./.github/actions/setup
+        with:
+          pnpm-cache: "false"
       - name: macOS-only tests
         if: ${{ needs.plan.outputs.macos_tests == 'true' }}
         run: pnpm test:macos
@@ -217,20 +228,32 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 40
     env:
-      HOMEBREW_NO_AUTO_UPDATE: "1"
       # Xcode's compilation cache (DerivedData/CompilationCache.noindex): keyed on what goes into each compile, not on
       # file dates, so it hits after a fresh checkout. Only CI turns it on.
       CAS_PATH: apps/ios/DerivedData/CompilationCache.noindex
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Select the newest Xcode 27
+        id: xcode
         shell: bash
         run: |
           set -euo pipefail
           XCODE="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
           xcodebuild -version
-      - run: brew install xcodegen
+          # "27.2-27B52": the caches below are per Xcode build, so an image update starts a fresh one instead of
+          # carrying the old compiler's entries along forever.
+          echo "version=$(xcodebuild -version | awk 'NR==1{v=$2} NR==2{b=$3} END{print v "-" b}')" >> "$GITHUB_OUTPUT"
+      # A pinned release with its checksum, as gitleaks: faster than Homebrew, and the same version every time.
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Swift formatting (pnpm ios:lint)
         run: xcrun swift-format lint --strict --parallel --recursive apps/ios/Gooko apps/ios/GookoTests apps/ios/GookoNotificationService apps/ios/GookoPushShared
       # The newest cache main saved; entries are keyed on their inputs, so an old one is never wrong, only missed.
@@ -241,16 +264,27 @@ jobs:
           path: |
             apps/ios/DerivedData/SourcePackages
             ${{ env.CAS_PATH }}
-          key: ${{ runner.os }}-ios-xcode-${{ github.sha }}
+          key: ${{ runner.os }}-ios-xcode-${{ steps.xcode.outputs.version }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-ios-xcode-
+            ${{ runner.os }}-ios-xcode-${{ steps.xcode.outputs.version }}-
       # The same script as `pnpm verify:ios`, on a simulator of its own. One test at a time: the runner has three
       # cores, and in parallel the tests that time a reconnect or a race ran tens of seconds late.
       - name: Unit tests
         env:
           # A device type every Xcode 27 image has.
           GOOKO_TEST_SIM_TYPE: iPhone 17
-        run: scripts/ios-test.sh -parallel-testing-enabled NO COMPILATION_CACHE_ENABLE_CACHING=YES
+        run: >-
+          scripts/ios-test.sh -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/GookoTests.xcresult"
+          COMPILATION_CACHE_ENABLE_CACHING=YES
+      # What failed, with each test's output and the simulator's logs, instead of 3,000 lines of build log.
+      - name: Upload the test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-test-results
+          path: ${{ runner.temp }}/GookoTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Save the Swift packages and the compilation cache
         if: ${{ always() && github.ref == 'refs/heads/main' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -258,10 +292,11 @@ jobs:
           path: |
             apps/ios/DerivedData/SourcePackages
             ${{ env.CAS_PATH }}
-          key: ${{ runner.os }}-ios-xcode-${{ github.sha }}
+          key: ${{ runner.os }}-ios-xcode-${{ steps.xcode.outputs.version }}-${{ github.sha }}
 
   result:
-    # The one required check: passes when every job that ran passed (a job the plan left out counts as passed).
+    # The one required check: passes when every job ran and passed, except the two the plan may leave out. A cancelled
+    # run fails it too (always(), not !cancelled()): a skipped required check would count as passed.
     name: CI result
     runs-on: ubuntu-slim
     if: always()
@@ -273,7 +308,7 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"' <<<"$RESULTS")"
+          failed="$(jq -r 'to_entries[] | select(.value.result != "success" and (.value.result != "skipped" or (.key | IN("macos", "ios") | not))) | "\(.key)=\(.value.result)"' <<<"$RESULTS")"
           if [ -n "$failed" ]; then
             echo "Failed: $failed"
             exit 1
