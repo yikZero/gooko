@@ -239,7 +239,12 @@ struct AppStateBackgroundTests {
         fixture.appState.handleSceneActive()
         #expect(fixture.backgroundTasks.endedIds == [taskId])
 
-        try? await Task.sleep(for: .milliseconds(50))
+        // Both happen on a task of their own: give a slow machine time, but not forever.
+        let deadline = ContinuousClock.now + .seconds(5)
+        while ContinuousClock.now < deadline {
+            if pushCancelled, await fixture.connection.isBackgrounded == false { break }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
         #expect(pushCancelled)
         #expect(await fixture.connection.isBackgrounded == false)
 
