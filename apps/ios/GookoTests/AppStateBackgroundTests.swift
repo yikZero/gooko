@@ -246,7 +246,23 @@ struct AppStateBackgroundTests {
             try? await Task.sleep(for: .milliseconds(20))
         }
         #expect(pushCancelled)
-        #expect(await fixture.connection.isBackgrounded == false)
+        // What the app saw, for a failure that only a CI simulator has shown so far.
+        let state = fixture.appState
+        var sceneActiveDone = false
+        if let sceneActive = state.sceneActiveTask {
+            Task { @MainActor in
+                await sceneActive.value
+                sceneActiveDone = true
+            }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        let seen: Comment = """
+            backgroundedAt=\(String(describing: state.backgroundedAt)) \
+            sceneActiveTask=\(state.sceneActiveTask == nil ? "nil" : sceneActiveDone ? "done" : "running") \
+            status=\(state.connectionStatus) paired=\(state.pairing != nil) \
+            applicationState=\(UIApplication.shared.applicationState.rawValue)
+            """
+        #expect(await fixture.connection.isBackgrounded == false, seen)
 
         await fixture.connection.stop()
     }
