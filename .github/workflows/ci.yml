@@ -234,6 +234,10 @@ jobs:
       # Xcode's compilation cache (DerivedData/CompilationCache.noindex): keyed on what goes into each compile, not on
       # file dates, so it hits after a fresh checkout. Only CI turns it on.
       CAS_PATH: apps/ios/DerivedData/CompilationCache.noindex
+      # A simulator the image already has, of a type every Xcode 27 image has: a new one spent four of the job's ten
+      # minutes on its first boot.
+      GOOKO_TEST_SIM_NAME: iPhone 17
+      GOOKO_TEST_SIM_TYPE: iPhone 17
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -249,6 +253,26 @@ jobs:
           # "27.2-27B52": the caches below are per Xcode build, so an image update starts a fresh one instead of
           # carrying the old compiler's entries along forever.
           echo "version=$(xcodebuild -version | awk 'NR==1{v=$2} NR==2{b=$3} END{print v "-" b}')" >> "$GITHUB_OUTPUT"
+      # Its first boot on this image takes minutes: started now, beside the lint and the build, and timed (each line of
+      # `bootstatus` with the time it came).
+      - name: Start the simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl list runtimes
+          UDID="$(xcrun simctl list devices available -j | node -e '
+            const data = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const ios = Object.entries(data.devices || {}).filter(([runtime]) => runtime.includes("iOS"));
+            ios.sort(([a], [b]) => b.localeCompare(a, "en", { numeric: true }));
+            for (const [, list] of ios) {
+              const dev = list.find((d) => d.name === process.argv[1] && d.isAvailable);
+              if (dev) { console.log(dev.udid); process.exit(0); }
+            }
+            process.exit(1);
+          ' "$GOOKO_TEST_SIM_NAME")"
+          echo "$GOOKO_TEST_SIM_NAME: $UDID"
+          nohup bash -c 'xcrun simctl bootstatus "$1" -b 2>&1 | while IFS= read -r line; do printf "%s %s\n" "$(date +%T)" "$line"; done; printf "%s booted\n" "$(date +%T)"' _ "$UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+          date +%T
       # A pinned release with its checksum, as gitleaks: faster than Homebrew, and the same version every time.
       - name: Install XcodeGen
         run: |
@@ -272,12 +296,13 @@ jobs:
             ${{ runner.os }}-ios-xcode-${{ steps.xcode.outputs.version }}-
       # The same script as `pnpm verify:ios`, on a simulator of its own. One test at a time: the runner has three
       # cores, and in parallel the tests that time a reconnect or a race ran tens of seconds late.
+      - name: Wait for the simulator
+        shell: bash
+        run: |
+          date +%T
+          for _ in $(seq 1 300); do grep -q " booted$" "$RUNNER_TEMP/sim-boot.log" && break; sleep 2; done
+          cat "$RUNNER_TEMP/sim-boot.log"
       - name: Unit tests
-        env:
-          # A simulator the image already has, of a type every Xcode 27 image has: a new one spent four of the job's ten
-          # minutes on its first boot (booting it during the build instead slowed the build down as much).
-          GOOKO_TEST_SIM_NAME: iPhone 17
-          GOOKO_TEST_SIM_TYPE: iPhone 17
         run: >-
           scripts/ios-test.sh -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/GookoTests.xcresult"
           COMPILATION_CACHE_ENABLE_CACHING=YES
