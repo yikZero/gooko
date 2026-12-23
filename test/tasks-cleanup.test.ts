@@ -1,15 +1,19 @@
 // What the server tidies up by itself: a task nothing moved on for a week is finished, a finished one's folder is put away
-// a day after, a follow-up about a task writes what it found on it, and the app icon's count follows the
+// a day after, a merge ends the wait for it, a follow-up about a task writes what it found on it, and the app icon's count follows the
 // tasks stopped on their person.
 
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { test } from "node:test";
+import { prSummaryFromInfo } from "../src/gooko/helpers.ts";
+import { normalizePrData } from "../src/projects/github.ts";
+import { parsePrSnapshot } from "../src/projects/pr-snapshot.ts";
 import type { ConversationInfo } from "../src/protocol.ts";
 import type { PushNotifyEvent } from "../src/push/routing.ts";
 import { handleRoutineDialog } from "../src/routines/dialog.ts";
 import { saveRoutineSchedule, watchExpiredNote } from "../src/routines/run.ts";
+import { prSummary } from "../src/sessions/pr-follow.ts";
 import { AUTO_DONE_AFTER_MS, autoDone, FOLDER_KEEP_MS, folderCleanup } from "../src/tasks/cleanup.ts";
 import { taskInfoOf } from "../src/tasks/requests.ts";
 import { DONE_BY_SERVER, type TaskStatus } from "../src/tasks/state.ts";
@@ -104,6 +108,44 @@ function setup(name: string) {
   const settle = () => new Promise((done) => setImmediate(done));
   return { home, store, running, info, watch, tasks: watch.tasks, archived, sent, badge, session, untouched, settle };
 }
+
+test("a task its session set aside before its pull request was merged is ready to close by the merge, and finished a day later", () => {
+  const { watch, tasks, info, sent, session, store } = setup("cleanup-waited");
+  const HOUR = 60 * 60 * 1000;
+  const mergedAt = new Date(Date.now() - 2 * HOUR).toISOString();
+  // As `gh` answers after a turn, and as the follower reads it: both say when it was merged.
+  const url = "https://github.com/acme/app/pull/7";
+  const pr = prSummaryFromInfo(normalizePrData({ number: 7, url, state: "MERGED", mergedAt }))!;
+  const nothing = { pageInfo: { hasPreviousPage: false }, nodes: [] };
+  const read = parsePrSnapshot({
+    data: {
+      repository: { pullRequest: { number: 7, url, state: "MERGED", mergedAt, reviewThreads: nothing, comments: nothing, reviews: nothing, commits: nothing } },
+    },
+  });
+  assert.equal(prSummary(read).mergedAt, pr.mergedAt);
+  const aside = (id: string, ago: number, park: () => unknown) => {
+    info.set(session(id, 2 * DAY), { pr });
+    park();
+    // Set aside `ago` ago.
+    store.tasks.update(id, { title: id }, Date.now() - ago);
+  };
+  aside("s-review", 3 * HOUR, () => tasks.update("s-review", { waitingOn: "CI and a review" }, "session"));
+  aside("s-after", HOUR, () => tasks.update("s-after", { waitingOn: "the VPN, to test it" }, "session"));
+  aside("s-until", 3 * HOUR, () => tasks.update("s-until", { waitingOn: "Dana", until: Date.now() + DAY }, "session"));
+  aside("s-person", 3 * HOUR, () => tasks.park("s-person"));
+  // Merged at a time nobody could tell: left alone.
+  aside("s-unknown", 3 * HOUR, () => tasks.update("s-unknown", { waitingOn: "a review" }, "session"));
+  info.set("s-unknown", { pr: { ...pr, mergedAt: undefined } });
+  watch.sync();
+  const stands = (id: string) => tasks.get(id)?.status.reason;
+  assert.deepEqual(["s-review", "s-after", "s-until", "s-person", "s-unknown"].map(stands), ["ready", "parked", "parked", "parked", "parked"]);
+  assert.equal(sent.length, 0);
+  store.tasks.update("s-review", { title: "s-review" }, Date.now() - DAY);
+  watch.sync();
+  assert.equal(tasks.get("s-review")?.doneBy, DONE_BY_SERVER);
+  watch.stop();
+  store.close();
+});
 
 test("the watch finishes a week-old quiet or ready task by itself, says nothing, marks it automatic, and a restored one stays", async () => {
   const { store, watch, tasks, info, running, sent, session, untouched, settle } = setup("cleanup-auto");

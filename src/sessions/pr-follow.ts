@@ -754,7 +754,14 @@ export class PrFollower implements BackgroundSource {
 
 export function prSummary(pr: PrSnapshot): ConversationPrSummary {
   const checks = checksVerdict(pr);
-  return { number: pr.number, url: pr.url, state: pr.state === "DRAFT" ? "OPEN" : pr.state, draft: pr.state === "DRAFT", ...(checks ? { checks } : {}) };
+  return {
+    number: pr.number,
+    url: pr.url,
+    state: pr.state === "DRAFT" ? "OPEN" : pr.state,
+    draft: pr.state === "DRAFT",
+    ...(checks ? { checks } : {}),
+    ...(pr.mergedAt ? { mergedAt: pr.mergedAt } : {}),
+  };
 }
 
 /**

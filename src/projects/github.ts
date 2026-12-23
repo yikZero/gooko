@@ -32,6 +32,7 @@ export interface RawGhPr {
   comments?: unknown[];
   author?: { login?: string };
   headRefOid?: string;
+  mergedAt?: string | null;
   additions?: number;
   deletions?: number;
   statusCheckRollup?: {
@@ -146,6 +147,7 @@ export function normalizePrData(raw: RawGhPr): PrInfo | undefined {
     commentCount: Array.isArray(raw.comments) ? raw.comments.length : undefined,
     ...(raw.author?.login ? { author: raw.author.login } : {}),
     ...(raw.headRefOid ? { headSha: raw.headRefOid } : {}),
+    ...(raw.mergedAt && parseRollupTime(raw.mergedAt) > 0 ? { mergedAt: parseRollupTime(raw.mergedAt) } : {}),
     ...(typeof raw.additions === "number" && typeof raw.deletions === "number" ? { additions: raw.additions, deletions: raw.deletions } : {}),
     ...(items.length > 0 ? { checks: { total: items.length, passed, failed, pending, items: items.slice(0, 30) } } : {}),
   };
@@ -230,7 +232,7 @@ export async function resolveGitHubContext(cwd: string, base?: string): Promise<
 }
 
 const GH_PR_FIELDS =
-  "number,url,title,state,isDraft,baseRefName,headRefName,headRepositoryOwner,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,comments,author,additions,deletions,headRefOid";
+  "number,url,title,state,isDraft,baseRefName,headRefName,headRepositoryOwner,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,comments,author,additions,deletions,headRefOid,mergedAt";
 
 const PR_INFO_TTL_MS = 15_000;
 const prInfoCache = new Map<string, { readonly at: number; readonly value: PrInfo | undefined }>();

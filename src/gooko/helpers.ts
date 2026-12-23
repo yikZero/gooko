@@ -472,7 +472,7 @@ export function updatePrSummary(store: Store, cache: Map<string, ConversationPrS
 export function prSummaryFromInfo(pr?: PrInfo): ConversationPrSummary | undefined {
   if (!pr) return undefined;
   const checks: ConversationPrSummary["checks"] = pr.checks ? (pr.checks.failed > 0 ? "fail" : pr.checks.pending > 0 ? "pending" : "pass") : undefined;
-  return { number: pr.number, url: pr.url, state: pr.state, draft: pr.draft, ...(checks ? { checks } : {}) };
+  return { number: pr.number, url: pr.url, state: pr.state, draft: pr.draft, ...(checks ? { checks } : {}), ...(pr.mergedAt ? { mergedAt: pr.mergedAt } : {}) };
 }
 
 export function lastAssistantFromEntries(

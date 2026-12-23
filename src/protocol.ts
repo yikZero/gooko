@@ -254,6 +254,8 @@ export interface ConversationPrSummary {
   readonly state: string;
   readonly draft: boolean;
   readonly checks?: "pass" | "fail" | "pending";
+  /** When it was merged, by GitHub's clock (ms). */
+  readonly mergedAt?: number;
 }
 
 export type SetupStepId = "fetch" | "worktree" | "copy" | "setup";
@@ -310,6 +312,8 @@ export interface PrInfo {
   readonly author?: string;
   /** The PR's head commit (when it was merged: the last commit GitHub took). */
   readonly headSha?: string;
+  /** When it was merged, by GitHub's clock (ms). */
+  readonly mergedAt?: number;
   readonly additions?: number;
   readonly deletions?: number;
   readonly checks?: {

@@ -76,8 +76,9 @@ worktrees), or for every PR, which the person chooses once.
 - **After the merge** (`src/tasks/tasks.ts` `prMerged`, `src/tasks/cleanup.ts`): once the session's PR is merged and no
   other it follows is open, its task is finished by the server, without a notification. One whose session left a to-do
   is ready to close first and finished a day later: the line is most often the ask to merge, but may name what comes
-  after it. Another turn in the session opens the task again. Its folder is put away a day after its last word and
-  its end; the local branch goes too, unless another PR of it is open, followed or not (`hasOpenPr` asks GitHub for its
+  after it. So is one its assistant or session set aside before the merge (GitHub's `mergedAt`) with no time to come back
+  at; one its person set aside, or set aside after the merge, stays. Another turn in the session opens the task again.
+  Its folder is put away a day after its last word and its end; the local branch goes too, unless another PR of it is open, followed or not (`hasOpenPr` asks GitHub for its
   other worktrees). Nothing is followed while a task is finished.
 - **When it ends**: `unfollow_pr` (named, that PR alone), the switch, or the PR found merged or closed with no other
   followed PR open or still to be looked at (one chosen a moment ago).

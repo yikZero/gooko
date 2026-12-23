@@ -235,17 +235,20 @@ export class Tasks {
    * The pull request of the task's session is merged (and no other of it is open): finished, for its person, unless
    * something says otherwise (it is set aside, its assistant asked its person for something, or its session is doing
    * something). One whose session left its person a to-do is ready to close first, and finished a day later (autoDone):
-   * the line is most often the ask to merge, but may name what comes after it. One already marked ready by its assistant or its session is finished, with
-   * the line they gave it. Once for a pull request: when its person takes it back or asks for more, the same merge does
+   * the line is most often the ask to merge, but may name what comes after it. So is one its assistant or session set
+   * aside, with no time to come back at, and left so until the merge (`mergedAt`): it most often waited on the review or
+   * the checks. What was set aside after the merge waits on something else. One already marked ready by its
+   * assistant or its session is finished, with the line they gave it. Once for a pull request: when its person takes it back or asks for more, the same merge does
    * not settle it again.
    */
-  prMerged(id: string, pr: number, note = `PR #${pr} merged`): TaskView | undefined {
+  prMerged(id: string, pr: number, note = `PR #${pr} merged`, mergedAt?: number): TaskView | undefined {
     const task = this.#store.get(id);
     if (!task || task.doneAt || task.autoDonePr === pr) return undefined;
     const marked = task.proposedDone && task.markedBy !== "server";
     if (task.proposedDone && !marked) return undefined;
-    // Set aside: it waits on someone, or its person said later. Once that ends, the merge is seen again.
-    if (task.parkedAt) return undefined;
+    // Set aside by its person, until a time, or for something after the merge: once that ends, the merge is seen again.
+    const waited = task.parkedAt && task.parkedBy !== "person" && task.parkUntil == null && mergedAt !== undefined && mergedAt > task.updatedAt;
+    if (task.parkedAt && !waited) return undefined;
     // Stopped with nothing open, or on its session's to-do line (most often the very ask to merge it).
     const sessionTodo = task.needsKind === "review" && (task.markedBy === "session" || task.markedBy === "session_person");
     if (task.needsKind && !sessionTodo) return undefined;
@@ -255,7 +258,7 @@ export class Tasks {
       { ...this.#cleared(), proposedDone: true, doneNote: (marked && task.doneNote) || note, autoDonePr: pr, markedBy: "server" },
       this.#now(),
     )!;
-    return sessionTodo ? this.view(ready) : this.close(task.id, DONE_BY_SERVER);
+    return sessionTodo || waited ? this.view(ready) : this.close(task.id, DONE_BY_SERVER);
   }
 
   /**

@@ -346,8 +346,9 @@ export class TaskWatch {
       for (const { id } of this.#store.tasks.list(userId)) {
         const pr = prOf(id);
         // Another pull request of the session is still open: the work goes on there.
-        if (pr && sessionPrs(this.#store, id, pr).merged)
-          this.tasks.prMerged(id, pr.number, say(clientUiLanguage(this.#store, userId), `PR #${pr.number} merged`, `PR #${pr.number} 已合并`));
+        if (!pr || !sessionPrs(this.#store, id, pr).merged) continue;
+        const note = say(clientUiLanguage(this.#store, userId), `PR #${pr.number} merged`, `PR #${pr.number} 已合并`);
+        this.tasks.prMerged(id, pr.number, note, pr.mergedAt);
       }
       // A week with nothing moving on a task (a day, ready by a merge) finishes it for its person: silently, since
       // finishing deletes nothing and writing in it takes it up again.
