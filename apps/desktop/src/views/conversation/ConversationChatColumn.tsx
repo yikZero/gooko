@@ -468,7 +468,6 @@ export function ConversationChatColumn({
     if (editingQueueItem) composerRef.current?.cancelQueueEdit();
     void stopConversation(client, id).then((back) => {
       if (back.length === 0) return;
-      setSendingAll((prev) => prev.filter((item) => !back.some((message) => message.id === item.key)));
       if (activeIdRef.current === id) composerRef.current?.focus();
     });
   }, [client, editingQueueItem, id]);
@@ -496,7 +495,6 @@ export function ConversationChatColumn({
               key: crypto.randomUUID(),
               conversation: targetId,
               text: "",
-              intent: "answer",
               answers,
             }
           : undefined;

@@ -7,7 +7,6 @@ struct Routine: Decodable, Equatable, Identifiable {
     var enabled: Bool
     /// `cron`, `once`, `manual` or `watch` (a follow-up).
     let kind: String
-    let runAt: Double?
     let nextRunAt: Double?
     /// Its next few runs; for a paused one, when it would run once turned on.
     let upcoming: [Double]?

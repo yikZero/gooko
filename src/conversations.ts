@@ -1317,7 +1317,7 @@ export class ConversationHost {
             .catch((error) => {
               this.#hooks.backgroundRelease?.(id, "settled");
               releaseSettledRun();
-              this.#hooks.runningChanged?.(id);
+              this.#turnChanged(runtime);
               this.#notifySlotFreed(id);
               console.error(`agent_settled continuation failed for ${id}:`, error);
             });

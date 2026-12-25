@@ -356,6 +356,7 @@ export class Store {
       );
       CREATE INDEX IF NOT EXISTS idx_entries_conv_role_seq ON entries (conversation_id, entry_type, role, seq DESC);
       CREATE INDEX IF NOT EXISTS idx_entries_conv_custom_seq ON entries (conversation_id, custom_type, seq DESC) WHERE custom_type IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_entries_conv_command ON entries (conversation_id, command_key) WHERE command_key IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_schedule_runs_schedule ON schedule_runs (schedule_id, started_at DESC);
       CREATE INDEX IF NOT EXISTS idx_commands_conv_state ON commands (conversation_id, state, created_at);
       CREATE INDEX IF NOT EXISTS idx_notes_conv_delivered ON notes (conversation_id, delivered_at);

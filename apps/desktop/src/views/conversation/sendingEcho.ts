@@ -8,7 +8,6 @@ import type {
   FileObject,
   HandoffMessage,
   InputDetails,
-  InputIntent,
   MessageQuote,
   ProjectedEntry,
   QueuedMessage,
@@ -24,7 +23,6 @@ export interface SendingMessage {
   readonly quote?: MessageQuote;
   /** An assistant's or system's message the host holds (`HandoffMessage.sender`). */
   readonly sender?: QueuedSender;
-  readonly intent?: InputIntent;
   readonly details?: InputDetails;
   /** Set when it is Gooko waking the agent, not a message (`HandoffMessage.trigger`). */
   readonly trigger?: SystemTrigger;
@@ -58,7 +56,7 @@ export function outgoingMessages(
 }
 
 /** Builds a clean protocol v12 `user` `ProjectedEntry` for optimistic sending / pending steer bubbles. */
-export function sendingEntry(item: SendingMessage): ProjectedUserEntry {
+export function sendingEntry(item: Omit<SendingMessage, "conversation">): ProjectedUserEntry {
   const peer = item.sender?.kind === "assistant" ? { id: item.sender.id, conversationId: item.sender.conversationId, name: item.sender.name } : undefined;
   return {
     seq: 0,
