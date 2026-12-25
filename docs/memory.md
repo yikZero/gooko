@@ -91,7 +91,8 @@ what OpenClaw, Hermes, Claude Code and T3 Code do (researched 2026-12-01).
    - `## Unanswered`: what the assistant brought up by itself and goes on only if the person says so (an offer, a
      draft left to send, "did you do it?"), each line with the day it was last put to them. The model sorts, the code
      takes out: a line nobody took up for 5 days goes (`withoutLapsed`, `UNANSWERED_DAYS`, as long as an unanswered
-     suggestion lives), and one without a date counts from today. The messages stay findable.
+     suggestion lives), one without a date counts from today, and one dated ahead by mistake stays until
+     that is past too. The messages stay findable.
    - `## Settled`: what was finished, decided or cancelled, newest first, one line each: how it ended and the exact
      value that came of it. No age limit: only the budget pushes the oldest lines out.
    - `## Standing`: preferences, corrections (with reasons) and rules that still govern the conversation, and limits
@@ -100,7 +101,8 @@ what OpenClaw, Hermes, Claude Code and T3 Code do (researched 2026-12-01).
    - `## Current turn`: only when the cut falls inside a turn: what this turn asked and how far it has got.
 
    The budget is about 16,000 characters (a Chinese, Japanese or Korean character counts as two, so about 8,000
-   Chinese characters; `SUMMARY_BUDGET`). When it does not fit, the oldest Settled lines go first. A summary whose
+   Chinese characters; `SUMMARY_BUDGET`). When it does not fit, the oldest Settled lines go first, then the oldest under
+   Unanswered. A summary whose
    other sections (without Open and Current turn, which are never cut) are more than half over the budget by
    themselves is sent back to the model once to shorten; if it is still over, it is used anyway: a compaction never
    fails over size (the size is recorded in the compaction's `details.size`, and

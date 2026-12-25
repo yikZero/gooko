@@ -5,7 +5,7 @@
 // stays while there is room, its oldest lines going first (the messages stay findable with recall_history). The
 // `## To remember` lines go to memory/ instead of staying in it.
 import { convertToLlm, serializeConversation } from "@earendil-works/pi-coding-agent";
-import { MEMORY_WORTH, NOTE_MAX_CHARS } from "../src/shared/memory-notes.ts";
+import { isCalendarDate, MEMORY_WORTH, NOTE_MAX_CHARS } from "../src/shared/memory-notes.ts";
 import { withResultEnds } from "./result-ends.ts";
 
 type Messages = Parameters<typeof convertToLlm>[0];
@@ -38,7 +38,7 @@ export type Ask = (prompt: string) => Promise<string>;
 export const SUMMARY_BUDGET = 16_000;
 const SUMMARY_TOLERANCE = 1.5;
 /** How long a line under Unanswered stays: as long as an unanswered suggestion (`SUGGESTION_LIFE_MS`, src/tasks/suggestions.ts). */
-export const UNANSWERED_DAYS = 5;
+const UNANSWERED_DAYS = 5;
 const BUDGET_WORDS = `${SUMMARY_BUDGET.toLocaleString("en-US")} characters (a Chinese, Japanese or Korean character counts as two)`;
 
 export const SUMMARY_SYSTEM_PROMPT =
@@ -156,15 +156,15 @@ export function summaryRequest(input: SummaryInput, options: SummaryOptions): st
       .filter(Boolean)
       .join("\n\n"),
     [
-      `- Keep the checkpoint within about ${BUDGET_WORDS}. Make it fit by dropping the oldest lines of Settled first, then by shortening Reference and Standing. Open is never cut to fit, and whether an open item still matters is not yours to judge: it stays, with its details, until a message finishes or cancels it.`,
+      `- Keep the checkpoint within about ${BUDGET_WORDS}. Make it fit by dropping the oldest lines of Settled first, then of Unanswered, then by shortening Reference and Standing. Open is never cut to fit, and whether an item that belongs there still matters is not yours to judge: it stays, with its details, until a message finishes or cancels it.`,
       "- Work that is done (merged, sent, paid, closed) goes to Settled, also when a check nobody asked for was never made: say there what is unchecked.",
-      "- A question of the person's that was answered is not open, whatever the subject: what the answer offered to do next goes under Unanswered.",
+      "- A question of the person's that was answered is not open, unless it leaves something of theirs unsettled (their health, their money, a date ahead). What the answer offered to do besides goes under Unanswered.",
       "- Gooko's own lists keep tasks and suggestions with their state, and the assistant reads them with list_tasks. Write no line for a suggestion (`sug_…`) as such, and for a task or a session only what the list does not say: what was decided, what it waits for, an exact value needed to go on.",
       "- Work handed to another assistant is that assistant's: at most one line, naming who has it and what the person still expects from this one.",
       "- Leave out the steps and tool output behind a result, and anything only read or discussed that led to nothing.",
       "- When a later message finishes, changes or cancels something, write only how it stands now.",
       previous
-        ? "- Update the previous checkpoint rather than starting over: keep its lines that still hold as they are, move the ones the new messages finished to Settled, and change or remove the ones that no longer hold. It may use other headings (Recent, Goal, Progress, Done, Blocked, Next Steps, Critical Context, Turn Context): sort what still holds under the headings above, and take everything it lists as in progress, pending, undecided or next as an open item, however short. A line under its Open that by the headings above belongs under Unanswered or Settled moves there. A line keeps its date under Unanswered unless the new messages put it to the person again; one that never had a date gets the latest date it names, or today's."
+        ? "- Update the previous checkpoint rather than starting over: keep its lines that still hold as they are, move the ones the new messages finished to Settled, and change or remove the ones that no longer hold. It may use other headings (Recent, Goal, Progress, Done, Blocked, Next Steps, Critical Context, Turn Context): sort what still holds under the headings above, and take everything it lists as in progress, pending, undecided or next as an open item, however short. Its Open may hold lines that by these rules belong under Unanswered or Settled, or nowhere: sort them the same way. A line keeps its date under Unanswered unless the new messages put it to the person again; one that does not say when it was put to them gets today's date, not another date it names."
         : undefined,
       `- Write in ${language}, also what you carry over from a checkpoint in another language; keep the headings as given.`,
       "- Keep names of people and places, dates, numbers, links, file paths and quoted wording exactly as written; a date comes from the messages or the previous checkpoint, never from a guess. Never write a key, token or password.",
@@ -203,21 +203,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The checkpoint without the lines under Unanswered that nobody took up for `UNANSWERED_DAYS` (the messages stay
- * findable). A line without a date, or with one still ahead, counts from today, so it goes in its turn too.
+ * findable). A line without a date counts from today, so it goes in its turn too; one with a date ahead, which should
+ * have been under Open, stays until that is past as well.
  */
 export function withoutLapsed(checkpoint: string, today: string): string {
-  const sections = checkpoint.split(/^(?=## )/m).map((section) => {
+  const sections = checkpoint.split(/^(?=#{1,6}\s)/m).map((section) => {
     const heading = /^## Unanswered\s*\n/.exec(section)?.[0];
     if (!heading) return section;
     const items = section
       .slice(heading.length)
       .trim()
-      .split(/\n(?=- )/);
+      .split(/\n(?=[-*] )/);
     const kept = items.flatMap((item) => {
-      if (!item.startsWith("- ")) return [];
-      const date = /^- (\d{4}-\d{2}-\d{2})\b/.exec(item)?.[1];
-      if (!date) return [`- ${today} ${item.slice(2)}`];
-      if (date > today) return [`- ${today}${item.slice(12)}`];
+      const [, date, text = ""] = /^[-*]\s+(?:(\d{4}-\d{2}-\d{2})\b)?\s*([\s\S]*)$/.exec(item) ?? [];
+      // "(none)" in whatever language, or a remark that is no item.
+      if (!date && !text) return [item];
+      if (!date && /^([(（].*[)）]|.{1,5})$/.test(text)) return [];
+      if (!date || !isCalendarDate(date)) return [`- ${today} ${text}`];
       return Date.parse(today) - Date.parse(date) < UNANSWERED_DAYS * DAY_MS ? [item] : [];
     });
     return `${heading}${kept.join("\n") || "(none)"}\n\n`;
