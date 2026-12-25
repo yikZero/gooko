@@ -409,9 +409,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
         pendingDraftSaves.delete(message.key);
         const res: { applied?: unknown; text?: unknown; updatedAt?: unknown; files?: unknown; quote?: unknown } | null | undefined =
           typeof message.result === "object" ? message.result : undefined;
-        if (!message.error && res?.applied) {
-          drafts = applyDraftUpdate(drafts, conv, res);
-        }
+        if (!message.error && res?.applied) drafts = applyDraftUpdate(drafts, conv, res);
       } else if (message.t === "presence") {
         onlineDevices = Array.isArray(message.onlineDevices) ? message.onlineDevices : [];
       } else if (message.t === "snapshot" || message.t === "entry" || message.t === "entry_updated" || message.t === "history") {
