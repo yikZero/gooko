@@ -1,21 +1,24 @@
 // The quiet line at the end of a list in the sidebar that shows the rest of it, and takes it away again.
 import * as stylex from "@stylexjs/stylex";
 import { type ComponentPropsWithRef, useState } from "react";
+import type { XStyle } from "@/components/ui/sx";
 import { useT } from "../i18n.ts";
 import { styles } from "./Sidebar.styles.ts";
 
 export function SidebarMore({
   open,
   label,
+  xstyle,
   ...rest
 }: Omit<ComponentPropsWithRef<"button">, "className" | "style" | "type" | "children"> & {
   open: boolean;
   /** What is behind it, while it is closed. */
   label: string;
+  xstyle?: XStyle;
 }) {
   const t = useT();
   return (
-    <button type="button" {...rest} {...stylex.props(styles.moreRow)} aria-expanded={open}>
+    <button type="button" {...rest} {...stylex.props(styles.moreRow, xstyle)} aria-expanded={open}>
       {open ? t("nav.showLess") : label}
     </button>
   );
