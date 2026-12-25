@@ -277,65 +277,9 @@ export const styles = stylex.create({
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
-  navAssistantTime: {
-    fontSize: 11,
-  },
-  navDraftTag: {
-    color: colors.ink,
-    fontWeight: 500,
-    marginRight: 4,
-  },
   navDraftMeta: {
     color: colors.ink,
     fontWeight: 500,
-  },
-  // Restored familiar 32px-avatar assistant row with title, relative timestamp, and 1-line preview.
-  navAssistant: {
-    height: "auto",
-    minHeight: 46,
-    alignItems: "center",
-    paddingBlock: 7,
-    paddingInline: 8,
-    gap: 10,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.navAssistantHover,
-    },
-  },
-  navAssistantCurrent: {
-    backgroundColor: colors.navAssistantSelect,
-    fontWeight: 500,
-  },
-  navLines: {
-    flex: 1,
-    minWidth: 0,
-    display: "grid",
-    gap: 2,
-  },
-  navTop: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-    lineHeight: 1.3,
-  },
-  navAssistantTitle: {
-    fontWeight: 500,
-    color: colors.strong,
-  },
-  navSub: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: 1.35,
-    color: colors.muted,
-    fontWeight: 400,
-  },
-  navMetaSpin: {
-    display: "inline-flex",
-    alignItems: "center",
-    color: colors.muted,
   },
   sessionRow: {
     position: "relative",

@@ -1,5 +1,5 @@
 // The sidebar: compact titlebar, recessed search + new-task bar, pinned Linear-style Inbox row,
-// restored 32px-avatar Assistants block, and a pure unbroken Projects tree (SidebarTasks.tsx).
+// the assistants (SidebarAssistants.tsx), and a pure unbroken Projects tree (SidebarTasks.tsx).
 
 import * as stylex from "@stylexjs/stylex";
 import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";

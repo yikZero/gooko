@@ -21,10 +21,13 @@ scrolls there fades at its edges.
   the picked one a raised chip, its buttons, and the one horizontal hairline of the window under them. Search fields and
   filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
 - **The sidebar's list** keeps what is in play in sight and puts the rest behind one quiet line ("7 more"), which opens in
-  place; nothing changes its order. Beside Gooko's own, three assistants show, and any that is unread, running, holds a
+  place; nothing changes its order. Beside Gooko's own, five assistants show, and any that is unread, running, holds a
   draft or is on screen. More than three folders with tasks: each gives up its quiet tasks past the third. More than six
   projects: those without a task share one line. The headings ("Assistant", "Projects") fold their section, and folded show
   its count and most urgent mark. With little in it, the list hides nothing (`views/tasks/sidebarTasks.ts`).
+- **A row in the sidebar** is 30 px with one line, whatever it stands for: what leads it (an icon, a mark, an assistant's
+  20 px avatar) is centered 26 px from the window's edge, and every title starts at 42 px. An assistant's last message is
+  in its tooltip.
 - **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
   out at both ends (`colors.edgeActive`). No bar beside it.
 - **What a header holds**: the name, what needs a look (a pull request, changes, background commands) and the next step.
@@ -119,7 +122,7 @@ What asks for the person, as a dot or a mark:
 - One signal a row: the dot. The title beside it keeps its weight and color, and no second mark at the end of the row
   repeats it. A pull request's icon in the sidebar is gray; its state has its color in the conversation.
 - Dots take `colors.dot*` (`components/ui/Dot.tsx`); amber is brighter there than `warn`, which is for text. One size in rows
-  (6 px, 7 pt on iOS), a larger one on a picture. The color never says it alone: the row, its label or its tooltip has the words.
+  (6 px, 7 pt on iOS), also on a row's picture. The color never says it alone: the row, its label or its tooltip has the words.
 - A count is plain muted digits, one number a row: beside "For you", the tasks stopped on the person, the same ones that have
   an amber dot. The badges the system draws (the
   app icon, the iPhone's tab) keep the system's red.
