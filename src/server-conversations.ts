@@ -13,6 +13,8 @@ export interface ConversationLists<Socket> {
   /** What this app's `welcome` lists: `changed` goes on from it. */
   first(socket: Socket, conversations: readonly ConversationInfo[]): void;
   changed(conversations: readonly ConversationInfo[]): void;
+  /** The person's apps may show this row other than it is: they are told it again with the next change of any. */
+  doubt(userId: string, conversation: string): void;
 }
 
 type Rows = ReadonlyMap<string, string>;
@@ -29,6 +31,12 @@ export function conversationLists<Socket extends object>(deps: {
   return {
     first(socket, conversations) {
       told.set(socket, rowsOf(conversations));
+    },
+    doubt(userId, conversation) {
+      for (const [socket, client] of deps.live) {
+        const rows = told.get(socket);
+        if (client.userId === userId && rows?.has(conversation)) told.set(socket, new Map(rows).set(conversation, ""));
+      }
     },
     changed(conversations) {
       const byUser = new Map<string, Rows>();

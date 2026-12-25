@@ -30,9 +30,12 @@ export function conversationsFromOlderServer(conversations: readonly Conversatio
   return conversations.map((c) => (c.pr && !c.pr.tone ? { ...c, pr: prBadgeOf(c.pr) } : c));
 }
 
-/** A turn that goes on without its start, which a server before protocol 19 does not say: it counts from now. */
-export const stateFromOlderServer = (state: ConversationState): ConversationState =>
-  state.streaming && state.turnStartedAt === undefined ? { ...state, turnStartedAt: Date.now() } : state;
+/** When a conversation's turn began, as far as the app knows. */
+type TurnStart = (conversation: string) => number | undefined;
+
+/** A turn that goes on without its start, which a server before protocol 19 says in the list only. */
+const stateFromOlderServer = (state: ConversationState, conversation: string, since: TurnStart): ConversationState =>
+  state.streaming && state.turnStartedAt === undefined ? { ...state, turnStartedAt: since(conversation) ?? Date.now() } : state;
 
 /** Tasks sent without what their rows say, and so in no order. */
 export function tasksFromOlderServer(tasks: readonly TaskInfo[]): readonly TaskInfo[] {
@@ -46,7 +49,7 @@ export function taskBoardFromOlderServer<T extends { readonly tasks?: readonly T
   return { ...board, tasks, taskCounts: taskCountsOf(tasks) };
 }
 
-export function fromOlderServer(message: ServerMessage): ServerMessage {
+export function fromOlderServer(message: ServerMessage, since: TurnStart = () => undefined): ServerMessage {
   switch (message.t) {
     case "welcome": {
       const board = taskBoardFromOlderServer(message);
@@ -61,11 +64,11 @@ export function fromOlderServer(message: ServerMessage): ServerMessage {
       return taskBoardFromOlderServer(message);
     case "snapshot": {
       const entries = entriesFromOlderServer(message.entries);
-      const state = stateFromOlderServer(message.state);
+      const state = stateFromOlderServer(message.state, message.conversation, since);
       return entries === message.entries && state === message.state ? message : { ...message, entries, state };
     }
     case "state": {
-      const state = stateFromOlderServer(message.state);
+      const state = stateFromOlderServer(message.state, message.conversation, since);
       return state === message.state ? message : { ...message, state };
     }
     case "history": {

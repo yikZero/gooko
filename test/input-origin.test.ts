@@ -366,6 +366,23 @@ test("a plain message is bound to its own command by what the agent says, not by
   );
 });
 
+test("a routine's run shows what its person wrote, not what Gooko adds for the model, and a marker they wrote stays", (t) => {
+  const root = scratch("sent-as-shown");
+  const store = testStore(join(root, "app.sqlite"));
+  t.after(() => store.close());
+  store.upsertConversation({ id: TEST_MAIN, kind: "main", cwd: root, title: "Gooko", userId: TEST_USER, ownerConversation: TEST_MAIN });
+  const shown = (key: string, text: string) => {
+    store.recordCommand(key, TEST_MAIN, { type: "prompt", message: text }, { origin: "owner", intent: "chat" });
+    store.setCommandState(key, "sent");
+    const said = { type: "message", id: `m-${key}`, sentAs: key, message: { role: "user", content: [{ type: "text", text }] } };
+    const added = store.appendEntries(TEST_MAIN, [said]);
+    const [entry] = projectEntries(testHome(root), store, TEST_MAIN, added);
+    return entry?.kind === "user" ? entry.text : entry?.kind;
+  };
+  assert.equal(shown("routine-1", "Write the report.\n\n<routine-run>\nScheduled run at 09:45.\n</routine-run>"), "Write the report.");
+  assert.equal(shown("k1", "<!--gooko:cmd x--> is what I see"), "<!--gooko:cmd x--> is what I see");
+});
+
 test("input origin regressions: no key spoofing, literal plain-chat preserved, invalid keys rejected, queued answer immutable, ProjectedEntry.from.intent honored", (t) => {
   const root = scratch("origin-regressions");
   t.after(() => rmSync(root, { recursive: true, force: true }));

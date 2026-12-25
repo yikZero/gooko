@@ -188,8 +188,15 @@ test("a turn that goes on shows as going with a server that does not say when it
   bridge.onStatus("connected");
   const state = { running: true, streaming: true };
   bridge.onMessage({ t: "snapshot", conversation: "s1", epoch: 1, seq: 0, entries: [], total: 0, state, draft: { parts: [] }, unsent: [], interrupted: [] });
-  assert.equal(typeof client.view("s1").state.turnStartedAt, "number");
-  bridge.onMessage({ t: "state", conversation: "s1", epoch: 1, seq: 1, state: { ...state, streaming: false } });
+  const since = client.view("s1").state.turnStartedAt;
+  assert.equal(typeof since, "number");
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  bridge.onMessage({ t: "state", conversation: "s1", epoch: 1, seq: 1, state: { ...state, model: "acme/m" } });
+  assert.equal(client.view("s1").state.turnStartedAt, since, "its clock does not start again");
+  bridge.onMessage({ t: "conversations", conversations: [{ id: "s1", kind: "session", runStartedAt: 1_000 } as never] });
+  bridge.onMessage({ t: "state", conversation: "s1", epoch: 1, seq: 2, state });
+  assert.equal(client.view("s1").state.turnStartedAt, 1_000, "the list says when it began");
+  bridge.onMessage({ t: "state", conversation: "s1", epoch: 1, seq: 3, state: { ...state, streaming: false } });
   assert.equal(client.view("s1").state.turnStartedAt, undefined);
   stop();
 });

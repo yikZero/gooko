@@ -42,6 +42,14 @@ test("each app hears only the rows that are not as it was told, and the whole li
   assert.deepEqual(told(a, c)[0], ["mac", "conversations", ["a"]], "it went");
   assert.deepEqual(told(a, row("d", "bob"), c), [["bobs", "conversations", ["d", "c"]]], "one came");
 
+  // An app that shows a row read which is not is told it again, with the next change of any.
+  lists.doubt("alice", "a");
+  assert.deepEqual(told(a, row("d", "bob"), c), [
+    ["mac", "conversations_changed", ["a"]],
+    ["old", "conversations", ["a"]],
+  ]);
+  assert.deepEqual(told(a, row("d", "bob"), c), []);
+
   // Two apps that were last told different things each hear what is new to them.
   lists.first(mac, [row("a", "alice", "older")]);
   assert.deepEqual(told(a, row("d", "bob"), c), [["mac", "conversations_changed", ["a"]]]);

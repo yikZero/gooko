@@ -653,6 +653,8 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
               await options.gooko.handle(message.method, message.params, message.key, { ...clientCtx }),
               (userId) => (options.homeRoot ? readUserContext({ root: options.homeRoot }, userId) : ""),
             );
+            // Whoever asked shows it read already, and it is not: that may never come.
+            if (message.method === "mark_read" && (result as { pending?: true }).pending) lists.doubt(clientCtx.userId, params.conversation as string);
             // A page around an entry is a page of history: an app below the window is sent none of it.
             if (message.method === "history_around" && !clientReadsConversations(clientCtx.protocol)) {
               return reply({ ...(result as HistoryAroundResponse), entries: [] });

@@ -311,12 +311,14 @@ struct ConversationReducerTests {
                 seq: 1,
                 entries: [],
                 total: 0,
-                state: .idle,
+                state: ConversationState(
+                    running: true, streaming: true, turnStartedAt: 1_000, model: nil, thinkingLevel: nil),
                 draft: .empty,
                 unsent: []
             ))
 
         vm.applyLiveEvent(try decodeJSON(#"{"type":"compaction_start","reason":"overflow"}"#))
+        #expect(vm.state.turnStartedAt == 1_000)
         #expect(vm.state.isCompacting)
         #expect(vm.state.compactionReason == "overflow")
         #expect(vm.compactionError == nil)
@@ -325,6 +327,7 @@ struct ConversationReducerTests {
             try decodeJSON(
                 #"{"type":"compaction_end","reason":"overflow","aborted":false,"errorMessage":"model timeout"}"#))
         #expect(!vm.state.isCompacting)
+        #expect(vm.state.turnStartedAt == 1_000)
         #expect(vm.compactionError == "model timeout")
         vm.dismissCompactionError()
         #expect(vm.compactionError == nil)

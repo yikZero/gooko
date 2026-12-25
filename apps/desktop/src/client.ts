@@ -156,13 +156,14 @@ export class GookoClient {
       this.status = "no-bridge";
       return;
     }
+    const since = (id: string) => this.conversations.find((c) => c.id === id)?.runStartedAt ?? this.view(id).state.turnStartedAt;
     this.#unsubs.push(
       this.#bridge.onMessage((message) => {
-        this.#on(fromOlderServer(message));
+        this.#on(fromOlderServer(message, since));
       }),
     );
     const unsubMessages = this.#bridge.onMessages?.((messages) => {
-      for (const message of messages) this.#on(fromOlderServer(message));
+      for (const message of messages) this.#on(fromOlderServer(message, since));
     });
     if (unsubMessages) this.#unsubs.push(unsubMessages);
     this.#unsubs.push(
