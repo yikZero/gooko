@@ -349,6 +349,8 @@
   "chat.resumeTruncated": "Reached the output limit. Send a message to continue.",
   "chat.leakedToolCall": "The reply format went wrong, so this turn stopped automatically",
   "chat.resumeLeakedToolCall": "The reply format went wrong, so this turn stopped automatically. Send a message to retry.",
+  "chat.modelLoop.call": "The model kept repeating the same step with the same result, so this turn stopped automatically",
+  "chat.modelLoop.thinking": "The model kept repeating itself while thinking, so this turn stopped automatically",
   "chat.resumeAfterError": "{message}. Send a message to retry.",
   "chat.modelErrorLine": "{title}: {hint}",
   "chat.checkProxy": "Check the network proxy",

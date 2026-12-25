@@ -26,6 +26,8 @@ export interface Reply {
   readonly tokens?: number;
   /** It never ends by itself. */
   readonly hangs?: true;
+  /** Thinks this first, piece by piece, for as long as nobody stops it. */
+  readonly thinks?: readonly string[];
 }
 
 const usage = (input: number): AssistantMessage["usage"] => ({
@@ -116,8 +118,10 @@ export async function agentLab(options: {
                 ...(reply.error ? { errorMessage: reply.error } : {}),
                 timestamp: Date.now(),
               });
+              let thought = "";
               const stopped = () => {
-                const error = { ...answer({}), stopReason: "aborted" as const, errorMessage: "Request was aborted" };
+                const content = thought ? [{ type: "thinking" as const, thinking: thought }] : [];
+                const error = { ...answer({}), content, stopReason: "aborted" as const, errorMessage: "Request was aborted" };
                 stream.push({ type: "error", reason: "aborted", error });
               };
               const reply = replyTo(context.messages as Message[], request?.signal);
@@ -129,8 +133,20 @@ export async function agentLab(options: {
                 else stream.push({ type: "done", reason: message.stopReason as "stop" | "length" | "toolUse", message });
               };
               if (request?.signal?.aborted) stopped();
-              else if (reply instanceof Promise || reply.hangs) request?.signal?.addEventListener("abort", stopped, { once: true });
+              else if (reply instanceof Promise || reply.hangs || reply.thinks) request?.signal?.addEventListener("abort", stopped, { once: true });
+              const think = async (given: Reply, pieces: readonly string[]) => {
+                stream.push({ type: "start", partial: answer({}) });
+                for (const delta of pieces) {
+                  if (request?.signal?.aborted) return;
+                  thought += delta;
+                  const partial = { ...answer({}), content: [{ type: "thinking" as const, thinking: thought }] };
+                  stream.push({ type: "thinking_delta", contentIndex: 0, delta, partial });
+                  await new Promise((next) => setImmediate(next));
+                }
+                give(given);
+              };
               if (reply instanceof Promise) void reply.then(give);
+              else if (reply.thinks) void think(reply, reply.thinks);
               else give(reply);
               return stream;
             },

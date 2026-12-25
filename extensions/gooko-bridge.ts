@@ -26,6 +26,7 @@ import { createMacAppTools } from "./mac-app-tools.ts";
 import { createMachineTools, type KnownMachine } from "./machine-tools.ts";
 import { registerMcpLoadout } from "./mcp-loadout.ts";
 import { createMcpTools } from "./mcp-tools.ts";
+import { stopRepeatedCalls } from "./model-loop.ts";
 import { type HandedNotes, idleNotesMessage, readNotesOnOwnerTurns } from "./notes-delivery.ts";
 import { createPersonTools } from "./person-tools.ts";
 import { createPrFollowTools } from "./pr-follow-tools.ts";
@@ -740,6 +741,7 @@ export default function gookoBridge(pi: ExtensionAPI) {
   if (jobsDir) tellEndedJobs(pi, host);
   registerDescribedBash(pi, jobsDir ? { dir: jobsDir, host, ...(foregroundMs ? { foregroundMs, steeredMs: Math.min(foregroundMs, 5000) } : {}) } : undefined);
   stopLeakedToolCalls(pi);
+  stopRepeatedCalls(pi);
   registerMcpLoadout(pi);
   if (process.env.GOOKO_DREAM === "1") confineToCwd(pi);
   if (process.env.GOOKO_KIND !== "run") {

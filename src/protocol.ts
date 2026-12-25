@@ -105,7 +105,17 @@ export type EntryStop =
       readonly brokenOff?: readonly string[];
     }
   | { readonly kind: "length" }
-  | { readonly kind: "error"; readonly errorKind?: ModelErrorKind; readonly message: string; readonly raw: string };
+  | {
+      readonly kind: "error";
+      readonly errorKind?: ModelErrorKind;
+      /** Not the provider's error: the model was stuck and its turn was stopped. An app that does not know the value shows `message`, which says so in English. */
+      readonly loop?: ModelLoop;
+      readonly message: string;
+      readonly raw: string;
+    };
+
+/** What a model that was stuck did over and over (src/shared/model-loop.ts). */
+export type ModelLoop = "call" | "thinking";
 
 /** One nested tool call trace inside a tool result (codemode `nestedCalls` or subagent `details.toolCalls`). */
 export interface ProjectedNestedCall {

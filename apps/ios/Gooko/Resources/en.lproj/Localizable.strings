@@ -520,6 +520,8 @@
 "modelError.network" = "Unable to reach model service";
 "modelError.server" = "Model service error";
 "modelError.rejected" = "Model rejected this request";
+"modelError.loopCall" = "The model kept repeating the same step, so this turn stopped automatically";
+"modelError.loopThinking" = "The model kept repeating itself while thinking, so this turn stopped automatically";
 "modelError.requestFailed" = "Model request failed";
 
 /* Decisions */

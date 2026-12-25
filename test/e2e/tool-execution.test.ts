@@ -14,6 +14,7 @@ import { gookoHome, prepareHome } from "../../src/home.ts";
 import type { ServerMessage } from "../../src/protocol.ts";
 import { Store } from "../../src/store.ts";
 import { within } from "../helpers.ts";
+import { realPi } from "./harness.ts";
 
 const SCRIPTED_EXT = fileURLToPath(new URL("../fixtures/scripted-provider-ext.ts", import.meta.url));
 
@@ -82,5 +83,20 @@ test("real Pi E2E tool loop: executes real bash tool, projects toolCall + toolRe
     await host.drainAll(5_000);
     store.close();
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("real Pi E2E: a model that makes one call for ever is stopped, and the apps are told why", { timeout: 90_000 }, async () => {
+  const pi = await realPi("stuck");
+  try {
+    await pi.host.command("s1", pi.conv, { type: "prompt", message: "[STUCK] [TOOL:bash:echo same]" });
+    const stops = () => pi.host.history(pi.conv, Number.MAX_SAFE_INTEGER).flatMap((entry) => (entry.kind === "assistant" && entry.stop ? [entry.stop] : []));
+    await pi.until(() => stops().length > 0, "the turn to end", 60_000);
+    assert.deepEqual(
+      stops().map((stop) => stop.kind === "error" && stop.loop),
+      ["call"],
+    );
+  } finally {
+    await pi.close();
   }
 });

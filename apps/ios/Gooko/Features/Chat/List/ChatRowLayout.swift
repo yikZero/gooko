@@ -906,9 +906,9 @@ enum ChatRowLayoutEngine {
                 turnEndLine(
                     L10n.t(isLatest ? "chat.row.leakedToolCallResume" : "chat.row.leakedToolCall"),
                     dotColor: Palette.dotWait)
-            } else if case .error(let errorKind, let message, let raw) = stop {
+            } else if case .error(let errorKind, let message, let raw, let loop) = stop {
                 y += 8
-                let plain = ModelErrorText.describe(kind: errorKind, message: message)
+                let plain = ModelErrorText.describe(kind: errorKind, message: message, loop: loop)
                 let rawTrimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                 let hasRawDetails = !rawTrimmed.isEmpty && plain != rawTrimmed
                 let copyableError = rawTrimmed.isEmpty ? plain : rawTrimmed

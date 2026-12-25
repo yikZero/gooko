@@ -16,7 +16,12 @@ enum ModelErrorText {
         }
     }
 
-    nonisolated static func describe(kind: ModelErrorKind?, message: String) -> String {
+    nonisolated static func describe(kind: ModelErrorKind?, message: String, loop: String? = nil) -> String {
+        switch loop {
+        case "call": return L10n.t("modelError.loopCall")
+        case "thinking": return L10n.t("modelError.loopThinking")
+        default: break
+        }
         if let kind { return title(for: kind) }
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? L10n.t("modelError.requestFailed") : trimmed
