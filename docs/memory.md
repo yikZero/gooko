@@ -85,8 +85,13 @@ what OpenClaw, Hermes, Claude Code and T3 Code do (researched 2026-12-01).
    summary is designed for coding tasks: an update must keep everything of the previous one, and it merges in the
    list of files read and changed each time, so in a conversation that never ends it only grows, and every request
    carries it (the file list is a sizeable part). Gooko's summary has sections by current state:
-   - `## Open`: what is unfinished, promised and not done, waiting on someone, or dated in the future. Nothing is cut
-     to save space; an item goes only when a later message says it is done or dropped.
+   - `## Open`: what is unfinished, promised and not done, waiting on someone, or dated in the future, and unsettled
+     matters of health or money. Nothing is cut to save space; an item goes only when a later message says it is done
+     or dropped.
+   - `## Unanswered`: what the assistant brought up by itself and goes on only if the person says so (an offer, a
+     draft left to send, "did you do it?"), each line with the day it was last put to them. The model sorts, the code
+     takes out: a line nobody took up for 5 days goes (`withoutLapsed`, `UNANSWERED_DAYS`, as long as an unanswered
+     suggestion lives), and one without a date counts from today. The messages stay findable.
    - `## Settled`: what was finished, decided or cancelled, newest first, one line each: how it ended and the exact
      value that came of it. No age limit: only the budget pushes the oldest lines out.
    - `## Standing`: preferences, corrections (with reasons) and rules that still govern the conversation, and limits
@@ -138,6 +143,10 @@ what OpenClaw, Hermes, Claude Code and T3 Code do (researched 2026-12-01).
    half over the budget in all was rewritten. In two busy conversations Open alone had grown past the budget (60 and
    100 items), so 9 of 16 compactions were written twice, taking about 3.5 to 4 minutes instead of 2, and the second
    time shortened Standing, Settled and Reference, never Open.
+   Most of those items were the assistant's own offers nobody had answered, finished work with a check left over, and
+   what Gooko's task list or another assistant keeps already, so the headings tell them apart since then. Tried on the
+   last compactions of the same two conversations: 60 open items became 48 and 11 unanswered, 100 became 83 and 17 in
+   one run and 59 and 26 in another. Read through by hand, no item with a date ahead and none about health or money had left Open.
    Compared with pi-durable's own compaction (2026-12-24, deepseek-flash, nine made-up conversations compacted three
    times or once, questions with known answers, asked of the context alone). Coding sessions: Pi's summary, which Gooko
    uses, is as good, and better after three compactions. Long-term conversations: this checkpoint used to leave out what was

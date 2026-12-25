@@ -16,7 +16,9 @@ import {
   summaryRequest,
   summarySize,
   takeRemembered,
+  UNANSWERED_DAYS,
   withoutFileLists,
+  withoutLapsed,
 } from "../extensions/long-term-summary.ts";
 import { MEMORY_WORTH } from "../src/shared/memory-notes.ts";
 import { scratch } from "./helpers.ts";
@@ -196,6 +198,26 @@ test("open items and the turn under way never make a checkpoint be written again
   assert.equal(asked, 1);
   assert.equal(result.rewritten, false);
   assert.match(result.summary, /answer number 999\n- 2026-12-02 waiting/);
+});
+
+test("an offer nobody took up leaves the checkpoint after five days, and nothing else does", async () => {
+  const written = [
+    "## Open\n- 2026-11-01 passport runs out on 2026-12-20",
+    "## Unanswered\n- 2026-12-05 try the new CI cache\n  - it would save a minute\n- 2026-12-06 a draft to Bob waits to be sent\n- shall I tidy the photos?\n- 2026-12-24 book the sauna",
+    "## Settled\n- 2026-11-02 dentist done",
+    "## Standing\n- replies in English",
+  ].join("\n\n");
+  assert.equal(UNANSWERED_DAYS, 5);
+  const { summary } = await longTermSummary(input(), { today: "2026-12-10" }, async () => written);
+  // The one from the 5th goes with its detail; one without a date, or dated ahead, counts from today.
+  assert.match(
+    summary,
+    /## Unanswered\n- 2026-12-06 a draft to Bob waits to be sent\n- 2026-12-10 shall I tidy the photos\?\n- 2026-12-10 book the sauna\n\n## Settled/,
+  );
+  assert.match(summary, /passport runs out/);
+  assert.match(summary, /dentist done/);
+  // A checkpoint from before the section existed is left alone.
+  assert.equal(withoutLapsed(checkpoint("- 2026-12-02 done"), "2027-02-01"), checkpoint("- 2026-12-02 done"));
 });
 
 /** Gooko's long-term hooks on a stand-in for Pi, with the model's replies given. */
