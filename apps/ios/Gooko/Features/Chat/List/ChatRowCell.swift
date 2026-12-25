@@ -7,6 +7,7 @@ protocol ChatRowHost: AnyObject {
     func openImage(_ source: ChatImageSource, from sourceView: ChatImageNodeView)
     func openLink(_ url: URL, rowId: String?)
     func imageLoaded(_ size: CGSize, for source: ChatImageSource)
+    func scrolledSideways(_ row: ChatRowView)
     var appState: AppState { get }
 }
 
@@ -93,8 +94,8 @@ final class ChatRowView: UIView {
     private var texts: [ChatTextView] = []
     private var symbols: [UIImageView] = []
     private var spinners: [ChatThinkingMarkView] = []
-    private var codes: [ChatCodeView] = []
-    private var tables: [ChatTableScrollView] = []
+    private(set) var codes: [ChatCodeView] = []
+    private(set) var tables: [ChatTableScrollView] = []
     private var images: [ChatImageNodeView] = []
     private var strips: [ChatImageStripView] = []
     private var scrollTexts: [ChatScrollTextView] = []
@@ -224,10 +225,12 @@ final class ChatRowView: UIView {
                     guard let self else { return }
                     self.host?.perform(.copy(text), rowId: self.rowId)
                 }
+                view.onSideways = { [weak self] in self.map { $0.host?.scrolledSideways($0) } }
             case .table(let frame, let table):
                 let view = next(&tables, 6) { ChatTableScrollView() }
                 view.frame = frame
                 view.configure(table, sameRow: sameRow, isStreaming: isStreaming, visible: local(frame))
+                view.onSideways = { [weak self] in self.map { $0.host?.scrolledSideways($0) } }
                 view.onLink = { [weak self] url in self?.host?.openLink(url, rowId: self?.rowId) }
             case .image(let frame, let image):
                 let view = next(&images, 7) { ChatImageNodeView() }
@@ -625,6 +628,8 @@ final class ChatCodeView: UIView, ChatReleasable, UIScrollViewDelegate {
     private var code = ""
     private var headerHeight: CGFloat = 30
     private var onCopy: ((String) -> Void)?
+    var onSideways: (() -> Void)?
+    var scrolledX: CGFloat { scroll.contentOffset.x }
     private var resetTask: Task<Void, Never>?
 
     override init(frame: CGRect) {
@@ -676,6 +681,7 @@ final class ChatCodeView: UIView, ChatReleasable, UIScrollViewDelegate {
 
     func scrollViewDidScroll(_: UIScrollView) {
         if textView.isStriped { textView.updateVisibleRect(textView.convert(scroll.bounds, from: scroll)) }
+        onSideways?()
     }
 
     /// - Parameter visible: the screen in this view's frame coordinates, if the list has said.
@@ -736,6 +742,7 @@ final class ChatCodeView: UIView, ChatReleasable, UIScrollViewDelegate {
 final class ChatTableScrollView: UIScrollView, ChatReleasable, UIScrollViewDelegate {
     let grid = ChatBitmapView()
     var onLink: ((URL) -> Void)?
+    var onSideways: (() -> Void)?
     private var table: ChatTableNode?
     private let linkHighlightLayer = CAShapeLayer()
     private var clearHighlightTask: Task<Void, Never>?
@@ -764,6 +771,7 @@ final class ChatTableScrollView: UIScrollView, ChatReleasable, UIScrollViewDeleg
 
     func scrollViewDidScroll(_: UIScrollView) {
         if grid.isStriped { grid.updateVisibleRect(bounds) }
+        onSideways?()
     }
 
     @available(*, unavailable)
