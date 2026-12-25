@@ -101,7 +101,7 @@ export function UpdateBanner({ onOpenNotes }: { onOpenNotes: () => void }) {
             : t("update.availableTitle");
 
   return (
-    <Card as="section" xstyle={styles.card}>
+    <Card raised as="section" xstyle={styles.card}>
       {/* Said once a phase; the percentage in the title would be read at every step. */}
       <div role="status" {...stylex.props(fieldStyles.sr)}>
         {update.phase === "error" && update.error ? update.error : phaseText}

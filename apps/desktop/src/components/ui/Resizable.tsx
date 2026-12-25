@@ -270,10 +270,6 @@ const styles = stylex.create({
     userSelect: "none",
     borderStyle: "solid",
     borderWidth: 0,
-    borderColor: { default: colors.line, ":hover": colors.faint, ":focus-visible": colors.faint },
-    transitionProperty: "border-color",
-    transitionDuration: "150ms",
-    transitionDelay: { default: "0ms", ":hover": "120ms" },
     // A wider invisible strip takes the pointer.
     "::after": { content: '""', position: "absolute" },
   },
@@ -283,13 +279,29 @@ const styles = stylex.create({
     // Beside parts that drag the window.
     WebkitAppRegion: "no-drag",
     cursor: "col-resize",
-    "::after": { top: 0, bottom: 0, left: -6, right: -6 },
+    borderColor: colors.line,
+    "--edge": { default: 0, ":hover": 1, ":focus-visible": 1 },
+    // The strip also darkens the line, which lies 5 px into it.
+    "::after": {
+      top: 0,
+      bottom: 0,
+      left: -6,
+      right: -6,
+      backgroundImage: colors.edgeActive,
+      backgroundRepeat: "no-repeat",
+      backgroundPosition: "5px 0",
+      backgroundSize: "1px 100%",
+      opacity: "var(--edge)",
+      transitionProperty: "opacity",
+      transitionDuration: "180ms",
+    },
   },
   handleV: {
     height: 0,
     borderTopWidth: 1,
     cursor: "row-resize",
+    borderColor: { default: colors.line, ":hover": colors.faint, ":active": colors.faint },
     "::after": { left: 0, right: 0, top: -6, bottom: -6 },
   },
-  handleActive: { borderColor: colors.faint, transitionDelay: "0ms" },
+  handleActive: { "--edge": 1 },
 });

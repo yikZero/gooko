@@ -10,15 +10,18 @@ Black and white, quiet by default: information first, color only when something 
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
 is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
 
-The three run from edge to edge, the sidebar in gray (`colors.bg`) and the rest on `colors.panel`, with one hairline
+The three run from edge to edge, the sidebar in gray (`colors.page`) and the rest on `colors.panel`, with one hairline
 between neighbors, as tall as the window. Nothing floats in a frame of its own, and the sidebar has no lines inside: what
 scrolls there fades at its edges.
 
 - **A page's header** is `<PageHeader>` (`apps/desktop/src/views/PageHeader.tsx`), 48 px on every page. It lies over
   what scrolls and has no line: behind it are the page's color and a blur, both gone 20 px below it, so a line of text
   fades on its way up. What scrolls under it starts below it and sets `scroll-padding-top`.
-- **The panel on the right** starts with `<PanelBar>`, as tall as that header: its tabs, its buttons, and the one
-  horizontal hairline of the window under them. Search fields and filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **The panel on the right** starts with `<PanelBar>`, as tall as that header, on a touch of the sidebar's gray: its tabs,
+  the picked one a raised chip, its buttons, and the one horizontal hairline of the window under them. Search fields and
+  filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
+  out at both ends (`colors.edgeActive`). No bar beside it.
 - **What a header holds**: the name, what needs a look (a pull request, changes, background commands) and the next step.
   What the open panel or the menu says is not said there again.
 
@@ -28,7 +31,7 @@ Three levels, no more:
 
 | Level | What | Shadow |
 |---|---|---|
-| 0 | cards, inputs, triggers, segmented controls | none: a hairline border (`colors.line`) and a slight surface difference |
+| 0 | cards, inputs, triggers, segmented controls | none: a hairline border (`colors.line`) and a slight surface difference. What lies on gray (a card in the sidebar, the picked segment, a secondary button) takes `shadows.control`: the hairline and a 1 px drop |
 | 1 | menus, popovers, hover cards, toasts, the command palette | `shadows.pop` (`--pop-shadow`): a hairline ring and one soft shadow |
 | 2 | dialogs | `--modal-shadow`: the same ring and a deeper soft shadow |
 

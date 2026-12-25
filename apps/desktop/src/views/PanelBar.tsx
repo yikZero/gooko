@@ -20,16 +20,7 @@ export function PanelBar<T extends string>({
 }) {
   return (
     <div data-drag-region="" {...stylex.props(styles.bar)}>
-      <SegmentedControl<T>
-        variant="underline"
-        kind="tabs"
-        size="bar"
-        aria-label={label}
-        value={value}
-        onChange={onChange}
-        options={options}
-        xstyle={styles.tabs}
-      />
+      <SegmentedControl<T> kind="tabs" aria-label={label} value={value} onChange={onChange} options={options} xstyle={styles.tabs} />
       <div {...stylex.props(shellStyles.pageActions)}>{children}</div>
     </div>
   );
@@ -43,13 +34,15 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: 8,
     height: layout.headHeight,
-    paddingInlineStart: 14,
+    paddingInlineStart: 12,
     paddingInlineEnd: "var(--head-end, 12px)",
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
+    // A touch of the sidebar's gray, for the picked tab to stand out from.
+    backgroundColor: `color-mix(in srgb, ${colors.page} 45%, ${colors.panel})`,
     WebkitAppRegion: "drag",
   },
-  // The line under the tabs is the bar's own.
-  tabs: { minWidth: 0, marginBottom: -1, boxShadow: "none", WebkitAppRegion: "no-drag" },
+  // On the bar itself: no tray, only the picked tab raised.
+  tabs: { minWidth: 0, backgroundColor: "transparent", WebkitAppRegion: "no-drag" },
 });

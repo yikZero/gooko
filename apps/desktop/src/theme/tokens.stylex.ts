@@ -71,6 +71,8 @@ export const colors = stylex.defineConsts({
   stage: "var(--stage)",
   stageCard: "var(--stage-card)",
   stageWash: "var(--stage-wash)",
+  /** An edge one can drag, under the pointer: a gradient. */
+  edgeActive: "var(--edge-active)",
   /** An off switch's track, and under the pointer. */
   switchOff: "var(--switch-off)",
   switchOffHover: "var(--switch-off-hover)",
@@ -102,7 +104,7 @@ export const shadows = stylex.defineConsts({
   fieldInvalid: "var(--field-invalid)",
   fieldInvalidFocus: "var(--field-invalid-focus)",
   /** A panel sliding in over the conversation from the right. */
-  drawer: "-8px 0 24px -12px rgba(0, 0, 0, 0.22)",
+  drawer: "0 24px 48px -12px rgba(0, 0, 0, 0.22)",
   /** A tooltip: dark on light and on dark, so one soft drop. */
   tooltip: "0 4px 12px -4px rgba(0, 0, 0, 0.24)",
 });

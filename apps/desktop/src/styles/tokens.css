@@ -46,6 +46,8 @@
   --button: light-dark(rgba(0, 0, 0, 0.88), #f4f4f5);
   --on-button: light-dark(#fcfcfc, #111113);
   --focus: light-dark(rgba(24, 24, 27, 0.48), rgba(244, 244, 245, 0.55));
+  /* Over a hairline one can drag, while the pointer is on it: gone at both ends. */
+  --edge-active: linear-gradient(to bottom, transparent, var(--line-strong) 22%, var(--line-strong) 78%, transparent);
   --img-hairline: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.09));
   --cmd-backdrop: light-dark(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.5));
   --nav-assistant-hover: light-dark(color-mix(in srgb, #000000 3.5%, #f8f8f8), color-mix(in srgb, #ffffff 5%, #0e0e10));
@@ -81,7 +83,6 @@
   --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 16px -4px rgba(0, 0, 0, 0.1);
   --modal-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 32px -8px rgba(0, 0, 0, 0.16);
   --head-height: 48px;
-  /* How far below a header what scrolls under it takes to come clear (views/HeaderVeil.tsx). */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* No CJK face named: the system picks one by the text's language (<html lang>, set from the interface language), so
      Japanese and Traditional Chinese are not drawn with Simplified Chinese glyphs. */
