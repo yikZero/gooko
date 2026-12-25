@@ -116,7 +116,7 @@
 "notify.timeSensitiveFooter" = "Let assistants alert you even during quiet hours, up to 3 a day";
 
 /* Push notifications */
-"push.fallback.body" = "New message";
+"push.fallback.body" = "Couldn’t show a new message. Tap to read it.";
 "push.reply" = "Reply";
 "push.replyPlaceholder" = "Message";
 "push.replyNotSent" = "Couldn’t send your reply";
