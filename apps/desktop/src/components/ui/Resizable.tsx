@@ -279,13 +279,15 @@ const styles = stylex.create({
   },
   handleH: {
     width: 0,
-    borderInlineStartWidth: 0.5,
+    borderInlineStartWidth: 1,
+    // Beside parts that drag the window.
+    WebkitAppRegion: "no-drag",
     cursor: "col-resize",
     "::after": { top: 0, bottom: 0, left: -6, right: -6 },
   },
   handleV: {
     height: 0,
-    borderTopWidth: 0.5,
+    borderTopWidth: 1,
     cursor: "row-resize",
     "::after": { left: 0, right: 0, top: -6, bottom: -6 },
   },

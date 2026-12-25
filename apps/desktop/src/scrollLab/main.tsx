@@ -515,19 +515,23 @@ const scenarios: Record<string, () => Promise<unknown>> = {
     atMost("back on the same row after more arrived", driftOf(was), HOLD);
   },
 
-  /** Resizes the window while reading (the text wraps again): the row read stays at the top. */
+  /** Resizes the window while reading (the text wraps again): what is read at the top, below the page's header, stays
+   *  there. Not the top of its row: a long reply wraps again above that place too. */
   async resizeWhileReading() {
     await mount([...LAB.history, ...LAB.turn]);
     await readerScroll(-1500);
-    const was = firstVisible();
+    const covered = Number.parseFloat(getComputedStyle(box()).scrollPaddingTop);
+    const read = [...box().querySelectorAll("[data-row-id] *")].find((el) => el.children.length === 0 && el.textContent && topOf(el)! >= covered)!;
+    const was = topOf(read)!;
+    const moved = () => (read.isConnected ? Math.abs(topOf(read)! - was) : Number.POSITIVE_INFINITY);
     const h0 = box().scrollHeight;
     await request({ resize: [560, 820] });
     await sleep(300);
     atLeast("the text wrapped again", box().scrollHeight - h0, 100);
-    atMost("narrow: the row stays", driftOf(was), HOLD);
+    atMost("narrow: the text read stays", moved(), HOLD);
     await request({ resize: [1180, 820] });
     await sleep(300);
-    atMost("wide again: the row stays", driftOf(was), HOLD);
+    atMost("wide again: the text read stays", moved(), HOLD);
   },
 
   /** The last reply offers quick replies, and the owner types a message instead: the buttons go and the live line

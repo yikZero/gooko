@@ -33,8 +33,10 @@ export const shellStyles = stylex.create({
     flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
-    // As the app's own panel stands in the window, so nothing moves when setup ends.
-    padding: layout.gap,
+    // Edge to edge, as the app's own page is.
+    borderInlineStartWidth: 1,
+    borderInlineStartStyle: "solid",
+    borderInlineStartColor: colors.line,
     WebkitAppRegion: "drag",
   },
   // Everything on the left half keeps to one measure, so the bars and the text share their edges.
@@ -45,8 +47,7 @@ export const shellStyles = stylex.create({
     display: "flex",
     alignItems: "center",
     flexShrink: 0,
-    height: 56,
-    paddingTop: 8,
+    height: layout.headHeight,
     paddingInline: 34,
     WebkitAppRegion: "drag",
   },

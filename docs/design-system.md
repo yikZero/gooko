@@ -10,6 +10,18 @@ Black and white, quiet by default: information first, color only when something 
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
 is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
 
+The three run from edge to edge, the sidebar in gray (`colors.bg`) and the rest on `colors.panel`, with one hairline
+between neighbors, as tall as the window. Nothing floats in a frame of its own, and the sidebar has no lines inside: what
+scrolls there fades at its edges.
+
+- **A page's header** is `<PageHeader>` (`apps/desktop/src/views/PageHeader.tsx`), 48 px on every page. It lies over
+  what scrolls and has no line: behind it are the page's color and a blur, both gone 20 px below it, so a line of text
+  fades on its way up. What scrolls under it starts below it and sets `scroll-padding-top`.
+- **The panel on the right** starts with `<PanelBar>`, as tall as that header: its tabs, its buttons, and the one
+  horizontal hairline of the window under them. Search fields and filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **What a header holds**: the name, what needs a look (a pull request, changes, background commands) and the next step.
+  What the open panel or the menu says is not said there again.
+
 ## 2. Surfaces and shadows
 
 Three levels, no more:
@@ -22,8 +34,8 @@ Three levels, no more:
 
 First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 36 px
 buttons and the main action first; on the right a picture, on
-`colors.stage` with `colors.stageWash`, the only tinted ground in the app, standing in the window as the app's own panel
-does. On the welcome screen it is what Gooko does, three scenes in turn
+`colors.stage` with `colors.stageWash`, the only tinted ground in the app, up to the window's edges as the app's own page
+is. On the welcome screen it is what Gooko does, three scenes in turn
 (`apps/desktop/src/views/onboarding/WelcomeScenes.tsx`): an ask, the work, one line back. They are about
 building a product, in words that need no code, and show only what works with nothing set up but an account. Its icons are the app's own, in
 `colors.muted`: a colored one takes the eye from what the scene says. What follows is timed to its cause (a file comes
@@ -35,7 +47,7 @@ What a step holds is centered a little above the middle; a fold at its end hangs
 it moves nothing. A sign-in takes the step's place instead of opening a dialog, and does not ask what it can tell
 (`apps/desktop/src/views/settings/loginFlow.ts`).
 
-No new multi-layer `box-shadow`, and no `backdrop-filter` on things shown often (tooltips, rows, chips). Marks drawn
+No new multi-layer `box-shadow`, and no `backdrop-filter` on things shown often (tooltips, rows, chips); the header's veil is the one that is always there. Marks drawn
 over photos and video, and the dim behind a drawer, use `overlay` in the tokens: they are the same in both themes.
 
 Corners come from `radii`: `xs` 5 for small marks and compact icon buttons, `sm` 7 for chips, rows and fields inside

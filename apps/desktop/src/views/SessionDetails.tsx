@@ -1,7 +1,7 @@
 // Two-tab session workspace panel shell (Changes + Branch) with isolated start.sh runner drawer.
 
 import * as stylex from "@stylexjs/stylex";
-import { Activity, memo, useCallback, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { Activity, memo, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -11,6 +11,7 @@ import { IconArrowRotateClockwise, IconCrossMedium, IconPlay } from "@/icons/cen
 import type { ConversationInfo, GookoClient } from "../client.ts";
 import { useT } from "../i18n.ts";
 import type { ModelChoices } from "../models.ts";
+import { PanelBar } from "./PanelBar.tsx";
 import { SessionBranchTab } from "./session/SessionBranchTab.tsx";
 import { SessionChangesTab } from "./session/SessionChangesTab.tsx";
 import { SessionRunnerDrawer } from "./session/SessionRunnerDrawer.tsx";
@@ -92,6 +93,36 @@ export const SessionDetails = memo(function SessionDetails({
 
   return (
     <aside {...stylex.props(sessionStyles.details)} aria-label={t("session.details")}>
+      <PanelBar label={t("session.details")} value={tab} onChange={onTabChange} options={tabOptions}>
+        {data?.hasStartScript && (
+          <Tooltip content={runnerRunning ? t("session.runnerRunning") : t("session.startScriptTitle")} side="bottom">
+            <IconButton
+              icon={runnerRunning ? <span {...stylex.props(sessionStyles.runnerToggleDot)} aria-hidden="true" /> : IconPlay}
+              label={t("session.startScriptTitle")}
+              title=""
+              aria-expanded={runnerOpen}
+              xstyle={runnerOpen && sessionStyles.runnerToggleExpanded}
+              data-running={runnerRunning || undefined}
+              onClick={() => setRunnerOpen((v) => !v)}
+            />
+          </Tooltip>
+        )}
+        <Tooltip content={t("session.refresh")} side="left">
+          <IconButton
+            icon={loading ? <Spinner size={12} /> : IconArrowRotateClockwise}
+            label={t("session.refresh")}
+            title=""
+            onClick={onRefresh}
+            disabled={loading}
+          />
+        </Tooltip>
+        {onClose && (
+          <Tooltip content={t("common.close")} shortcut="Esc" side="left">
+            <IconButton ref={closeRef} icon={IconCrossMedium} label={t("common.close")} title="" onClick={onClose} />
+          </Tooltip>
+        )}
+      </PanelBar>
+
       {gitWorkspaces.length > 1 && onSelectWorkspace && (
         <div {...stylex.props(sessionStyles.wsBar)}>
           <SegmentedControl<string>
@@ -105,50 +136,6 @@ export const SessionDetails = memo(function SessionDetails({
           />
         </div>
       )}
-      <div {...stylex.props(sessionStyles.top)}>
-        <SegmentedControl<SessionDetailsTab>
-          variant="underline"
-          kind="tabs"
-          size="sm"
-          aria-label={t("session.details")}
-          value={tab}
-          onChange={onTabChange}
-          options={tabOptions}
-          xstyle={sessionStyles.topTabs}
-        />
-        <div {...stylex.props(sessionStyles.topActions)}>
-          {data?.hasStartScript && (
-            <Tooltip content={runnerRunning ? t("session.runnerRunning") : t("session.startScriptTitle")} side="bottom">
-              <IconButton
-                icon={runnerRunning ? <span {...stylex.props(sessionStyles.runnerToggleDot)} aria-hidden="true" /> : IconPlay}
-                size="sm"
-                label={t("session.startScriptTitle")}
-                title=""
-                aria-expanded={runnerOpen}
-                xstyle={[sessionStyles.runnerToggle, runnerOpen && sessionStyles.runnerToggleExpanded]}
-                data-running={runnerRunning || undefined}
-                onClick={() => setRunnerOpen((v) => !v)}
-              />
-            </Tooltip>
-          )}
-          <Tooltip content={t("session.refresh")} side="left">
-            <IconButton
-              icon={loading ? <Spinner size={12} /> : IconArrowRotateClockwise}
-              size="sm"
-              label={t("session.refresh")}
-              title=""
-              onClick={onRefresh}
-              disabled={loading}
-            />
-          </Tooltip>
-          {onClose && (
-            <Tooltip content={t("common.close")} shortcut="Esc" side="left">
-              <IconButton ref={closeRef} icon={IconCrossMedium} size="sm" label={t("common.close")} title="" onClick={onClose} />
-            </Tooltip>
-          )}
-        </div>
-      </div>
-
       <SessionRunnerDrawer
         client={client}
         conversationId={info.id}

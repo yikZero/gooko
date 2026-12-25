@@ -17,6 +17,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { IconButton } from "@/components/ui/IconButton";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
+import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
@@ -221,8 +222,6 @@ export const Sidebar = memo(function Sidebar({
   }, [isSettings, prefetchFrom]);
   useEffect(() => () => prefetchFrom(null), [prefetchFrom]);
 
-  const [listScrolled, setListScrolled] = useState(false);
-
   const buildContextItems = useCallback(
     (target: HTMLElement): ContextMenuItem[] => {
       if (target.closest<HTMLElement>("[data-main-assistant]") && main) {
@@ -375,120 +374,122 @@ export const Sidebar = memo(function Sidebar({
               onFocus={(e) => prefetchFrom(e.target)}
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
             >
-              <div {...stylex.props(styles.listScroll, listScrolled && styles.listScrolled)} onScroll={(e) => setListScrolled(e.currentTarget.scrollTop > 0)}>
-                {(main || specialistRows.length > 0) && (
-                  <section aria-label={t("nav.assistant")} {...stylex.props(styles.assistantsBlock)}>
-                    <div {...stylex.props(styles.label, styles.labelAssistants)}>{t("nav.assistant")}</div>
-                    {main && (
-                      <button
-                        type="button"
-                        {...stylex.props(styles.navItem, styles.navAssistant, selected === main.id && styles.navAssistantCurrent)}
-                        data-main-assistant=""
-                        data-conversation-id={main.id}
-                        data-unread={main.unread || undefined}
-                        aria-description={stands(main)}
-                        aria-current={selected === main.id ? "page" : undefined}
-                        onClick={() => onPage({ kind: "conversation", id: main.id })}
-                      >
-                        <AssistantAvatar unread={main.unread} />
-                        <span {...stylex.props(styles.navLines)}>
-                          <span {...stylex.props(styles.navTop)}>
-                            <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)}>{main.title || own.name}</span>
-                            {main.running ? (
-                              <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
-                                <Spinner size={12} />
-                              </span>
-                            ) : (
-                              <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                <RelativeTime at={main.updatedAt} />
-                              </span>
-                            )}
-                          </span>
-                          {(() => {
-                            const mainDraft = selected !== main.id ? draftStore.draftPreview(main.id) : undefined;
-                            if (mainDraft) {
-                              return (
-                                <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${mainDraft}`}>
-                                  <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                  {cut(mainDraft, PREVIEW_CHARS)}
-                                </span>
-                              );
-                            }
-                            return mainPreview ? (
-                              <span {...stylex.props(styles.navSub)} title={mainPreview}>
-                                {cut(mainPreview, PREVIEW_CHARS)}
-                              </span>
-                            ) : null;
-                          })()}
-                        </span>
-                      </button>
-                    )}
-                    {specialistRows.map(({ assistant, conv }) => {
-                      const subText = conv.preview || assistant.description;
-                      const isSelected = selected === conv.id;
-                      const draftText = !isSelected ? draftStore.draftPreview(conv.id) : undefined;
-                      return (
+              <ScrollArea fade xstyle={styles.listScroll}>
+                <div {...stylex.props(styles.list)}>
+                  {(main || specialistRows.length > 0) && (
+                    <section aria-label={t("nav.assistant")} {...stylex.props(styles.assistantsBlock)}>
+                      <div {...stylex.props(styles.label, styles.labelAssistants)}>{t("nav.assistant")}</div>
+                      {main && (
                         <button
-                          key={conv.id}
                           type="button"
-                          {...stylex.props(styles.navItem, styles.navAssistant, isSelected && styles.navAssistantCurrent)}
-                          data-assistant-id={assistant.id}
-                          data-conversation-id={conv.id}
-                          data-unread={conv.unread || undefined}
-                          aria-description={stands(conv)}
-                          aria-current={isSelected ? "page" : undefined}
-                          onClick={() => onPage({ kind: "conversation", id: conv.id })}
+                          {...stylex.props(styles.navItem, styles.navAssistant, selected === main.id && styles.navAssistantCurrent)}
+                          data-main-assistant=""
+                          data-conversation-id={main.id}
+                          data-unread={main.unread || undefined}
+                          aria-description={stands(main)}
+                          aria-current={selected === main.id ? "page" : undefined}
+                          onClick={() => onPage({ kind: "conversation", id: main.id })}
                         >
-                          <SpecialistAvatar id={assistant.id} name={assistant.name} avatar={assistant.avatar} unread={conv.unread} />
+                          <AssistantAvatar unread={main.unread} />
                           <span {...stylex.props(styles.navLines)}>
                             <span {...stylex.props(styles.navTop)}>
-                              <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)} title={assistant.name}>
-                                {assistant.name}
-                              </span>
-                              {conv.running ? (
+                              <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)}>{main.title || own.name}</span>
+                              {main.running ? (
                                 <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
                                   <Spinner size={12} />
                                 </span>
                               ) : (
                                 <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                  <RelativeTime at={conv.updatedAt} />
+                                  <RelativeTime at={main.updatedAt} />
                                 </span>
                               )}
                             </span>
-                            {draftText ? (
-                              <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${draftText}`}>
-                                <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                {cut(draftText, PREVIEW_CHARS)}
-                              </span>
-                            ) : subText ? (
-                              <span {...stylex.props(styles.navSub)} title={subText}>
-                                {cut(subText, PREVIEW_CHARS)}
-                              </span>
-                            ) : null}
+                            {(() => {
+                              const mainDraft = selected !== main.id ? draftStore.draftPreview(main.id) : undefined;
+                              if (mainDraft) {
+                                return (
+                                  <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${mainDraft}`}>
+                                    <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
+                                    {cut(mainDraft, PREVIEW_CHARS)}
+                                  </span>
+                                );
+                              }
+                              return mainPreview ? (
+                                <span {...stylex.props(styles.navSub)} title={mainPreview}>
+                                  {cut(mainPreview, PREVIEW_CHARS)}
+                                </span>
+                              ) : null;
+                            })()}
                           </span>
                         </button>
-                      );
-                    })}
-                  </section>
-                )}
+                      )}
+                      {specialistRows.map(({ assistant, conv }) => {
+                        const subText = conv.preview || assistant.description;
+                        const isSelected = selected === conv.id;
+                        const draftText = !isSelected ? draftStore.draftPreview(conv.id) : undefined;
+                        return (
+                          <button
+                            key={conv.id}
+                            type="button"
+                            {...stylex.props(styles.navItem, styles.navAssistant, isSelected && styles.navAssistantCurrent)}
+                            data-assistant-id={assistant.id}
+                            data-conversation-id={conv.id}
+                            data-unread={conv.unread || undefined}
+                            aria-description={stands(conv)}
+                            aria-current={isSelected ? "page" : undefined}
+                            onClick={() => onPage({ kind: "conversation", id: conv.id })}
+                          >
+                            <SpecialistAvatar id={assistant.id} name={assistant.name} avatar={assistant.avatar} unread={conv.unread} />
+                            <span {...stylex.props(styles.navLines)}>
+                              <span {...stylex.props(styles.navTop)}>
+                                <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)} title={assistant.name}>
+                                  {assistant.name}
+                                </span>
+                                {conv.running ? (
+                                  <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
+                                    <Spinner size={12} />
+                                  </span>
+                                ) : (
+                                  <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
+                                    <RelativeTime at={conv.updatedAt} />
+                                  </span>
+                                )}
+                              </span>
+                              {draftText ? (
+                                <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${draftText}`}>
+                                  <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
+                                  {cut(draftText, PREVIEW_CHARS)}
+                                </span>
+                              ) : subText ? (
+                                <span {...stylex.props(styles.navSub)} title={subText}>
+                                  {cut(subText, PREVIEW_CHARS)}
+                                </span>
+                              ) : null}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </section>
+                  )}
 
-                <SidebarTasks
-                  page={page}
-                  tasks={tasks}
-                  conversations={conversations}
-                  projects={projects}
-                  assistants={assistants}
-                  homeId={homeId}
-                  menu={taskMenu}
-                  onPage={onPage}
-                  folded={collapsed}
-                  onFold={toggle}
-                  finishing={finishing}
-                  onNewTask={onNewTask}
-                  onAddProject={onAddProject}
-                  onEditProject={onEditProject}
-                />
-              </div>
+                  <SidebarTasks
+                    page={page}
+                    tasks={tasks}
+                    conversations={conversations}
+                    projects={projects}
+                    assistants={assistants}
+                    homeId={homeId}
+                    menu={taskMenu}
+                    onPage={onPage}
+                    folded={collapsed}
+                    onFold={toggle}
+                    finishing={finishing}
+                    onNewTask={onNewTask}
+                    onAddProject={onAddProject}
+                    onEditProject={onEditProject}
+                  />
+                </div>
+              </ScrollArea>
             </nav>
           </ContextMenu>
         </ViewTransition>

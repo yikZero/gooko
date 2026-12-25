@@ -19,7 +19,8 @@ export type SegmentedControlProps<T extends string = string> = {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  size?: "sm" | "md";
+  /** `bar`: tabs as tall as a page's header, for a panel's top. */
+  size?: "sm" | "md" | "bar";
   /** `tray`: a gray track with the picked one raised. `underline`: tabs over a hairline. */
   variant?: "tray" | "underline";
   fullWidth?: boolean;
@@ -55,7 +56,7 @@ export function SegmentedControl<T extends string = string>({
     sx(
       styles.option,
       sm ? styles.optionSm : styles.optionMd,
-      underline ? (sm ? styles.underlineOptionSm : styles.underlineOption) : null,
+      underline ? (size === "bar" ? styles.underlineOptionBar : sm ? styles.underlineOptionSm : styles.underlineOption) : null,
       fullWidth && styles.optionFull,
       on && styles.optionOn,
       underline && !on && styles.underlineHover,
@@ -237,6 +238,7 @@ const styles = stylex.create({
   optionMd: { height: 24, paddingBlock: 0, paddingInline: 10 },
   underlineOption: { height: 34, paddingInline: 2 },
   underlineOptionSm: { height: 30, paddingInline: 2 },
+  underlineOptionBar: { height: layout.headHeight, paddingInline: 2 },
   optionFull: { minWidth: 0 },
   optionOn: { color: colors.ink, backgroundColor: { default: "transparent", ":hover": "transparent" } },
   underlineHover: { backgroundColor: { default: "transparent", ":hover": "transparent" }, color: { default: "inherit", ":hover": colors.ink } },

@@ -31,15 +31,15 @@ export const styles = stylex.create({
     opacity: 0,
     pointerEvents: "none",
   },
-  // Matches main panel's 8px top margin + 48px headHeight (vertical center y = 32px) so titlebar icons
-  // sit dead-level with both macOS traffic lights (y = 25..37, center 31px) and the conversation header.
+  // As tall as the page's header, so its icons sit level with it and with the traffic lights (TRAFFIC_LIGHT_POS in
+  // electron/main-runtime.ts).
   head: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     gap: 2,
-    height: 56,
-    paddingTop: 8,
+    height: layout.headHeight,
+    paddingTop: 0,
     paddingRight: 12,
     paddingBottom: 0,
     paddingLeft: 78,
@@ -158,12 +158,12 @@ export const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
-  // Single scroll container for Assistants and Projects; symmetric 10px horizontal inset.
+  // Single scroll container for Assistants and Projects; its edges fade while there is more, so no line is needed there.
   listScroll: {
     flex: 1,
-    minHeight: 0,
-    overflowY: "auto",
-    overflowX: "hidden",
+  },
+  // Symmetric 10px horizontal inset.
+  list: {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
     alignContent: "start",
@@ -172,15 +172,6 @@ export const styles = stylex.create({
     paddingRight: 10,
     paddingBottom: 14,
     paddingLeft: 10,
-    scrollbarWidth: "thin",
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: "transparent",
-    transitionProperty: "border-color",
-    transitionDuration: "160ms",
-  },
-  listScrolled: {
-    borderTopColor: colors.line,
   },
   assistantsBlock: {
     display: "flex",
@@ -192,10 +183,7 @@ export const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingRight: 10,
     paddingBottom: 10,
     paddingLeft: 10,

@@ -40,7 +40,6 @@ export const sceneStyles = stylex.create({
     height: "100%",
     paddingInline: 40,
     overflow: "hidden",
-    borderRadius: radii.md,
     backgroundColor: colors.stage,
     backgroundImage: colors.stageWash,
     userSelect: "none",

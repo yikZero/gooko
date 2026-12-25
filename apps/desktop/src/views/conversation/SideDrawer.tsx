@@ -17,7 +17,7 @@ export function SideDrawer({
 }: {
   open: boolean;
   label: string;
-  /** The page it lies in: the sidebar and the header beside it stay in reach of the pointer. */
+  /** The page it lies in: the sidebar beside it stays in reach of the pointer. */
   container: RefObject<HTMLElement | null>;
   /** Where the focus goes as it closes; without it the caller moves it. */
   finalFocus?: RefObject<HTMLElement | null>;
@@ -34,7 +34,7 @@ export function SideDrawer({
       open={open}
       modal="trap-focus"
       onOpenChange={(_, details) => {
-        // Not a press outside the page: the button in the header that toggles the panel would open it again.
+        // Not a press outside the page.
         const { event, reason } = details;
         const notMine = reason === "outside-press" ? event.target !== backdrop.current : reason === "escape-key" && notMyEscape(popup.current, event);
         if (notMine) details.cancel();
@@ -66,6 +66,8 @@ const styles = stylex.create({
     inset: 0,
     zIndex: 9,
     backgroundColor: overlay.backdrop,
+    // Over the header, which drags the window.
+    WebkitAppRegion: "no-drag",
     transitionProperty: "opacity",
     transitionDuration: motion.base,
   },
@@ -87,6 +89,7 @@ const styles = stylex.create({
     flexDirection: "column",
     minHeight: 0,
     outline: "none",
+    WebkitAppRegion: "no-drag",
     transitionProperty: "opacity, transform",
     transitionDuration: motion.base,
     transitionTimingFunction: layout.ease,

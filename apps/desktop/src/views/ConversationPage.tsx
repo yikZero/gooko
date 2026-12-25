@@ -1,5 +1,5 @@
-// One conversation as a page: header, streaming chat column, the panel beside it (its history, or a session's details),
-// and Merge PR dialog.
+// One conversation as a page: the streaming chat column under its header, the panel beside them, as tall as the window
+// (its history, or a session's details), and Merge PR dialog.
 
 import * as stylex from "@stylexjs/stylex";
 import {
@@ -18,8 +18,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { IconButton } from "@/components/ui/IconButton";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/Resizable";
 import { toast } from "@/components/ui/Toaster";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { IconSidebarSimpleRightWide } from "@/icons/central";
 import { isMainId } from "../../../../src/shared/conversation-ids.ts";
 import { type AssistantInfo, type ConnectionStatus, type ConversationInfo, type GookoClient, useClient } from "../client.ts";
 import { modalIsOpen } from "../components/focusTrap.ts";
@@ -136,6 +139,7 @@ export function ConversationPage({
   const [detailsDefaultSize, setDetailsDefaultSize] = useState(readDetailsSize);
   const [narrow, setNarrow] = useState(false);
   const floating = narrow ? panel : undefined;
+  const beside = narrow ? undefined : panel;
   const pageBodyRef = useRef<HTMLElement>(null);
   const detailsToggleRef = useRef<HTMLButtonElement>(null);
   const [detailsTab, setDetailsTabState] = useState<SessionDetailsTab>(() => detailsTabMemory.get(id) ?? "changes");
@@ -384,66 +388,82 @@ export function ConversationPage({
 
   return (
     <>
-      <ConversationHeader
-        client={client}
-        status={status}
-        info={effectiveInfo}
-        id={id}
-        title={title}
-        session={session}
-        readOnly={readOnly}
-        specialist={specialist}
-        projectTitle={projectTitle}
-        sessionInfo={sessionInfo}
-        sessionInfoStale={Boolean(selectedWorkspace && sessionInfo && sessionInfo.activeWorkspace !== selectedWorkspace)}
-        isPrimaryWorkspace={!selectedWorkspace || selectedWorkspace === effectiveInfo?.cwd}
-        running={running}
-        actionBusy={actionBusy}
-        merging={merging}
-        collapsed={collapsed}
-        details={detailsShown}
-        history={historyOpen}
-        detailsToggleRef={detailsToggleRef}
-        onExpand={onExpand}
-        onToggleDetails={toggleDetails}
-        onToggleHistory={historyOpen ? closeHistory : openHistory}
-        onOpenDetailsOn={openDetailsOn}
-        onRefreshSession={refreshSession}
-        onSendPrompt={sendPromptText}
-        onOpenMerge={openMergeDialog}
-        onDone={finishTask}
-        onReopen={reopenTask}
-        onRename={onRename}
-        onOpenSettings={onOpenSettings}
-        onEditAssistant={onEditAssistant}
-      />
-      {errorBanner}
-
       <section ref={pageBodyRef} {...stylex.props(conversationStyles.pageBody)} aria-label={assistantName ?? effectiveInfo?.title ?? title}>
         <ResizablePanelGroup
           direction="horizontal"
           inert={floating !== undefined || undefined}
           xstyle={conversationStyles.sessionSplit}
           onLayout={(sizes) => {
-            if (!panel || narrow) return;
+            if (!beside) return;
             const right = sizes[1];
             if (typeof right === "number" && right >= 24 && right <= 65) {
               localStorage.setItem(DETAILS_SIZE_KEY, String(Math.round(right)));
             }
           }}
         >
-          <ResizablePanel id="chat" defaultSize={panel && !narrow ? 100 - detailsDefaultSize : 100} minSize={35}>
+          <ResizablePanel
+            id="chat"
+            defaultSize={beside ? 100 - detailsDefaultSize : 100}
+            minSize={35}
+            xstyle={session && !beside && conversationStyles.cornerPane}
+          >
+            <ConversationHeader
+              client={client}
+              status={status}
+              info={effectiveInfo}
+              id={id}
+              title={title}
+              session={session}
+              readOnly={readOnly}
+              specialist={specialist}
+              projectTitle={projectTitle}
+              sessionInfo={sessionInfo}
+              sessionInfoStale={Boolean(selectedWorkspace && sessionInfo && sessionInfo.activeWorkspace !== selectedWorkspace)}
+              isPrimaryWorkspace={!selectedWorkspace || selectedWorkspace === effectiveInfo?.cwd}
+              running={running}
+              actionBusy={actionBusy}
+              merging={merging}
+              collapsed={collapsed}
+              details={beside === "details"}
+              history={historyOpen}
+              onExpand={onExpand}
+              onToggleHistory={historyOpen ? closeHistory : openHistory}
+              onOpenDetailsOn={openDetailsOn}
+              onRefreshSession={refreshSession}
+              onSendPrompt={sendPromptText}
+              onOpenMerge={openMergeDialog}
+              onDone={finishTask}
+              onReopen={reopenTask}
+              onRename={onRename}
+              onOpenSettings={onOpenSettings}
+              onEditAssistant={onEditAssistant}
+            />
+            {errorBanner}
             {chatColumn}
           </ResizablePanel>
-          {panel && !narrow && (
+          {beside && (
             <>
               <ResizableHandle aria-label={panelLabel} />
-              <ResizablePanel id="details" defaultSize={detailsDefaultSize} minSize={24} maxSize={65}>
+              <ResizablePanel id="details" defaultSize={detailsDefaultSize} minSize={24} maxSize={65} xstyle={session && conversationStyles.cornerPane}>
                 {sidePanel}
               </ResizablePanel>
             </>
           )}
         </ResizablePanelGroup>
+        {/* After the header, which drags the window: what comes later in the page is what the pointer gets. */}
+        {session && (
+          <Tooltip content={t("session.details")} shortcut={"⌘\\"} side="bottom" align="end">
+            <IconButton
+              ref={detailsToggleRef}
+              icon={IconSidebarSimpleRightWide}
+              label={t("session.details")}
+              title=""
+              pressed={detailsShown}
+              xstyle={conversationStyles.detailsToggle}
+              onClick={toggleDetails}
+            />
+          </Tooltip>
+        )}
         {narrow && (
           <SideDrawer
             open={panel !== undefined}

@@ -81,7 +81,7 @@
   --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 16px -4px rgba(0, 0, 0, 0.1);
   --modal-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 32px -8px rgba(0, 0, 0, 0.16);
   --head-height: 48px;
-  --gap: 8px;
+  /* How far below a header what scrolls under it takes to come clear (views/HeaderVeil.tsx). */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* No CJK face named: the system picks one by the text's language (<html lang>, set from the interface language), so
      Japanese and Traditional Chinese are not drawn with Simplified Chinese glyphs. */

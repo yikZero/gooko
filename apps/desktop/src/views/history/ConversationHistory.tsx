@@ -7,7 +7,6 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollArea } from "@/components/ui/ScrollArea";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Spinner } from "@/components/ui/Spinner";
 import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -24,6 +23,7 @@ import { isPrimaryModifier } from "../../keys.ts";
 import { fullDate, monthName } from "../../time.ts";
 import { galleryEntry } from "../conversation/galleryCatalog.ts";
 import { searchTerms, useSearchHighlights } from "../conversation/useSearchHighlights.ts";
+import { PanelBar } from "../PanelBar.tsx";
 import { FileRow, LinkRow, MediaCell, MessageRow, sourceOf } from "./HistoryRows.tsx";
 import { historyStyles as styles } from "./history.styles.ts";
 import { byMonth, daySpan, EMPTY_SEARCH, type HistorySearch, isNarrowed } from "./historySearch.ts";
@@ -172,6 +172,11 @@ export function ConversationHistory({
         onClose();
       }}
     >
+      <PanelBar label={t("history.title")} value={search.kind} onChange={(kind) => change({ kind })} options={tabs}>
+        <Tooltip content={t("common.close")} shortcut="Esc" side="bottom">
+          <IconButton icon={IconCrossMedium} label={t("common.close")} title="" onClick={onClose} />
+        </Tooltip>
+      </PanelBar>
       <search {...stylex.props(styles.search)}>
         <TextField
           ref={input}
@@ -205,9 +210,6 @@ export function ConversationHistory({
             <IconButton {...triggerProps} icon={IconCalendar1} label={t("history.byDay")} title="" pressed={open || search.day !== undefined} />
           )}
         />
-        <Tooltip content={t("common.close")} shortcut="Esc" side="bottom">
-          <IconButton icon={IconCrossMedium} label={t("common.close")} title="" onClick={onClose} />
-        </Tooltip>
       </search>
       {dayLabel && (
         <button
@@ -220,18 +222,6 @@ export function ConversationHistory({
           <Icon icon={IconCrossMedium} size={12} />
         </button>
       )}
-      <div {...stylex.props(styles.tabs)}>
-        <SegmentedControl<RecordKind>
-          variant="underline"
-          kind="tabs"
-          size="sm"
-          aria-label={t("history.title")}
-          value={search.kind}
-          onChange={(kind) => change({ kind })}
-          options={tabs}
-          xstyle={styles.tabList}
-        />
-      </div>
       {found.indexing && <p {...stylex.props(styles.note)}>{t("search.indexing", found.indexing)}</p>}
       {found.offline && found.records.length > 0 && <p {...stylex.props(styles.note)}>{t("search.offlineBadge")}</p>}
       <ScrollArea fade fill viewportRef={viewport} xstyle={styles.scroll}>

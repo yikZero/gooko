@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, layout, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const spinAnim = stylex.keyframes({
   to: { transform: "rotate(360deg)" },
@@ -20,7 +20,9 @@ export const settingsStyles = stylex.create({
     minWidth: 0,
     overflowY: "auto",
     scrollbarGutter: "stable both-edges",
-    paddingTop: 4,
+    // Below the header, which lies over it.
+    paddingTop: `calc(${layout.headHeight} + 4px)`,
+    scrollPaddingTop: layout.headHeight,
     paddingBottom: { default: 64, [MOBILE]: 48 },
     paddingInline: { default: 36, [MOBILE]: 20 },
     scrollbarWidth: "thin",

@@ -1,18 +1,16 @@
-// Conversation top bar: title, project/branch breadcrumbs, live PR/changes pills, contextual next action, and open-in menu.
+// Conversation top bar: title, project, live PR and changes, the next step, and the open-in menu. It lies over the messages.
 
 import * as stylex from "@stylexjs/stylex";
-import { memo, type Ref, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/Menu";
 import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import {
   IconArrowCornerUpLeft,
   IconArrowRotateClockwise,
-  IconBranch,
   IconCheckmark1,
   IconCodeBrackets,
   IconConsole,
@@ -21,11 +19,10 @@ import {
   IconMagnifyingGlass,
   IconSettingsGear2,
   IconSidebarSimpleLeftWide,
-  IconSidebarSimpleRightWide,
   IconSquareBehindSquare1,
   IconTextEdit,
 } from "@/icons/central";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, typography } from "@/theme/tokens.stylex";
 import { isLongTermId, isMainId } from "../../../../../src/shared/conversation-ids.ts";
 import { type AssistantInfo, type ConnectionStatus, type ConversationInfo, type GookoClient, useClient } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
@@ -33,6 +30,7 @@ import { AssistantAvatar, SpecialistAvatar } from "../../components/StatusMark.t
 import { connectionStatusKey, connectionTone } from "../../format.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
+import { PageHeader } from "../PageHeader.tsx";
 import type { SettingsSection } from "../Sidebar.tsx";
 import { buildSshCommand, type SessionDetailsTab, type SessionInfoData } from "../session/sessionInfo.ts";
 import { runStep, STEP_LABEL, stepsLeft } from "../session/sessionSteps.ts";
@@ -43,44 +41,11 @@ import { HeaderPrPill } from "./HeaderPrPill.tsx";
 import { openInRows, rememberedOpenInApps, rememberOpenInApps, sameOpenInApps } from "./openInMenu.ts";
 
 const pillStyles = stylex.create({
-  headPill: {
-    height: 24,
-    paddingBlock: 0,
-    paddingInline: 8,
-    gap: 5,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: {
-      default: colors.line,
-      ":hover": colors.lineStrong,
-    },
-    backgroundColor: {
-      default: colors.panel,
-      ":hover": colors.hover,
-    },
-    color: {
-      default: colors.ink,
-      ":hover": colors.strong,
-    },
-    fontFamily: typography.mono,
-    fontSize: 12,
-    fontWeight: 500,
-    fontVariantNumeric: "tabular-nums",
-    lineHeight: 1,
+  diff: {
     display: "inline-flex",
-    alignItems: "center",
-    WebkitAppRegion: "no-drag",
-    transitionProperty: "background-color, border-color, color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
-  },
-  headPillCount: {
-    color: colors.muted,
-    paddingLeft: 4,
-    borderLeftWidth: 1,
-    borderLeftStyle: "solid",
-    borderLeftColor: colors.line,
+    gap: 5,
+    fontFamily: typography.mono,
+    fontVariantNumeric: "tabular-nums",
   },
   diffAdd: {
     color: colors.ok,
@@ -109,53 +74,6 @@ const pillStyles = stylex.create({
     flexShrink: 1,
     minWidth: 0,
   },
-  branchPill: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 4,
-    maxWidth: 136,
-    height: 22,
-    paddingBlock: 0,
-    paddingInline: 6,
-    borderRadius: radii.sm,
-    borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.hover,
-    },
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-    fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1,
-    WebkitAppRegion: "no-drag",
-    transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
-  },
-  branchPillText: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    minWidth: 0,
-  },
-  branchTip: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-  },
-  branchTipName: {
-    fontFamily: typography.mono,
-    fontSize: 12,
-    wordBreak: "break-all",
-  },
-  branchTipHint: {
-    opacity: 0.7,
-    fontSize: 11,
-  },
   actionContext: {
     display: "flex",
     alignItems: "center",
@@ -165,14 +83,8 @@ const pillStyles = stylex.create({
   actionAwaited: {
     visibility: "hidden",
   },
-  actionDivider: {
-    width: 1,
-    height: 14,
-    marginInline: 6,
-    backgroundColor: colors.line,
-    flexShrink: 0,
-  },
   actionTools: {
+    marginInlineStart: 6,
     display: "flex",
     alignItems: "center",
     gap: 2,
@@ -201,11 +113,10 @@ export interface ConversationHeaderProps {
   actionBusy: boolean;
   merging: boolean;
   collapsed: boolean;
+  /** The details are open beside the chat. */
   details: boolean;
   history: boolean;
-  detailsToggleRef?: Ref<HTMLButtonElement>;
   onExpand: () => void;
-  onToggleDetails: () => void;
   onToggleHistory: () => void;
   onOpenDetailsOn: (tab: SessionDetailsTab) => void;
   onRefreshSession: () => void;
@@ -237,9 +148,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   collapsed,
   details,
   history,
-  detailsToggleRef,
   onExpand,
-  onToggleDetails,
   onToggleHistory,
   onOpenDetailsOn,
   onRefreshSession,
@@ -262,7 +171,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   const listName = useTaskListName(assistants, homeId);
   const { label: taskLabel, rowLine: taskLine } = useTaskText(listName);
 
-  const branchCopy = useCopyFeedback();
   // From the menu, where nothing changes, a toast says it was copied.
   const copyText = useCallback(
     async (val: string) => {
@@ -379,7 +287,7 @@ export const ConversationHeader = memo(function ConversationHeader({
   if (isLongTermId(id) && !readOnly) {
     const assistantName = specialist?.name ?? (isMainId(id) ? own.name : pageTitleText);
     return (
-      <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadAssistant, collapsed && shellStyles.pageHeadAssistantCollapsed)}>
+      <PageHeader collapsed={collapsed} xstyle={[shellStyles.pageHeadAssistant, collapsed && shellStyles.pageHeadAssistantCollapsed]}>
         <div {...stylex.props(shellStyles.pageHeadLeft, collapsed && shellStyles.pageHeadLeftCollapsed)}>
           {collapsed && (
             <>
@@ -420,7 +328,7 @@ export const ConversationHeader = memo(function ConversationHeader({
             ) : null}
           </div>
         </div>
-      </header>
+      </PageHeader>
     );
   }
 
@@ -430,13 +338,17 @@ export const ConversationHeader = memo(function ConversationHeader({
   const dirtyCount = git?.dirty ?? 0;
   const runningJobs = info?.runningJobs ?? 0;
   const pendingJobs = info?.pendingJobs ?? 0;
-  const hasContextActions = dirtyCount > 0 || runningJobs > 0 || pendingJobs > 0 || jobsOpen || Boolean(next);
+  // Open beside it, the details say what has changed.
+  const showChanges = dirtyCount > 0 && !details;
+  const changesText = t("session.uncommittedChanges", { count: dirtyCount });
+  const hasLines = Boolean(git?.insertions || git?.deletions);
+  const hasContextActions = showChanges || runningJobs > 0 || pendingJobs > 0 || jobsOpen || Boolean(next);
 
   const pausedReason = openTask && openTask.attention === "parked" ? openTask : undefined;
   const doneDisabled = Boolean(running || merging || info?.setup === "preparing");
 
   return (
-    <header data-drag-region="" {...stylex.props(shellStyles.pageHead, collapsed && shellStyles.pageHeadCollapsed)}>
+    <PageHeader collapsed={collapsed}>
       {collapsed && (
         <>
           <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
@@ -476,27 +388,6 @@ export const ConversationHeader = memo(function ConversationHeader({
           </Tooltip>
         )}
         {pr && tone && !readOnly && <HeaderPrPill pr={pr} livePr={livePr} tone={tone} branch={prBranch} base={prBase} />}
-        {!pr && activeBranch && session && (
-          <Tooltip
-            side="bottom"
-            content={
-              <span {...stylex.props(pillStyles.branchTip)}>
-                <span {...stylex.props(pillStyles.branchTipName)}>{activeBranch}</span>
-                <span {...stylex.props(pillStyles.branchTipHint)}>{t("session.copyBranch")}</span>
-              </span>
-            }
-          >
-            <button
-              type="button"
-              {...stylex.props(pillStyles.branchPill)}
-              aria-label={`${t("session.copyBranch")}: ${activeBranch}`}
-              onClick={() => void branchCopy.copy(activeBranch)}
-            >
-              <Icon icon={branchCopy.copied ? IconCheckmark1 : IconBranch} />
-              <span {...stylex.props(pillStyles.branchPillText)}>{activeBranch}</span>
-            </button>
-          </Tooltip>
-        )}
       </div>
       {readOnly && <div {...stylex.props(shellStyles.pageActions)}>{historyButton}</div>}
       {info && !readOnly && (
@@ -513,13 +404,19 @@ export const ConversationHeader = memo(function ConversationHeader({
                   onOpenChange={handleJobsOpenChange}
                 />
               )}
-              {dirtyCount > 0 && (
-                <Tooltip content={t("session.uncommittedChanges", { count: dirtyCount })} side="bottom">
-                  <button type="button" {...stylex.props(pillStyles.headPill)} onClick={() => onOpenDetailsOn("changes")}>
-                    <span {...stylex.props(pillStyles.diffAdd)}>+{git?.insertions ?? 0}</span>
-                    <span {...stylex.props(pillStyles.diffDel)}>-{git?.deletions ?? 0}</span>
-                    <span {...stylex.props(pillStyles.headPillCount)}>{dirtyCount}</span>
-                  </button>
+              {showChanges && (
+                <Tooltip content={changesText} side="bottom">
+                  <Button size="sm" variant="ghost" aria-description={hasLines ? changesText : undefined} onClick={() => onOpenDetailsOn("changes")}>
+                    {hasLines ? (
+                      <span {...stylex.props(pillStyles.diff)}>
+                        <span {...stylex.props(pillStyles.diffAdd)}>+{git?.insertions ?? 0}</span>
+                        <span {...stylex.props(pillStyles.diffDel)}>−{git?.deletions ?? 0}</span>
+                      </span>
+                    ) : (
+                      // Pictures and other files without lines.
+                      changesText
+                    )}
+                  </Button>
                 </Tooltip>
               )}
               {next && (
@@ -545,9 +442,6 @@ export const ConversationHeader = memo(function ConversationHeader({
               </Button>
             </span>
           )}
-          {(hasContextActions || awaited) && (
-            <span {...stylex.props(pillStyles.actionDivider, !hasContextActions && pillStyles.actionAwaited)} aria-hidden="true" />
-          )}
           <div {...stylex.props(pillStyles.actionTools)}>
             {historyButton}
             {session && openInItems.length > 0 && (
@@ -564,18 +458,6 @@ export const ConversationHeader = memo(function ConversationHeader({
                   </Tooltip>
                 )}
               />
-            )}
-            {session && (
-              <Tooltip content={t("session.details")} shortcut="⌘\\" side="bottom">
-                <IconButton
-                  ref={detailsToggleRef}
-                  icon={IconSidebarSimpleRightWide}
-                  label={t("session.details")}
-                  title=""
-                  pressed={details}
-                  onClick={onToggleDetails}
-                />
-              </Tooltip>
             )}
             <DropdownMenu
               aria-label={t("session.more")}
@@ -605,6 +487,6 @@ export const ConversationHeader = memo(function ConversationHeader({
           </div>
         </div>
       )}
-    </header>
+    </PageHeader>
   );
 });

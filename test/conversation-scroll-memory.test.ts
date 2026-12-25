@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { capturePrependAnchor, restorePrependAnchor } from "../apps/desktop/src/views/conversation/anchorKeeper.ts";
-import { JUMP_HEADER_ROOM, jumpRowOffset } from "../apps/desktop/src/views/conversation/glideToBottom.ts";
+import { jumpRowOffset } from "../apps/desktop/src/views/conversation/glideToBottom.ts";
 import {
   captureViewportAnchor,
   clearScrollMemory,
@@ -137,8 +137,8 @@ describe("an older page arriving above keeps the reader's place", () => {
 
 describe("a jump places its row", () => {
   it("centers a row that fits below the header, and puts a taller one just under it", () => {
-    assert.equal(jumpRowOffset(200, 800), 300);
-    assert.equal(jumpRowOffset(800 - 2 * JUMP_HEADER_ROOM, 800), JUMP_HEADER_ROOM);
-    assert.equal(jumpRowOffset(1200, 800), JUMP_HEADER_ROOM);
+    assert.equal(jumpRowOffset(200, 800, 56), 300);
+    assert.equal(jumpRowOffset(800 - 2 * 56, 800, 56), 56);
+    assert.equal(jumpRowOffset(1200, 800, 56), 56);
   });
 });

@@ -56,11 +56,8 @@ export function glideToBottom(el: HTMLElement, ended: () => void): () => void {
   return stop;
 }
 
-/** Room a jump leaves above a row for the conversation's header (the same 56px the turns keep as `scrollMarginTop`). */
-export const JUMP_HEADER_ROOM = 56;
-
 /** Where a jump puts a row's top in the view: centered when it fits below the header, else just under the header. */
-export function jumpRowOffset(rowHeight: number, viewHeight: number, headerRoom = JUMP_HEADER_ROOM): number {
+export function jumpRowOffset(rowHeight: number, viewHeight: number, headerRoom: number): number {
   return rowHeight <= viewHeight - 2 * headerRoom ? (viewHeight - rowHeight) / 2 : headerRoom;
 }
 
@@ -71,11 +68,13 @@ export function jumpRowOffset(rowHeight: number, viewHeight: number, headerRoom 
  * `ended` runs once it lands, or the reader takes over (`interrupted`). Returns a function that stops it quietly.
  */
 export function glideToRow(el: HTMLElement, findRow: () => HTMLElement | null, instant: boolean, ended: (interrupted: boolean) => void): () => void {
+  // The room the list keeps for the page's header, which lies over it.
+  const headerRoom = Number.parseFloat(getComputedStyle(el).scrollPaddingTop) || 0;
   const target = (): number | undefined => {
     const row = findRow();
     if (!row) return undefined;
     const rect = row.getBoundingClientRect();
-    const want = el.scrollTop + rect.top - el.getBoundingClientRect().top - jumpRowOffset(rect.height, el.clientHeight);
+    const want = el.scrollTop + rect.top - el.getBoundingClientRect().top - jumpRowOffset(rect.height, el.clientHeight, headerRoom);
     return Math.min(Math.max(0, el.scrollHeight - el.clientHeight), Math.max(0, want));
   };
   let frame = 0;

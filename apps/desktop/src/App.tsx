@@ -1,4 +1,4 @@
-// The desktop window: pairing, then the workspace – the sidebar on the gray page and the page as a rounded panel:
+// The desktop window: pairing, then the workspace – the sidebar in gray and the page beside it, edge to edge, a hairline between them:
 // Gooko main conversation, the tasks and their sessions, settings.
 
 import * as stylex from "@stylexjs/stylex";
@@ -50,6 +50,7 @@ import { ConversationPage, clearLostSends } from "./views/ConversationPage.tsx";
 import { clearExpandStore } from "./views/conversation/expandState.tsx";
 import { clearScrollMemory } from "./views/conversation/scrollMemory.ts";
 import { clearTurnIdMemory } from "./views/conversation/turnMemo.ts";
+import { PageHeader } from "./views/PageHeader.tsx";
 import { type Page, projectSectionId, Sidebar } from "./views/Sidebar.tsx";
 import { snapshotQuery } from "./views/settings/queries.ts";
 import { GettingStartedCard } from "./views/setup/GettingStartedCard.tsx";
@@ -552,10 +553,10 @@ function Workspace({ status }: { status: ConnectionStatus }) {
               update={{ "settings-nav": "vt-fade", "settings-enter": "vt-fade", "settings-exit": "vt-fade", "page-new": "vt-fade", default: "none" }}
             >
               <div {...stylex.props(shellStyles.pageCol)}>
-                <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadBare, collapsed && shellStyles.pageHeadCollapsed)}>
+                <PageHeader collapsed={collapsed}>
                   {expand}
                   <div {...stylex.props(shellStyles.pageTitle)} />
-                </header>
+                </PageHeader>
                 {errorBanner}
                 {page.kind === "tasks" && (
                   <Suspense fallback={null}>

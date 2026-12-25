@@ -5,6 +5,7 @@ import { Popover } from "@base-ui/react/popover";
 import * as stylex from "@stylexjs/stylex";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { Dot } from "@/components/ui/Dot";
 import { away, floatingStyles } from "@/components/ui/floating";
 import { sx } from "@/components/ui/sx";
@@ -26,44 +27,7 @@ const dotPulse = stylex.keyframes({
 });
 
 const styles = stylex.create({
-  pill: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    height: 24,
-    paddingBlock: 0,
-    paddingInline: 8,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: {
-      default: colors.line,
-      ":hover": colors.lineStrong,
-    },
-    backgroundColor: {
-      default: colors.panel,
-      ":hover": colors.hover,
-    },
-    color: {
-      default: colors.text,
-      ":hover": colors.ink,
-    },
-    fontSize: 12,
-    fontWeight: 400,
-    fontVariantNumeric: "tabular-nums",
-    lineHeight: 1,
-    whiteSpace: "nowrap",
-    WebkitAppRegion: "no-drag",
-    transitionProperty: "background-color, border-color, color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
-  },
-  pillOpen: {
-    borderColor: colors.lineStrong,
-    backgroundColor: colors.hover,
-    color: colors.ink,
-  },
+  pillOpen: { backgroundColor: colors.wash, color: colors.ink },
   liveDot: {
     backgroundColor: colors.ink,
     animationName: { default: dotPulse, [REDUCED_MOTION]: "none" },
@@ -328,10 +292,13 @@ export const HeaderJobsPill = memo(function HeaderJobsPill({
   return (
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Tooltip content={t("chat.fromJobs")} side="bottom" disabled={open}>
-        <Popover.Trigger className={(s) => sx(styles.pill, s.open && styles.pillOpen)}>
-          <Dot tone="idle" xstyle={count > 0 && styles.liveDot} />
-          <span>{pillLabel}</span>
-        </Popover.Trigger>
+        <Popover.Trigger
+          render={
+            <Button size="sm" variant="ghost" icon={<Dot tone="idle" xstyle={count > 0 && styles.liveDot} />} xstyle={open && styles.pillOpen}>
+              {pillLabel}
+            </Button>
+          }
+        />
       </Tooltip>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={8} className={sx(floatingStyles.positioner)}>

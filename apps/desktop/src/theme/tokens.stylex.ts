@@ -180,7 +180,6 @@ export const typography = stylex.defineConsts({
 
 export const layout = stylex.defineConsts({
   headHeight: "var(--head-height)",
-  gap: "var(--gap)",
   ease: "var(--ease)",
 });
 

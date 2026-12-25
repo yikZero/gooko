@@ -15,7 +15,6 @@ export const previewStyles = stylex.create({
     height: "100%",
     paddingInlineStart: 56,
     overflow: "hidden",
-    borderRadius: radii.md,
     backgroundColor: colors.stage,
     backgroundImage: colors.stageWash,
     userSelect: "none",
@@ -70,15 +69,14 @@ export const previewStyles = stylex.create({
     flex: 1,
     minWidth: 0,
     overflow: "hidden",
-    margin: 8,
-    marginInlineStart: 0,
     paddingBottom: 20,
-    // The 72 px out of sight, less the margin, and the room to the stage's edge.
+    // The 72 px out of sight and the room to the stage's edge.
     paddingInlineStart: 28,
-    paddingInlineEnd: 92,
-    borderRadius: radii.sm,
+    paddingInlineEnd: 100,
+    borderInlineStartWidth: 1,
+    borderInlineStartStyle: "solid",
+    borderInlineStartColor: colors.line,
     backgroundColor: colors.panel,
-    boxShadow: shadows.card,
   },
   header: { flexShrink: 0, paddingTop: 12, fontSize: 12, fontWeight: 500, textAlign: "center", color: colors.strong },
   composer: {
