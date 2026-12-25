@@ -29,7 +29,7 @@ export function SidebarSection({ title, open, onToggle, count, mark, markLabel, 
       <div {...stylex.props(sidebarSectionMarker, styles.head)}>
         <button type="button" {...stylex.props(styles.toggle)} aria-expanded={open} aria-description={open ? undefined : markLabel} onClick={onToggle}>
           <span {...stylex.props(styles.title)}>{title}</span>
-          <FoldChevron open={open} xstyle={[styles.chevron, !open && styles.shown]} />
+          <FoldChevron open={open} xstyle={styles.chevron} />
         </button>
         {!open && (
           <span {...stylex.props(styles.meta, actions !== undefined && styles.metaUnderActions)} aria-hidden="true">
@@ -71,11 +71,8 @@ const styles = stylex.create({
     transitionDuration: motion.fast,
   },
   title: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  // An open section shows it on hover only; a folded one always, as nothing else says there is more.
-  chevron: {
-    opacity: { default: 0, [stylex.when.ancestor(":hover", sidebarSectionMarker)]: 1, [stylex.when.ancestor(":has(:focus-visible)", sidebarSectionMarker)]: 1 },
-  },
-  shown: { opacity: 1 },
+  // Always there, if quiet: nothing else says that the heading folds.
+  chevron: { opacity: { default: 0.6, [stylex.when.ancestor(":hover", sidebarSectionMarker)]: 1 } },
   meta: {
     position: "absolute",
     right: 8,

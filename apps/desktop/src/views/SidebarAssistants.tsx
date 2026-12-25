@@ -110,6 +110,6 @@ export function SidebarAssistants({ conversations, assistants, selected, folded,
 
 const local = stylex.create({
   // The avatar is 4 px wider than the icons above and the folders below: centered on them, with the names in line with theirs.
-  row: { gap: 6, paddingLeft: 6, fontWeight: 500 },
+  row: { gap: 6, paddingLeft: 6 },
   spin: { display: "inline-flex" },
 });
