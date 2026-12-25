@@ -8,7 +8,16 @@ import { formatMessage } from "../apps/desktop/src/i18nFormat.ts";
 import en from "../apps/desktop/src/locales/en.json" with { type: "json" };
 import zhCN from "../apps/desktop/src/locales/zh-CN.json" with { type: "json" };
 import { isReadOnly } from "../apps/desktop/src/views/conversation/readOnly.ts";
-import { folderMark, markOf, NO_PROJECT_FOLDER, sessionMark, tasksByProject } from "../apps/desktop/src/views/tasks/sidebarTasks.ts";
+import {
+  emptyProjects,
+  folderMark,
+  inPlay,
+  markOf,
+  NO_PROJECT_FOLDER,
+  sessionMark,
+  tasksByProject,
+  tasksShown,
+} from "../apps/desktop/src/views/tasks/sidebarTasks.ts";
 import { linkLabel } from "../apps/desktop/src/views/tasks/taskGroups.ts";
 import {
   canPark,
@@ -296,4 +305,38 @@ test("search marks a session as the sidebar marks its task, even while its turn 
   // What only the session knows.
   assert.equal(sessionMark({ running: false, unread: false, setup: "failed" }, undefined), "waiting");
   assert.equal(sessionMark({ running: false, unread: true, setup: "ready", unsentMessage: "hi" }, undefined), "waiting");
+});
+
+test("a crowded list hides a folder's quiet tasks, never one that has a mark and shows in a roomy list", () => {
+  const quiet = Array.from({ length: 6 }, () => task("quiet"));
+  assert.equal(tasksShown(quiet, 4), 3);
+  assert.equal(tasksShown(sent(task("blocked"), task("news"), task("running"), task("news"), ...quiet), 4), 4);
+  // Few folders: there is room.
+  assert.equal(tasksShown([...quiet, task("quiet")], 3), 5);
+  // "1 more" would take the room of the task itself.
+  assert.equal(tasksShown(quiet.slice(0, 4), 4), 4);
+});
+
+test("a long list folds away the projects without a task, but not the one whose set aside task is on screen", () => {
+  const open = ["a", "b", "c", "d"].map((project) => task("quiet", { project }));
+  const parked = task("parked", { project: "e" });
+  const folders = tasksByProject([...open, parked], ["a", "e", "b", "f", "c", "g", "d", "h"]);
+  assert.deepEqual(
+    emptyProjects(folders).map((folder) => folder.id),
+    ["e", "f", "g", "h"],
+  );
+  assert.deepEqual(
+    emptyProjects(folders, parked.id).map((folder) => folder.id),
+    ["f", "g", "h"],
+  );
+  // A short list, as a new Gooko has, shows them all: they are where a task is started.
+  assert.deepEqual(emptyProjects(tasksByProject([], ["a", "b", "c"])), []);
+});
+
+test("of many assistants every unread one stays in sight, then the last used, each in its own place", () => {
+  const row = (id: string, usedAt: number, unread = false) => ({ id, usedAt, unread });
+  const shown = (rows: ReturnType<typeof row>[], limit: number) => inPlay(rows, limit, { needed: (x) => x.unread, usedAt: (x) => x.usedAt }).map((x) => x.id);
+  assert.deepEqual(shown([row("old", 1), row("b", 5), row("c", 2, true), row("d", 9), row("e", 3)], 3), ["b", "c", "d"]);
+  assert.deepEqual(shown([row("a", 1, true), row("b", 2, true), row("c", 9), row("d", 8)], 1), ["a", "b"]);
+  assert.deepEqual(shown([row("a", 1), row("b", 2), row("c", 3), row("d", 4)], 3), ["a", "b", "c", "d"]);
 });

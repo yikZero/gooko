@@ -1703,6 +1703,7 @@
   "tasks.stopFirst": "先停下再操作",
   "nav.addProjectMenu": "添加项目…",
   "nav.showMoreCount": "还有 {count} 个",
+  "nav.emptyProjects": "{count} 个空项目",
   "nav.rowMenu": "{name} 的更多操作",
   "tasks.tab.done": "已完成",
   "tasks.inboxEmpty": "都处理完了",

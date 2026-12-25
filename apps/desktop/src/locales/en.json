@@ -1703,6 +1703,7 @@
   "tasks.stopFirst": "Stop it before continuing",
   "nav.addProjectMenu": "Add project…",
   "nav.showMoreCount": "{count} more",
+  "nav.emptyProjects": "{count} empty projects",
   "nav.rowMenu": "More for {name}",
   "tasks.tab.done": "Done",
   "tasks.inboxEmpty": "All caught up",

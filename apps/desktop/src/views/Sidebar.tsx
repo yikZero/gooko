@@ -2,18 +2,7 @@
 // restored 32px-avatar Assistants block, and a pure unbroken Projects tree (SidebarTasks.tsx).
 
 import * as stylex from "@stylexjs/stylex";
-import {
-  memo,
-  type ReactNode,
-  type PointerEvent as ReactPointerEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  ViewTransition,
-} from "react";
+import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { IconButton } from "@/components/ui/IconButton";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
@@ -23,37 +12,26 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
 import { searchHoverMarker } from "@/theme/markers.stylex";
 import type { TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
-import { cut } from "../../../../src/shared/message-format.ts";
 import type { AssistantInfo, ConnectionStatus, ConversationInfo, ProjectInfo } from "../client.ts";
-import { useGookoIdentity } from "../components/GookoIdentity.tsx";
-import { AssistantAvatar, SpecialistAvatar } from "../components/StatusMark.tsx";
-import { draftStore, useDraftRevision } from "../drafts.ts";
+import { useDraftRevision } from "../drafts.ts";
 import { connectionStatusKey, connectionTone } from "../format.ts";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import type { Page, SettingsSection } from "../navigation.ts";
 import { projectSectionId } from "../navigation.ts";
 import type { ServerCompat } from "../protocolCompat.ts";
-import { ago } from "../time.ts";
-import { getRelativeClockTick, subscribeRelativeClock } from "../visibility.ts";
 import { ServerCompatBanner } from "./ServerCompatBanner.tsx";
 import { UpdateBanner } from "./UpdateBanner.tsx";
 
 export { type Page, projectSectionId, type SettingsSection };
 
 import { styles } from "./Sidebar.styles.ts";
+import { SidebarAssistants } from "./SidebarAssistants.tsx";
 import { SidebarTasks } from "./SidebarTasks.tsx";
 import { SettingsSidebarNav } from "./settings/SettingsSidebarNav.tsx";
 import { projectMenuItems, type TaskMenuHandlers, taskMenuItems } from "./tasks/sidebarMenus.ts";
 
 const COLLAPSED_KEY = "gooko.collapsedFolders";
-/** More than fits in the widest sidebar: a screen reader reads all of a row, not only what is seen of it. */
-const PREVIEW_CHARS = 120;
-
-function RelativeTime({ at }: { at: number }) {
-  useSyncExternalStore(subscribeRelativeClock, getRelativeClockTick);
-  return <>{ago(at)}</>;
-}
 
 function readStringList(key: string): string[] {
   try {
@@ -179,16 +157,6 @@ export const Sidebar = memo(function Sidebar({
   }, []);
 
   const main = conversations.find((c) => c.kind === "main");
-  const own = useGookoIdentity();
-  /** What the dot or the spinner of an assistant's row shows, in words. */
-  const stands = (conv: ConversationInfo) => (conv.running ? t("search.stateRunning") : conv.unread ? t("nav.unread") : undefined);
-  const mainPreview = main?.preview;
-  const specialistRows = useMemo(() => {
-    const byId = new Map(conversations.filter((c) => c.kind === "assistant").map((c) => [c.id, c]));
-    return assistants
-      .map((a) => ({ assistant: a, conv: byId.get(a.conversationId) }))
-      .filter((item): item is { assistant: AssistantInfo; conv: ConversationInfo } => Boolean(item.conv));
-  }, [assistants, conversations]);
 
   const [finishing, setFinishing] = useState<readonly string[]>([]);
   const finishingRef = useRef<readonly string[]>([]);
@@ -376,102 +344,14 @@ export const Sidebar = memo(function Sidebar({
             >
               <ScrollArea fade xstyle={styles.listScroll}>
                 <div {...stylex.props(styles.list)}>
-                  {(main || specialistRows.length > 0) && (
-                    <section aria-label={t("nav.assistant")} {...stylex.props(styles.assistantsBlock)}>
-                      <div {...stylex.props(styles.label, styles.labelAssistants)}>{t("nav.assistant")}</div>
-                      {main && (
-                        <button
-                          type="button"
-                          {...stylex.props(styles.navItem, styles.navAssistant, selected === main.id && styles.navAssistantCurrent)}
-                          data-main-assistant=""
-                          data-conversation-id={main.id}
-                          data-unread={main.unread || undefined}
-                          aria-description={stands(main)}
-                          aria-current={selected === main.id ? "page" : undefined}
-                          onClick={() => onPage({ kind: "conversation", id: main.id })}
-                        >
-                          <AssistantAvatar unread={main.unread} />
-                          <span {...stylex.props(styles.navLines)}>
-                            <span {...stylex.props(styles.navTop)}>
-                              <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)}>{main.title || own.name}</span>
-                              {main.running ? (
-                                <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
-                                  <Spinner size={12} />
-                                </span>
-                              ) : (
-                                <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                  <RelativeTime at={main.updatedAt} />
-                                </span>
-                              )}
-                            </span>
-                            {(() => {
-                              const mainDraft = selected !== main.id ? draftStore.draftPreview(main.id) : undefined;
-                              if (mainDraft) {
-                                return (
-                                  <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${mainDraft}`}>
-                                    <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                    {cut(mainDraft, PREVIEW_CHARS)}
-                                  </span>
-                                );
-                              }
-                              return mainPreview ? (
-                                <span {...stylex.props(styles.navSub)} title={mainPreview}>
-                                  {cut(mainPreview, PREVIEW_CHARS)}
-                                </span>
-                              ) : null;
-                            })()}
-                          </span>
-                        </button>
-                      )}
-                      {specialistRows.map(({ assistant, conv }) => {
-                        const subText = conv.preview || assistant.description;
-                        const isSelected = selected === conv.id;
-                        const draftText = !isSelected ? draftStore.draftPreview(conv.id) : undefined;
-                        return (
-                          <button
-                            key={conv.id}
-                            type="button"
-                            {...stylex.props(styles.navItem, styles.navAssistant, isSelected && styles.navAssistantCurrent)}
-                            data-assistant-id={assistant.id}
-                            data-conversation-id={conv.id}
-                            data-unread={conv.unread || undefined}
-                            aria-description={stands(conv)}
-                            aria-current={isSelected ? "page" : undefined}
-                            onClick={() => onPage({ kind: "conversation", id: conv.id })}
-                          >
-                            <SpecialistAvatar id={assistant.id} name={assistant.name} avatar={assistant.avatar} unread={conv.unread} />
-                            <span {...stylex.props(styles.navLines)}>
-                              <span {...stylex.props(styles.navTop)}>
-                                <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)} title={assistant.name}>
-                                  {assistant.name}
-                                </span>
-                                {conv.running ? (
-                                  <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
-                                    <Spinner size={12} />
-                                  </span>
-                                ) : (
-                                  <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                    <RelativeTime at={conv.updatedAt} />
-                                  </span>
-                                )}
-                              </span>
-                              {draftText ? (
-                                <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${draftText}`}>
-                                  <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                  {cut(draftText, PREVIEW_CHARS)}
-                                </span>
-                              ) : subText ? (
-                                <span {...stylex.props(styles.navSub)} title={subText}>
-                                  {cut(subText, PREVIEW_CHARS)}
-                                </span>
-                              ) : null}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </section>
-                  )}
-
+                  <SidebarAssistants
+                    conversations={conversations}
+                    assistants={assistants}
+                    selected={selected}
+                    folded={collapsed}
+                    onFold={toggle}
+                    onPage={onPage}
+                  />
                   <SidebarTasks
                     page={page}
                     tasks={tasks}

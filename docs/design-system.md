@@ -20,6 +20,11 @@ scrolls there fades at its edges.
 - **The panel on the right** starts with `<PanelBar>`, as tall as that header, on a touch of the sidebar's gray: its tabs,
   the picked one a raised chip, its buttons, and the one horizontal hairline of the window under them. Search fields and
   filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **The sidebar's list** keeps what is in play in sight and puts the rest behind one quiet line ("7 more"), which opens in
+  place; nothing changes its order. Beside Gooko's own, three assistants show, and any that is unread, running, holds a
+  draft or is on screen. More than three folders with tasks: each gives up its quiet tasks past the third. More than six
+  projects: those without a task share one line. The headings ("Assistant", "Projects") fold their section, and folded show
+  its count and most urgent mark. With little in it, the list hides nothing (`views/tasks/sidebarTasks.ts`).
 - **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
   out at both ends (`colors.edgeActive`). No bar beside it.
 - **What a header holds**: the name, what needs a look (a pull request, changes, background commands) and the next step.

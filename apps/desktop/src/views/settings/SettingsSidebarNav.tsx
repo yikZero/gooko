@@ -38,7 +38,7 @@ export function SettingsSidebarNav({ section, anim, onBack, onPage, showMembers,
       </Button>
       {SETTINGS_GROUPS.map((group, groupIdx) => (
         <div key={group.labelKey} {...stylex.props(styles.group, groupIdx > 0 && styles.groupFollowing)}>
-          <div {...stylex.props(styles.label, styles.labelFirst)}>{t(group.labelKey)}</div>
+          <div {...stylex.props(styles.label)}>{t(group.labelKey)}</div>
           {group.items.map((item) => {
             if (item.id === "members" && !showMembers) return null;
             const isItemCurrent = current === item.id;

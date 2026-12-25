@@ -49,6 +49,9 @@ export interface TaskFolder {
 
 /** The folder of tasks in no project; not a valid project id (those are directory names). */
 export const NO_PROJECT_FOLDER = ":none";
+/** The sidebar's two sections, folded and kept like its folders; no project's ids either. */
+export const ASSISTANTS_SECTION = ":assistants";
+export const PROJECTS_SECTION = ":projects";
 
 /**
  * Open tasks by project: every project in the given order (an empty one is still where a session is started), then
@@ -78,3 +81,41 @@ export function tasksByProject(tasks: readonly TaskInfo[], projects: readonly st
 
 /** The mark a folded folder shows: its first task's, the most urgent. */
 export const folderMark = (tasks: readonly TaskInfo[]): TaskMarkKind => (tasks[0] ? markOf(tasks[0]) : "none");
+
+/** Tasks a folder shows before "N more", and how many when more than `FOLDERS_ROOMY` folders share the list. */
+const TASKS_SHOWN = { roomy: 5, crowded: 3 };
+const FOLDERS_ROOMY = 3;
+/** Projects the list holds one by one; past this, those without a task (from the third on) share one line. */
+const PROJECTS_ROOMY = 6;
+const EMPTY_WORTH_FOLDING = 3;
+
+/** A line that says "1 more" takes the room of the one it hides. */
+const orAll = (count: number, of: number): number => (of <= count + 1 ? of : count);
+
+/**
+ * How many tasks of a folder show (they come the most urgent first). In a crowded list a folder gives up its quiet ones:
+ * what waits, is new or runs still shows, up to what a roomy list shows.
+ */
+export function tasksShown(tasks: readonly TaskInfo[], foldersWithTasks: number): number {
+  if (foldersWithTasks <= FOLDERS_ROOMY) return orAll(TASKS_SHOWN.roomy, tasks.length);
+  const marked = tasks.filter((task) => markOf(task) !== "none").length;
+  return orAll(Math.min(Math.max(TASKS_SHOWN.crowded, marked), TASKS_SHOWN.roomy), tasks.length);
+}
+
+/** In a long list of projects, the ones that hold no open task (nor the one on screen) go behind one line. */
+export function emptyProjects(folders: readonly TaskFolder[], current?: string): readonly TaskFolder[] {
+  if (folders.length <= PROJECTS_ROOMY) return [];
+  const empty = folders.filter((folder) => folder.tasks.length === 0 && !folder.parked.some((task) => task.id === current));
+  return empty.length >= EMPTY_WORTH_FOLDING ? empty : [];
+}
+
+/**
+ * The rows of a long list that stay in sight: every one that is `needed`, then the most recently used up to `limit`. They
+ * keep the list's order, so a row has one place whether the rest shows or not.
+ */
+export function inPlay<T>(rows: readonly T[], limit: number, { needed, usedAt }: { needed: (row: T) => boolean; usedAt: (row: T) => number }): readonly T[] {
+  const must = new Set(rows.filter(needed));
+  const byUse = rows.toSorted((a, b) => Number(must.has(b)) - Number(must.has(a)) || usedAt(b) - usedAt(a));
+  const shown = new Set(byUse.slice(0, orAll(Math.max(limit, must.size), rows.length)));
+  return rows.filter((row) => shown.has(row));
+}

@@ -173,11 +173,6 @@ export const styles = stylex.create({
     paddingBottom: 14,
     paddingLeft: 10,
   },
-  assistantsBlock: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-  },
   foot: {
     flexShrink: 0,
     display: "flex",
@@ -191,9 +186,7 @@ export const styles = stylex.create({
   label: {
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
     height: 24,
-    marginTop: 14,
     marginBottom: 2,
     paddingTop: 0,
     paddingRight: 3,
@@ -202,15 +195,6 @@ export const styles = stylex.create({
     fontSize: 12,
     fontWeight: 500,
     color: colors.muted,
-  },
-  labelAssistants: {
-    marginTop: 2,
-  },
-  labelProjects: {
-    marginTop: 18,
-  },
-  labelFirst: {
-    marginTop: 0,
   },
   // Aligned flush with the x = 42px title rail (10px outer + 32px left pad = 42px).
   moreRow: {
@@ -584,14 +568,6 @@ export const styles = stylex.create({
     flexDirection: "column",
     gap: 1,
     paddingTop: 1,
-  },
-  folderEmpty: {
-    paddingTop: 4,
-    paddingRight: 8,
-    paddingBottom: 6,
-    paddingLeft: 8,
-    fontSize: 12,
-    color: colors.muted,
   },
   // Flex footer row so the connection badge never overlaps the Settings label on narrow widths.
   footRow: {
