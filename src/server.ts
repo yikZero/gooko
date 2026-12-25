@@ -38,6 +38,7 @@ import type { ClientPresenceSnapshot } from "./push/service.ts";
 import { applyClientStateParams, resolveInitialPresence, snapshotPresenceForUser } from "./push/triggers.ts";
 import { noteClientLanguage } from "./reply-language.ts";
 import { type AppBadges, appBadges } from "./server-badges.ts";
+import { conversationLists } from "./server-conversations.ts";
 import { type Listeners, startListeners } from "./server-listen.ts";
 import { pairingDesk } from "./server-pairing.ts";
 import { isString, parseFileInputs, parseMessage } from "./server-parse.ts";
@@ -201,8 +202,9 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
       count: (userId, onScreen) => gooko.push.badgeOf(userId, onScreen, gooko.tasks.blockedSeen(userId)),
       send: (socket, badge) => writable(socket) && socket.send(JSON.stringify({ t: "badge", badge } satisfies ServerMessage)),
     });
+  const lists = conversationLists({ live, send: (socket: WebSocket, payload) => writable(socket) && socket.send(payload) });
   const offHubList = options.host.watchList((conversations) => {
-    broadcastPerUser((userId) => ({ t: "conversations", conversations: ofUser(conversations, userId) }));
+    lists.changed(conversations);
     badges?.changed();
   });
   const offHubProjects = options.gooko?.watchProjects((projects) => broadcastPerUser((userId) => ({ t: "projects", projects: ofUser(projects, userId) })));
@@ -493,9 +495,11 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
         if (clientCtx.platform !== "unknown") options.store.accounts.noteConnection(device.id, clientCtx.platform, clientCtx.isLocal);
         clearTimeout(authTimer);
         const onlineDevices = snapshotOnlineDevices(user.id);
+        const conversations = ofUser(options.host.list(), user.id);
+        lists.first(socket, conversations);
         send({
           t: "welcome",
-          conversations: ofUser(options.host.list(), user.id),
+          conversations,
           projects: ofUser(options.gooko?.projects() ?? [], user.id),
           assistants: ofUser(options.gooko?.assistants() ?? [], user.id),
           ...taskBoardOf(gooko?.tasks.tasks.list(user.id) ?? [], gooko ? options.store.suggestions.waiting(user.id) : []),

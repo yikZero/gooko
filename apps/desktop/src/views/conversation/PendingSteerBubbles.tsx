@@ -39,8 +39,6 @@ export function PendingSteerBubbles({
           sender: item.sender,
           intent: item.intent,
           answers: item.answers,
-          afterSeq: 0,
-          queuedIds: [],
         }),
         !waitingIds?.has(item.id) ? t("queue.steerPending") : held ? t("queue.afterCompaction") : t("queue.sending"),
       )

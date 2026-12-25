@@ -22,6 +22,7 @@ import type {
   TaskCounts,
   TaskInfo,
 } from "../../../src/protocol.ts";
+import { withChanged } from "../../../src/shared/changed-rows.ts";
 import type { ConnectionInfo, ConnectionStatus, SafePairLink } from "../src/clientTypes.ts";
 import { acquireSingleInstance, blockWebviewAttachment, installPermissionPolicy } from "./desktop-policy.ts";
 import { applyDraftUpdate } from "./draft-snapshot.ts";
@@ -427,6 +428,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
         taskBoard = { tasks: message.tasks ?? [], suggestions: message.suggestions ?? [], taskCounts: message.taskCounts };
       }
       if (message.t === "welcome" || message.t === "conversations") conversations = message.conversations;
+      if (message.t === "conversations_changed") conversations = withChanged(conversations, message.conversations);
       if (message.t === "welcome" || message.t === "badge") notifications.showBadge(message.badge ?? 0);
       if (message.t === "notify") {
         notifications.show(message.notification, { conversations, assistants });

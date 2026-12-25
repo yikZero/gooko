@@ -20,7 +20,7 @@ import { BUILTIN_SCHEDULES } from "./builtins.ts";
 import { computeNextRun, DEFAULT_TIMEZONE, nextWatchCheck, parseCron, validateTimezone, WATCH_DEFAULT_DAYS, WATCH_MAX_DAYS } from "./cron.ts";
 import { failureStreakAlert } from "./streak.ts";
 
-export { computeNextRun, nextCronTime, nextWatchCheck, parseCron, upcomingRuns, WATCH_DEFAULT_DAYS } from "./cron.ts";
+export { computeNextRun, hasEnded, nextCronTime, nextWatchCheck, parseCron, upcomingRuns, WATCH_DEFAULT_DAYS } from "./cron.ts";
 export { clearRoutineFailureStreak } from "./streak.ts";
 
 const MAX_PRECHECK_BYTES = 64 * 1024;
@@ -65,7 +65,7 @@ const MAX_NOTIFY_LIMIT = 20;
 export function validateScheduleInput(
   input: ScheduleInput,
   now = Date.now(),
-): Omit<ScheduleInfo, "createdAt" | "updatedAt" | "lastRunAt" | "lastStatus" | "lastSummary" | "upcoming"> {
+): Omit<ScheduleInfo, "createdAt" | "updatedAt" | "lastRunAt" | "lastStatus" | "lastSummary" | "upcoming" | "ended"> {
   const name = input.name.trim();
   if (!name || name.length > 80) throw clientError("The scheduled task name cannot be empty or longer than 80 characters", "任务名称不能为空且最多 80 字");
   const prompt = input.prompt.trim();

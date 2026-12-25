@@ -30,6 +30,7 @@ import type {
   TaskInfo,
   UploadLimits,
 } from "../../../src/protocol.ts";
+import { withChanged } from "../../../src/shared/changed-rows.ts";
 import { runningParts } from "../../../src/shared/draft-parts.ts";
 import type { SystemSettingsPane } from "../electron/ipc-contract.ts";
 import type { MacAppIcons } from "../electron/mac-app-icons.ts";
@@ -916,6 +917,10 @@ export class GookoClient {
         this.#liveFields.add("conversations");
         this.#setConversations(message.conversations);
         this.#pruneViews();
+        this.#emit();
+        return;
+      case "conversations_changed":
+        this.conversations = withChanged(this.conversations, message.conversations);
         this.#emit();
         return;
       // A list of the person's, sent whole whenever it changes.
