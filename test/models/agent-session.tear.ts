@@ -81,6 +81,7 @@ class SessionApp {
       settings: { compaction: { enabled: true, reserveTokens: 16_000, keepRecentTokens: 20 } },
       replies: (messages, stop) => this.#asked(JSON.stringify(messages.at(-1)), stop),
       onProblem: (error) => this.#problems.push(String(error)),
+      onExtensionError: (error) => this.#refused(error),
       extension: (pi) => {
         this.#api = pi;
         pi.on("session_start", (_event, ctx) => {
@@ -171,8 +172,13 @@ class SessionApp {
         return this.#api.sendUserMessage("says", { deliverAs: "followUp" });
       case "extension_compacts":
         this.#leftWaiting = true;
-        return this.#ctx.compact({ onError: () => undefined });
+        return this.#ctx.compact({ onError: ({ message }) => this.#refused(message) });
     }
+  }
+
+  /** An extension may be told no, and a summary may fail; a step the turn cannot take is a fault (`Turn`). */
+  #refused(error: string): void {
+    if (/The agent is \w+/.test(error)) this.#problems.push(`extension: ${error}`);
   }
 
   async #stop(): Promise<void> {

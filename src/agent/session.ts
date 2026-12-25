@@ -274,7 +274,7 @@ export class Session {
     const images = said.action === "transform" ? (said.images ?? options.images) : options.images;
     const written = said.action === "transform" ? said.text : text;
     const prompt = expand ? this.#instructions.expand(written) : written;
-    if (!this.#run) await this.choice.checkSignIn();
+    if (!this.#run || this.#turn.isEnding) await this.choice.checkSignIn();
     const admit = async (): Promise<void> => {
       if (this.#turn.isEnding) return this.#turn.later(admit);
       if (stops !== this.#stops) return options.taken?.("stopped");
@@ -383,15 +383,15 @@ export class Session {
   }
 
   /** A `/compact` the person sent. */
-  async #compactByHand(instructions: string): Promise<void> {
+  async #compactByHand(instructions: string, stops = this.#stops): Promise<void> {
     const goesOn = await this.#endRest();
     await this.#endLeft();
-    if (!goesOn) return this.#becameIdle();
+    if (!goesOn || stops !== this.#stops) return this.#becameIdle();
     if (!this.#compactor.running) await this.#compactor.byHand(instructions || undefined).catch(() => undefined);
   }
 
   /** The next message that waits. A `/compact` before it is done now: the step it waited for is over. */
-  async #nextQueued(modes: readonly QueueMode[]): Promise<Queued | undefined> {
+  async #nextQueued(modes: readonly QueueMode[], stops = this.#stops): Promise<Queued | undefined> {
     for (;;) {
       const item = this.#stopped ? undefined : this.#queue.peek(modes);
       const compaction = item && !("custom" in item) && item.id !== undefined && !item.images?.length ? compactCommand(item.text) : undefined;
@@ -399,7 +399,7 @@ export class Session {
       this.#queue.take(item);
       await this.#core.written;
       // The conversation may just have been compacted by itself.
-      if (this.transcript.getLeafEntry()?.type !== "compaction") await this.#compactByHand(compaction.instructions);
+      if (this.transcript.getLeafEntry()?.type !== "compaction") await this.#compactByHand(compaction.instructions, stops);
       await this.#keepQueue(true);
     }
   }
@@ -712,6 +712,7 @@ export class Session {
   }
 
   async #settle(run: Run): Promise<void> {
+    if (this.#run !== run) return;
     const aborted = this.#stopped;
     this.#answers.settled();
     this.#tools.calls.endRun();
@@ -768,9 +769,9 @@ export class Session {
   // --- Compaction ---
 
   /** The person or an extension asks for a compaction. */
-  async compact(instructions?: string): Promise<CompactionResult> {
+  async compact(instructions?: string, stops = this.#stops): Promise<CompactionResult> {
     await this.abort();
-    if (!(await this.#endRest())) {
+    if (!(await this.#endRest()) || stops !== this.#stops) {
       this.#becameIdle();
       throw new Error("Compaction cancelled");
     }

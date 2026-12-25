@@ -278,6 +278,34 @@ test("a Stop during a compaction between two requests begins no other one", asyn
   assert.equal(lab.events.filter(({ type }) => type === "compaction_start").length, 1);
 });
 
+test("a Stop also stops a compaction asked for during a turn whose tool is slow to let go", async () => {
+  const letGo = Promise.withResolvers<void>();
+  const lab = await agentLab({
+    settings: COMPACTS,
+    replies: [{ text: "one ".repeat(300) }, { calls: [{ id: "slow", name: "slow", arguments: {} }] }, { text: "summary" }],
+    extension: (pi) =>
+      pi.registerTool({
+        ...{ name: "slow", label: "slow", description: "slow", parameters: { type: "object", properties: {} } as never },
+        execute: async () => {
+          await letGo.promise;
+          return { content: [{ type: "text", text: "done" }], details: undefined };
+        },
+      }),
+  });
+  await lab.send("first ".repeat(100)).over;
+  const { over } = lab.send("second");
+  await until(() => lab.events.some(({ type }) => type === "tool_execution_start"));
+  const asked = lab.session.compact().then(
+    () => "compacted",
+    (error) => String(error),
+  );
+  const stopped = lab.session.stop();
+  letGo.resolve();
+  await Promise.all([over, stopped]);
+  assert.match(await asked, /cancelled/);
+  assert.ok(!lab.events.some(({ type }) => type === "compaction_start"));
+});
+
 test("a cut-off answer whose recovery was stopped leaves no result without its call", async () => {
   const lab = await agentLab({
     settings: COMPACTS,

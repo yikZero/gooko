@@ -174,6 +174,6 @@ and teardown code in `src/gooko.ts`.
   `test/conversation-handoff.test.ts`, `test/jobs.test.ts`, `test/job-tools.test.ts`, `test/queue.test.ts`, `test/wakeup.test.ts`, `test/pbt-wake-gate.test.ts`
 - `pnpm test:tear`: `test/models/attention.tear.ts`, `test/models/wake-gate.tear.ts`,
   `test/models/background-pump.tear.ts`, `test/models/conversation-runs.tear.ts`,
-  `test/models/message-queue.tear.ts`
+  `test/models/message-queue.tear.ts`, `test/models/agent-session.tear.ts`
 - `pnpm test:e2e`: `test/e2e/queue.test.ts`, `test/e2e/in-turn-ask.test.ts`, `test/e2e/ask-keep-working.test.ts`, `test/e2e/jobs.test.ts`
 - `pnpm test:parity`, when `src/agent/` or the start, stop or queue code changed

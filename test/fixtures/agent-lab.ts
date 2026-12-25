@@ -48,6 +48,8 @@ export async function agentLab(options: {
   readonly extension?: (pi: ExtensionAPI) => void;
   readonly settings?: Parameters<typeof SettingsManager.inMemory>[0];
   readonly onProblem?: (error: unknown) => void;
+  /** What an extension's action failed with. */
+  readonly onExtensionError?: (error: string) => void;
   /** What the model costs, and how long its provider keeps a prompt cached, in seconds. */
   readonly model?: Pick<Model<string>, "cost" | "promptCache">;
   /** The conversation of an agent that is killed now: this one has what it had stored up to here. */
@@ -157,7 +159,7 @@ export async function agentLab(options: {
   });
   const isNew = options.after === undefined;
   await session.choice.start(services.modelRuntime.getModel("acme", "m")!, "off", { model: isNew, thinkingLevel: isNew });
-  await session.start(({ error }) => console.error("extension:", error));
+  await session.start(({ error }) => (options.onExtensionError ?? ((what) => console.error("extension:", what)))(error));
 
   return {
     file,
