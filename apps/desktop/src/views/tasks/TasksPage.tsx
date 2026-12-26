@@ -9,8 +9,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { FoldChevron } from "@/components/ui/Fold";
 import type { MenuItem } from "@/components/ui/Menu";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconArrowCornerUpLeft, IconCheckCircle2, IconCheckmark1, IconExclamationTriangle, IconEyeOpen, IconTextEdit } from "@/icons/central";
-import { colors, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, motion, radii } from "@/theme/tokens.stylex";
 import type { SuggestionInfo, TaskInfo } from "../../../../../src/protocol.ts";
 import type { AssistantInfo, GookoClient } from "../../client.ts";
 import { modalIsOpen } from "../../components/focusTrap.ts";
@@ -265,9 +266,9 @@ export function TasksPage({
               {heading(t("tasks.section.suggestions"), noticed.length)}
               {suggestionRows(t("tasks.section.suggestions"), allSuggestions ? noticed : noticed.slice(0, SUGGESTIONS_SHOWN))}
               {noticed.length > SUGGESTIONS_SHOWN && !allSuggestions && (
-                <button type="button" onClick={() => setAllSuggestions(true)} {...stylex.props(styles.more)}>
+                <TextButton onClick={() => setAllSuggestions(true)} xstyle={styles.more}>
                   {t("tasks.moreSuggestions", { count: noticed.length - SUGGESTIONS_SHOWN })}
-                </button>
+                </TextButton>
               )}
             </section>
           )}
@@ -391,26 +392,12 @@ const styles = stylex.create({
     font: "inherit",
     fontSize: 12,
     textAlign: "start",
-    outline: { default: null, ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
   },
   chevron: { color: colors.hint },
   runningCount: { flex: "none", color: colors.text, fontWeight: 500 },
   runningTitles: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  more: {
-    marginTop: 4,
-    paddingBlock: 4,
-    paddingInline: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    borderRadius: radii.sm,
-    color: { default: colors.muted, ":hover": colors.ink },
-    font: "inherit",
-    fontSize: 12,
-    outline: { default: null, ":focus-visible": `2px solid ${colors.focus}` },
-    transitionProperty: "color",
-    transitionDuration: motion.fast,
-  },
+  more: { marginTop: 8 },
 });

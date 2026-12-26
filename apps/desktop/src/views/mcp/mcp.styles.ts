@@ -11,12 +11,6 @@ export const mcpStyles = stylex.create({
     gap: 12,
     flexWrap: "wrap",
   },
-  formField: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 5,
-    minWidth: 0,
-  },
   formFieldGrow: {
     flex: 1,
     minWidth: 200,

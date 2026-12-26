@@ -139,7 +139,6 @@ export function PublicUrlsSection({ client, controller, loadError }: { client: G
                   }}
                 >
                   <TextField
-                    size="sm"
                     xstyle={[settingsStyles.field, settingsStyles.fieldGrow]}
                     aria-label={t("devices.addPublicUrl")}
                     placeholder={t("devices.publicUrlPlaceholder")}

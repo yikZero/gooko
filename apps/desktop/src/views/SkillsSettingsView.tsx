@@ -182,6 +182,7 @@ export function SkillsSettingsView({ client, projects }: { client: GookoClient; 
           />
           <TextField
             xstyle={settingsStyles.search}
+            size="sm"
             aria-label={t("skills.search")}
             placeholder={t("skills.search")}
             prefix={<Icon icon={IconMagnifyingGlass} />}

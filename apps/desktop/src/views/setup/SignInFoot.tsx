@@ -2,8 +2,9 @@
 
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
-import { Fold, FoldChevron } from "@/components/ui/Fold";
+import { Fold } from "@/components/ui/Fold";
 import { Spinner } from "@/components/ui/Spinner";
+import { TextButton } from "@/components/ui/TextButton";
 import { useT } from "../../i18n.ts";
 import { styles as onboarding } from "../Onboarding.styles.ts";
 import { shellStyles } from "../onboarding/OnboardingShell.styles.ts";
@@ -28,21 +29,13 @@ export function SignInFoot({
   return (
     <>
       <div {...stylex.props(styles.foot)}>
-        <button
-          type="button"
-          disabled={!onToggle}
-          aria-expanded={open}
-          aria-controls="setup-more-sign-ins"
-          {...stylex.props(onboarding.devFoldToggle, styles.toggle)}
-          onClick={onToggle}
-        >
+        <TextButton size="md" open={open} disabled={!onToggle} aria-controls="setup-more-sign-ins" onClick={onToggle}>
           {t("setup.signInMore")}
-          <FoldChevron open={open} xstyle={onboarding.devFoldChevron} />
-        </button>
-        <button type="button" disabled={leaving} {...stylex.props(onboarding.devFoldToggle, styles.toggle)} onClick={onLater}>
+        </TextButton>
+        <TextButton size="md" disabled={leaving} onClick={onLater}>
           {leaving && <Spinner size={12} />}
           {t("setup.later")}
-        </button>
+        </TextButton>
       </div>
       <div {...stylex.props(shellStyles.hang)}>
         <Fold

@@ -254,7 +254,6 @@ export function NewTaskBranchControls({
             options.worktree ? (
               <div {...stylex.props(newTaskPillStyles.menuHead)}>
                 <TextField
-                  size="sm"
                   inputXstyle={sharedStyles.mono}
                   aria-label={t("new.customBranchPlaceholder", { prefix: project.branchPrefix || "feat/" })}
                   placeholder={t("new.customBranchPlaceholder", { prefix: project.branchPrefix || "feat/" })}
@@ -265,7 +264,6 @@ export function NewTaskBranchControls({
                   onChange={(e) => onChange({ ...options, branchName: e.target.value })}
                 />
                 <TextField
-                  size="sm"
                   aria-label={t("new.searchBranches")}
                   placeholder={t("new.searchBranches")}
                   value={branchSearch}
@@ -391,7 +389,6 @@ export function NewTaskBranchControls({
                   {cfg.worktree && (
                     <div {...stylex.props(styles.configureControls)}>
                       <Select
-                        size="sm"
                         aria-label={t("project.baseForFolder", { name: folder.name })}
                         value={baseVal}
                         placeholder={t("new.base")}
@@ -399,7 +396,6 @@ export function NewTaskBranchControls({
                         onChange={(value) => onChange({ ...options, repoConfigs: { ...options.repoConfigs, [folder.path]: { ...cfg, base: value } } })}
                       />
                       <TextField
-                        size="sm"
                         inputXstyle={sharedStyles.mono}
                         aria-label={t("new.customBranchPlaceholder", { prefix: project.branchPrefix || "feat/" })}
                         placeholder={t("new.customBranchPlaceholder", { prefix: project.branchPrefix || "feat/" })}

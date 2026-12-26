@@ -136,7 +136,6 @@ export function ProjectFolderDialog({ client, onClose, onChoose }: { client: Goo
             </div>
           </ScrollArea>
           <TextField
-            size="sm"
             inputXstyle={sharedStyles.mono}
             aria-label={t("project.path")}
             spellCheck={false}

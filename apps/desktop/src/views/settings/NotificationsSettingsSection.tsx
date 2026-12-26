@@ -139,7 +139,6 @@ export function NotificationsSettingsSection({
             {quietHours.enabled && (
               <div {...stylex.props(styles.timeRange)}>
                 <Select
-                  size="sm"
                   xstyle={styles.clockSelect}
                   aria-label={t("notify.quietHoursStart")}
                   disabled={savingQuiet}
@@ -151,7 +150,6 @@ export function NotificationsSettingsSection({
                   –
                 </span>
                 <Select
-                  size="sm"
                   xstyle={styles.clockSelect}
                   aria-label={t("notify.quietHoursEnd")}
                   disabled={savingQuiet}

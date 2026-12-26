@@ -131,7 +131,6 @@ export function McpLoginDialog({
                 <div {...stylex.props(mcpStyles.kvRow, settingsStyles.fullWidth)}>
                   <TextField
                     id="mcp-redirect"
-                    size="sm"
                     xstyle={mcpStyles.kvVal}
                     inputXstyle={sharedStyles.mono}
                     value={redirectUrl}

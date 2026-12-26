@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
+import { Field } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { toast } from "@/components/ui/Toaster";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
 import type { GookoClient, PrInfo } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 
@@ -96,22 +96,23 @@ export function MergePrDialog({ client, conversationId, workspace, pr, onClose, 
           </p>
         )}
         {pr.mergeable === "CONFLICTING" && <p {...stylex.props(sharedStyles.note, sharedStyles.noteError)}>{t("session.mergeConflictWarn")}</p>}
-        <div {...stylex.props(styles.field)}>
-          <span {...stylex.props(styles.fieldLabel)}>{t("session.mergeMethod")}</span>
-          <SegmentedControl<"squash" | "merge" | "rebase">
-            variant="tray"
-            size="sm"
-            aria-label={t("session.mergeMethod")}
-            value={mergeMethod}
-            onChange={setMergeMethod}
-            disabled={merging}
-            options={[
-              { value: "squash", label: "Squash" },
-              { value: "merge", label: "Merge" },
-              { value: "rebase", label: "Rebase" },
-            ]}
-          />
-        </div>
+        <Field label={t("session.mergeMethod")}>
+          {(control) => (
+            <SegmentedControl<"squash" | "merge" | "rebase">
+              {...control}
+              variant="tray"
+              size="sm"
+              value={mergeMethod}
+              onChange={setMergeMethod}
+              disabled={merging}
+              options={[
+                { value: "squash", label: "Squash" },
+                { value: "merge", label: "Merge" },
+                { value: "rebase", label: "Rebase" },
+              ]}
+            />
+          )}
+        </Field>
         <Checkbox
           checked={mergeDeleteRemote}
           disabled={merging}
@@ -129,16 +130,5 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 12,
-  },
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 5,
-    minWidth: 0,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.strong,
   },
 });

@@ -8,7 +8,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconPlusLarge } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, radii } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { mcpStyles } from "./mcp.styles.ts";
@@ -34,7 +34,7 @@ export function McpValueRows({
       ? t("mcp.valueFromSecret", { name: saved.name })
       : t(saved.kind === "kept" ? "mcp.valueKept" : saved.kind === "gh" ? "mcp.valueFromGh" : "mcp.valueFromCommand");
   return (
-    <div {...stylex.props(mcpStyles.formField, styles.section)}>
+    <div {...stylex.props(styles.section)}>
       <div {...stylex.props(styles.head)}>
         <span {...stylex.props(mcpStyles.fieldLabel)}>{t(kind === "headers" ? "mcp.headers" : "mcp.env")}</span>
         <Button size="sm" variant="secondary" icon={<Icon icon={IconPlusLarge} />} onClick={() => onChange((prev) => [...prev, newKvRow()])}>
@@ -102,6 +102,9 @@ export function McpValueRows({
 
 const styles = stylex.create({
   section: {
+    display: "flex",
+    flexDirection: "column",
+    minWidth: 0,
     paddingTop: 12,
     borderTopWidth: 0.5,
     borderTopStyle: "solid",
@@ -127,7 +130,7 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: 8,
     minWidth: 0,
-    minHeight: 32,
+    minHeight: controlHeight.md,
     paddingInline: 10,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,

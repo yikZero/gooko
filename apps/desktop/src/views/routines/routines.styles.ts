@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 
 export const routineStyles = stylex.create({
   proStack: {
@@ -37,7 +37,7 @@ export const routineStyles = stylex.create({
   formField: {
     display: "flex",
     flexDirection: "column",
-    gap: 5,
+    gap: 6,
     minWidth: 0,
   },
   grow: {
@@ -64,11 +64,11 @@ export const routineStyles = stylex.create({
     borderTopStyle: "solid",
     borderTopColor: colors.line,
   },
-  // Level with the first line of controls (32 high), also when they wrap.
+  // Level with the first line of controls, also when they wrap.
   rowLabel: {
     flexShrink: 0,
     width: 72,
-    lineHeight: "32px",
+    lineHeight: controlHeight.md,
     fontSize: 13,
     color: colors.muted,
   },
@@ -90,7 +90,7 @@ export const routineStyles = stylex.create({
   },
   day: {
     minWidth: 36,
-    height: 32,
+    height: controlHeight.md,
     paddingInline: 6,
     borderWidth: 0,
     borderRadius: radii.pill,
@@ -132,8 +132,8 @@ export const routineStyles = stylex.create({
     color: colors.strong,
   },
   fieldHint: {
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   foldWrap: {

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, layout, motion, radii, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -225,8 +225,8 @@ export const styles = stylex.create({
   },
   // The main action first, then the others beside it as text; they wrap in a language that needs the room.
   actions: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  // First-run setup has one thing to press a page, so its buttons are larger than the app's.
-  cta: { height: 36, minWidth: 88, paddingInline: 16, borderRadius: radii.md, fontSize: 13 },
+  // First-run setup has one thing to press a page: its buttons are the largest, as high as its fields.
+  cta: { height: controlHeight.lg, minWidth: 88, paddingInline: 16 },
   // The way out of a step, not one of its answers.
   leave: { minWidth: 0, color: colors.muted },
   // Where the code is: a quiet disclosure under the form (the chevron trails).
@@ -237,24 +237,7 @@ export const styles = stylex.create({
     lineHeight: "20px",
     color: colors.muted,
   },
-  devFoldToggle: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 2,
-    width: "fit-content",
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontSize: "inherit",
-    lineHeight: "inherit",
-    color: { default: colors.muted, ":hover": colors.ink },
-    transitionProperty: "color",
-    transitionDuration: motion.fast,
-    transitionTimingFunction: layout.ease,
-  },
-  devFoldChevron: {
-    color: colors.hint,
-  },
+  remoteToggle: { alignSelf: "flex-start" },
   fold: {
     // It hangs from its column, over the ground that drags the window: what it holds is pressed, not dragged.
     WebkitAppRegion: "no-drag",

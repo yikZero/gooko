@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/Spinner";
+import { TextButton } from "@/components/ui/TextButton";
 import { toast } from "@/components/ui/Toaster";
 import { IconExclamationTriangle } from "@/icons/central";
 import type { NetworkReason, SetupStatus, SetupStep } from "../../../../../src/setup/types.ts";
@@ -399,9 +400,9 @@ function ModelStep({
           {showSignIns ? (
             <ModelSignIns client={client} onChanged={handleAuthChanged} embedded />
           ) : (
-            <button type="button" {...stylex.props(local.more)} onClick={() => setShowSignIns(true)}>
+            <TextButton size="md" xstyle={local.more} onClick={() => setShowSignIns(true)}>
               {t("setup.modelOtherAccount")}
-            </button>
+            </TextButton>
           )}
         </>
       )}
