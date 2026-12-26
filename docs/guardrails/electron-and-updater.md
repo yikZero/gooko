@@ -27,8 +27,8 @@ Read this before changing the Electron main process (`apps/desktop/electron/`, a
   (`src/lock.ts`, `apps/desktop/electron/server-install.ts`); shell uses `/usr/bin/lockf` (`scripts/launchd.sh`). On
   Linux `src/lock.ts` has util-linux's `flock` lock an open file: the lock is the process's, and no child inherits it.
 - **The standalone server**: the package in `~/.gooko/server/release` on a Linux machine, under a systemd user unit
-  (`src/standalone/systemd.ts`). Its unit's `KillMode=process` and `GOOKO_SERVICE_RESTART=signal` are what its self-update
-  relies on: with another kill mode the restart would end the updater.
+  (`src/standalone/systemd.ts`); its `KillMode=process` and `GOOKO_SERVICE_RESTART=signal` keep the updater alive over
+  the restart. On a Mac it is the app's copy, set up without the app (`src/standalone/launchd.ts`).
 - **Pinned transport**: `apps/desktop/electron/transport.ts` races candidate addresses
   (`HAPPY_EYEBALLS_STAGGER_MS = 400`), checks the leaf certificate's SHA-256 on `upgrade`, caps a frame at 16 MiB
   (`maxPayload`) and drops a socket silent for `QUIET_TIMEOUT_MS = 40_000`.
@@ -64,8 +64,8 @@ Read this before changing the Electron main process (`apps/desktop/electron/`, a
   (`apps/desktop/electron/ipc-main.ts`) and `requireEveryChannel` takes the channels they return, so `tsc` refuses a
   channel nobody answers. `scripts/biome/typed-ipc.grit` refuses a bare `ipcMain.handle` or `ipcMain.on`. Arguments
   arrive as `unknown` and are validated in the handler.
-- **I7 The app never replaces a checkout's server.** `installedServer()` reports `mode: "source"` when the LaunchAgent's
-  `ProgramArguments` are not the app's copy, or cannot be read; install and removal refuse that mode.
+- **I7 Neither the app nor `gooko-server service` replaces a checkout's server.** `agentOwner()` says `source` when the
+  LaunchAgent's `ProgramArguments` are not the Mac's copy, or cannot be read; install and removal refuse that.
   `own_launchd_only` in `scripts/launchd.sh` refuses to call the real `/bin/launchctl` when `$HOME` is not the
   account's own home.
 - **I8 A desktop update is verified before it is used.** A download is at most `MAX_DOWNLOAD_BYTES` (512 MiB) and must
@@ -89,12 +89,11 @@ Read this before changing the Electron main process (`apps/desktop/electron/`, a
   from a release that changed the schema, the previous server puts the run's backup back before it opens the database,
   and keeps the newer one (`src/update/rollback-db.ts`); at any other time a newer database is refused.
 - **I12 The copy being replaced never replaces itself.** `launchUpdater` (`src/update/control.ts`) starts the updater
-  detached, outside the service's process tree; for the app's copy, `appRunner` runs it with the newer app's Node and
-  server tree.
-- **I13 A dead updater frees the hold.** While held, the server checks every 5 s (`watchMs`) whether an update still
-  holds the lock, and releases the hold when none does.
+  detached, outside the service's process tree; from an app, `appRunner` runs it with the newer app's Node and
+  server tree. From a release the running copy does, and is renamed meanwhile: only static imports in `src/update/`.
+- **I13 A dead updater frees the hold.** A held server looks every 5 s (`watchMs`) whether an update still has the lock.
 - **I14 LaunchAgent timing chain.** `ThrottleInterval` 30 and `ExitTimeOut` 180 in both plists (`scripts/launchd.sh`,
-  `apps/desktop/electron/server-install.ts`); both wait up to 190 s for a `bootout` to finish. The app loads its own
+  `src/standalone/launch-agent.ts`); every install waits up to 190 s for a `bootout` to finish. The app loads its own
   copy again when it finds the plist there and the job unloaded (`reloadService`, at start and on each status check),
   at most once every `RELOAD_EVERY_MS` (5 min), and never while the service is disabled, the update lock is held, an
   install or removal of its own runs, or a server answers on the local port. A checkout's service it leaves alone.
@@ -124,13 +123,15 @@ Read this before changing the Electron main process (`apps/desktop/electron/`, a
   from the server may turn it on, and a new pairing starts without it. The app starts nothing but `pi-env`'s daemon
   out of its own bundle, only on the pinned connection, and ends it with the connection. What the server sends before the
   daemon runs is kept for it: the server speaks first.
-
 - **I20 The page's address is where its data is.** The browser keeps localStorage (theme, language, sidebar, unsent
   drafts) and the zoom by address. `movePageStorage` (`apps/desktop/electron/page-storage.ts`) copies them once from the
   `file://` address of 0.5.1 and before, ahead of the first window: `revealWindow` opens none until it is done (`windowsMayOpen`). It
   overwrites nothing and leaves the old copy, and `pageStorageMoved` in `window-state.json` is set only when it worked.
   Another change of `pageUrl` needs the same. It reads the old page out of the `.asar`, which the fuse
   `GrantFileProtocolExtraPrivileges` allows: turned off, every setting is lost without an error.
+
+- **I21 Nothing writes inside an installed `Gooko Server.app`**: once it has run, macOS (App Management) refuses that to
+  other signers' programs, Terminal among them. Renaming or deleting the whole bundle is allowed.
 
 ## Before you change it
 
@@ -165,7 +166,7 @@ Read this before changing the Electron main process (`apps/desktop/electron/`, a
 
 ## Tests
 
-- `pnpm verify`: `test/electron-runtime.test.ts`, `test/desktop-app-menu.test.ts`, `test/desktop-updater.test.ts`,
+- `pnpm verify`: `test/standalone-launchd.test.ts`, `test/electron-runtime.test.ts`, `test/desktop-app-menu.test.ts`, `test/desktop-updater.test.ts`,
   `test/desktop-public-release.test.ts`, `test/desktop-server-install.test.ts`, `test/pairing.test.ts`, `test/pairing-code.test.ts`,
   `test/launcher.test.ts`, `test/lock.test.ts`, `test/update-app-source.test.ts`,
   `test/update-engine.test.ts`, `test/update-service.test.ts`, `test/update-system.test.ts`, `test/machines.test.ts`.

@@ -1,6 +1,6 @@
 # The server on its own, on a Mac
 
-> No issue · Status: in progress (P0)
+> No issue · Status: in progress (P1, P2 and P4 done)
 
 ## Background
 
@@ -108,22 +108,29 @@ The missing part is small, because the program is already there:
 
 ## Phases
 
-- [ ] **P0: try the unknowns**, in a macOS virtual machine, before any code is merged:
-  - App Management. The installed copy carries `com.apple.macl`, the mark that armed the refusal at Kosmos. Swap and
-    delete a copy that has run, started from the server, from Terminal and over SSH. macOS lets a program change apps of
-    its own signing team; whether that covers all three is not known. If it does not: keep the copy in a folder that is
-    renamed as a whole, or let the launcher do the swap.
-  - The package's first start under launchd without a network.
-  - After a restart: with automatic login, without it, with FileVault.
-- [ ] **P1: package, feed, installer, launchd service.** The one-line install works.
-- [ ] **P2: updates from the feed** and the row in Settings. The app can be deleted.
-- [ ] **P3: the app installs through the command**; the copy of that code in `server-install.ts` goes.
-- [ ] **P4: docs** (`docs/server.md`, `docs/install.md`, `docs/update.md`, I7, I12 and I14 of the guardrail page), then
-  this plan moves to `docs/history/`.
+- [x] **P0: the unknowns**, in a macOS 27.3 virtual machine (see "What P0 found").
+- [x] **P1: package, feed, installer, launchd service.** The one-line install works.
+- [x] **P2: updates from the feed** and the row in Settings. The app can be deleted.
+- [ ] **P3: the app installs through the command.** So far both share the plist, the check whose service it is and the
+  `gooko-server` link (`src/standalone/launch-agent.ts`, `src/standalone/command-link.ts`); the steps are still written
+  twice.
+- [x] **P4: docs** (`docs/server.md`, `docs/install.md`, `docs/update.md`, the guardrail page).
 
 P1 and P2 ship together: an installed server that cannot update would be left behind. P3 may follow later.
 
 The first release with P2 has to reach existing app users through their app once; only then may the app go.
+
+## What P0 found
+
+- **App Management is no obstacle.** With a bundle that had run (`com.apple.macl` set), Terminal and a bare `/bin/bash`
+  were refused a write inside it. Renaming and deleting it was allowed from SSH, Terminal, launchd and the server's own
+  launcher, and that is all an update does.
+- **Notarization is not asked for** when the package came with `curl` and `tar`: a test build Apple had never seen started
+  under launchd. So a first start needs no network; the ticket is for a package someone downloads with a browser.
+- **After a restart** with automatic login the server starts by itself. Without it nothing runs, and `gooko-server`
+  says that nobody is signed in. FileVault was not tried: Apple documents that it rules automatic login out.
+- **A Mac without Homebrew made a certificate Apple's own network code refuses**, so an iPhone could not have connected.
+  Fixed apart from this plan (#166).
 
 ## What the docs must say
 

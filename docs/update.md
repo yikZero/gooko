@@ -5,10 +5,12 @@ each with its own release source:
 
 - **From a checkout** (`scripts/launchd.sh`): the git checkout the server runs from moves to a newer commit
   (`src/update/git-source.ts`). Most of this page.
-- **By the app** (Get started → Install in the desktop app): the copy of the server in `~/.gooko/server/Gooko Server.app`
-  is replaced by the one inside a newer Gooko.app (`src/update/app-source.ts`, see [The app's copy](#the-apps-copy)).
-- **On its own** ([server.md](server.md)): the package in `~/.gooko/server/release` is replaced by a release's
-  (`src/update/standalone-source.ts`, see [The standalone server](#the-standalone-server)).
+- **A Mac's copy**, set up by the app (Get started → Install) or by the installer ([server.md](server.md#on-a-mac)):
+  `~/.gooko/server/Gooko Server.app` is replaced by the one inside a newer Gooko.app on that Mac
+  (`src/update/app-source.ts`, see [The app's copy](#the-apps-copy)). When there is none (`newerApp`), it is replaced by
+  the release's (see [The standalone server](#the-standalone-server)).
+- **On its own on Linux** ([server.md](server.md)): the package in `~/.gooko/server/release` is replaced by a release's
+  (`src/update/standalone-source.ts`).
 
 Started on the host with
 
@@ -67,18 +69,21 @@ it replaces.
 
 ## The standalone server
 
-`gooko-server update` and **Update** in Settings → Updates & about (whichever device) move a server installed on its
-own to the latest release, `--ref v1.2.3` to that one, never to an older one. Every release has `server.json` beside its
+`gooko-server update` and **Update** in Settings → Updates & about (whichever device) move a Linux server, and a Mac's
+that finds no newer app beside it, to the latest release, `--ref v1.2.3` to that one, never to an older one. Every release has `server.json` beside its
 packages (`scripts/server-feed.mjs`, `docs/releases/README.md`): the version and build, and for each platform the
 package's address, size and SHA-256.
 
 | Step | What happens |
 |---|---|
-| `verify` | The package is downloaded with `curl`, over https only and through the proxy Gooko uses for its own requests, and must have the size and SHA-256 the feed names. The feed's own https connection is what vouches for it: the packages carry no signature |
-| `copy` | Unpacked to `release.next` beside the running copy |
+| `verify` | The package is downloaded with `curl`, over https only and through the proxy Gooko uses for its own requests, and must have the size and SHA-256 the feed names. The feed's own https connection is what vouches for it: the Linux packages carry no signature |
+| `copy` | Unpacked to `release.next` beside the running copy. On a Mac to `Gooko Server.app.next`, which must then have the running copy's signer, as the app's copy must |
 | `smoke`, `switch`, `rollback` | As for the app's copy (`src/update/copies.ts` is both): `release.previous` stays until the next update |
 
-The restart is SIGTERM: systemd starts what is installed by then (`GOOKO_SERVICE_RESTART=signal`, in the unit
+On a Mac the swap only renames and deletes whole bundles. macOS refuses a program of another signer to change files
+inside a bundle that has run ("App Management"), from Terminal as well; renaming and deleting it is allowed.
+
+The restart on Linux is SIGTERM: systemd starts what is installed by then (`GOOKO_SERVICE_RESTART=signal`, in the unit
 `src/standalone/systemd.ts` writes). `KillMode=process` keeps the updater, and a conversation's background commands,
 alive over it. `gooko-server service install`, which the installer runs, holds the same lock and refuses an older
 package.
