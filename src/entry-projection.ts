@@ -62,6 +62,17 @@ export function cleanPendingNoteText(raw: string): string {
   return stripSessionSlugs(raw).replace(MD_IMAGE_RE, "").replace(/\s+/g, " ").trim();
 }
 
+/** What `formatNotes` (src/gooko/helpers.ts) puts before each note. */
+const NOTE_HEAD_RE = /(^|\s)\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}\] (?:\[action needed\] )?(?:\[Routine: ([^\]]+)\] )?/g;
+
+/** A notice's text as a list shows it: who it is from and what it says, without what is written for the model. */
+export function noticeWords(text: string): string {
+  return text
+    .replace(NOTE_HEAD_RE, (_, before: string, routine?: string) => before + (routine ? `${routine}: ` : ""))
+    .replace(MEMBER_WRAPPER_RE, (_, person: string, assistant: string) => `${person.trim()} · ${assistant.trim()}: `)
+    .replace(MEMBER_CLOSE_RE, "");
+}
+
 export function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 }
