@@ -39,11 +39,7 @@ export function AssistantsSettingsView({ client, assistants, models, onAddAssist
 
       <SettingsSectionHeader title={t("assistants.defaultsSection")} first />
       <section {...stylex.props(settingsStyles.card)} aria-label={t("assistants.defaultsSection")}>
-        <button
-          type="button"
-          {...stylex.props(settingsStyles.row, settingsStyles.rowBtn, settingsStyles.rowBtnFirst, settingsStyles.rowBtnLast)}
-          onClick={onOpenModels}
-        >
+        <button type="button" {...stylex.props(settingsStyles.row, settingsStyles.rowBtn)} onClick={onOpenModels}>
           <span {...stylex.props(settingsStyles.label)}>
             <b {...stylex.props(settingsStyles.labelTitle)}>{t("settings.defaultsSection")}</b>
             <small {...stylex.props(settingsStyles.labelDesc)}>{t("settings.assistantDefaultHint")}</small>

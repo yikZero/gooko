@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, typography } from "./tokens.stylex";
+import { colors, focusRing, motion, radii, typography } from "./tokens.stylex";
 
 // Cross-cutting reusable StyleX primitives shared by dialogs, settings, and forms.
 export const sharedStyles = stylex.create({
@@ -10,7 +10,7 @@ export const sharedStyles = stylex.create({
   form: {
     display: "flex",
     flexDirection: "column",
-    gap: 14,
+    gap: 12,
   },
   note: {
     fontSize: 12,
@@ -85,27 +85,14 @@ export const sharedStyles = stylex.create({
     fontWeight: 500,
     color: colors.ink,
   },
-  sourceFoldersCard: {
-    borderRadius: radii.md,
-    backgroundColor: colors.card,
-    boxShadow: `0 0 0 1px ${colors.line}`,
-    overflow: "hidden",
-    display: "flex",
-    flexDirection: "column",
-  },
   sourceFolderRow: {
     "--gooko-icon-stroke": 1.75,
     display: "flex",
     alignItems: "center",
     gap: 10,
-    paddingTop: 8,
-    paddingRight: 10,
-    paddingBottom: 8,
-    paddingLeft: 12,
+    paddingBlock: 8,
+    paddingInline: 12,
     minWidth: 0,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: colors.line,
   },
   sourceFolderRowIcon: {
     flexShrink: 0,
@@ -116,7 +103,7 @@ export const sharedStyles = stylex.create({
     minWidth: 0,
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
   },
   sourceFolderRowName: {
     display: "inline-flex",
@@ -149,7 +136,7 @@ export const sharedStyles = stylex.create({
     alignItems: "center",
     gap: 8,
     width: "100%",
-    paddingBlock: 9,
+    paddingBlock: 10,
     paddingInline: 12,
     borderWidth: 0,
     backgroundColor: {
@@ -162,17 +149,10 @@ export const sharedStyles = stylex.create({
     },
     fontSize: 13,
     textAlign: "left",
-    outlineOffset: {
-      default: null,
-      ":focus-visible": -2,
-    },
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-  },
-  sourceFolderAddRowLastInCard: {
-    borderBottomLeftRadius: radii.md,
-    borderBottomRightRadius: radii.md,
   },
   sourceFolderPicker: {
     display: "flex",

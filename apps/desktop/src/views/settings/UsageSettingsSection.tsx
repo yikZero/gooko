@@ -47,7 +47,7 @@ export function UsageSettingsSection({ controller, loadError }: UsageSettingsSec
             </div>
 
             {usageHistory.length > 0 && (
-              <div {...stylex.props(settingsStyles.usageDays)}>
+              <div {...stylex.props(settingsStyles.usageDays, settingsStyles.rowDivider)}>
                 <div {...stylex.props(settingsStyles.usageDaysHead)}>{t("settings.usageRecent")}</div>
                 {hasRecentUsage ? (
                   <UsageTrendChart days={usageDays} format={tokenAmount} label={t("settings.usageRecent")} />

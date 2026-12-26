@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconPlusLarge } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, typography } from "@/theme/tokens.stylex";
 import { SettingsSectionHeader } from "@/views/settings/SettingsHeader";
 import { settingsStyles } from "@/views/settings/settings.styles";
 import type { ProjectDetail } from "../../client.ts";
@@ -212,7 +212,7 @@ export function ProjectEnvSection({ detail, patchProject }: ProjectEnvSectionPro
             </span>
           </div>
         )}
-        <div {...stylex.props(styles.collapse)}>
+        <div {...stylex.props(settingsStyles.rowDivider)}>
           <button type="button" {...stylex.props(styles.collapseHead)} aria-expanded={showAvailableEnv} onClick={() => setShowAvailableEnv((open) => !open)}>
             <span>{t("project.availableEnvTitle")}</span>
             <FoldChevron open={showAvailableEnv} down />
@@ -273,12 +273,9 @@ const styles = stylex.create({
   cardFoot: {
     minHeight: 48,
     paddingTop: 10,
-    paddingRight: 14,
+    paddingRight: 16,
     paddingBottom: 10,
     paddingLeft: 16,
-  },
-  collapse: {
-    boxShadow: `inset 0 0.5px 0 ${colors.line}`,
   },
   collapseHead: {
     display: "flex",
@@ -288,6 +285,7 @@ const styles = stylex.create({
     paddingBlock: 10,
     paddingInline: 16,
     borderWidth: 0,
+    outlineOffset: focusRing.inside,
     backgroundColor: "transparent",
     color: {
       default: colors.muted,

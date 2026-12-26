@@ -2,6 +2,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Card, CardRow } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FoldChevron } from "@/components/ui/Fold";
 import { IconClock, IconPlusMedium } from "@/icons/central";
@@ -70,17 +71,17 @@ export function AssistantRoutines({
           </div>
         ) : null,
       )}
-      <div {...stylex.props(styles.card)}>
+      <Card flush xstyle={styles.outset}>
         {list.active.length > 0 && (
           <ScheduleList brief label={t("routines.title")}>
             {list.active.map((item) => list.row(item, true))}
           </ScheduleList>
         )}
-        <button type="button" {...stylex.props(styles.add, list.active.length > 0 && styles.divided)} onClick={onAdd}>
+        <CardRow xstyle={styles.add} onClick={onAdd}>
           <Icon icon={IconPlusMedium} />
           {t("routines.add")}
-        </button>
-      </div>
+        </CardRow>
+      </Card>
       {list.ended.length > 0 && (
         <div {...stylex.props(styles.group)}>
           <button
@@ -94,11 +95,11 @@ export function AssistantRoutines({
             <FoldChevron open={endedOpen} />
           </button>
           {endedOpen && (
-            <div {...stylex.props(styles.card)}>
+            <Card flush xstyle={styles.outset}>
               <ScheduleList brief label={t("routines.ended")}>
                 {list.ended.map((item) => list.row(item, false))}
               </ScheduleList>
-            </div>
+            </Card>
           )}
         </div>
       )}

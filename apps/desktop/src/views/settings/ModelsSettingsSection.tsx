@@ -177,7 +177,7 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
   const thinkingSelect = (options: { value: string; label: string }[], value: string, save: (value: string) => Record<string, string>, label: string) =>
     allModels === undefined && !modelsError ? (
       <Loading label={t("chat.loading")}>
-        <Skeleton width={112} height={32} radius={7} />
+        <Skeleton width={112} height={28} radius={6} />
       </Loading>
     ) : options.length > 0 ? (
       <Select
@@ -322,7 +322,6 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
               (allModels?.length ?? 0) > 0 ? (
                 <TextField
                   xstyle={settingsStyles.headSearch}
-                  size="sm"
                   type="search"
                   prefix={<Icon icon={IconMagnifyingGlass} />}
                   value={modelQuery}
@@ -381,12 +380,7 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
                     data-open={isOpen || undefined}
                     aria-label={group.label}
                   >
-                    <button
-                      type="button"
-                      {...stylex.props(settingsStyles.providerHead, isOpen && settingsStyles.providerHeadOpen)}
-                      aria-expanded={isOpen}
-                      onClick={() => toggleProvider(group.provider)}
-                    >
+                    <button type="button" {...stylex.props(settingsStyles.providerHead)} aria-expanded={isOpen} onClick={() => toggleProvider(group.provider)}>
                       <span {...stylex.props(settingsStyles.logo)} aria-hidden="true">
                         <ProviderMark provider={group.provider} />
                       </span>
@@ -406,7 +400,7 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
                         if (m.contextWindow) metaParts.push(t("picker.context", { size: contextSize(m.contextWindow) }));
                         if (m.reasoning) metaParts.push(t("settings.modelReasoning"));
                         return (
-                          <div key={ref} {...stylex.props(settingsStyles.row, settingsStyles.modelRow)} data-off={!on || undefined}>
+                          <div key={ref} {...stylex.props(settingsStyles.row, settingsStyles.rowDivider, settingsStyles.modelRow)} data-off={!on || undefined}>
                             <span {...stylex.props(settingsStyles.label)}>
                               <b {...stylex.props(settingsStyles.labelTitle, !on && settingsStyles.labelTitleOff)}>
                                 {m.name ?? m.id}
@@ -427,7 +421,7 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
                       {group.more > 0 && (
                         <button
                           type="button"
-                          {...stylex.props(settingsStyles.moreModels)}
+                          {...stylex.props(settingsStyles.moreModels, settingsStyles.rowDivider)}
                           onClick={() => setUnfolded((prev) => new Set(prev).add(group.provider))}
                         >
                           {t("settings.modelsMore", { count: group.more })}

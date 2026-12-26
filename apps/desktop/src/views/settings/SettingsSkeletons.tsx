@@ -54,7 +54,7 @@ export function CardSkeleton({ rows = 2, variant = "input", label, bare = false,
         ) : variant === "toggle" ? (
           <Skeleton width={i === 0 ? 36 : 132} height={i === 0 ? 20 : 28} radius={i === 0 ? 10 : 7} />
         ) : (
-          <Skeleton width={160} height={30} radius={7} />
+          <Skeleton width={160} height={28} radius={6} />
         )}
       </div>
     );
@@ -150,7 +150,7 @@ export function UsageSkeleton({ label }: { readonly label: string }) {
         <div {...stylex.props(settingsStyles.usageHero)}>
           <Skeleton width={120} height={22} radius={6} />
         </div>
-        <div {...stylex.props(settingsStyles.usageDays)}>
+        <div {...stylex.props(settingsStyles.usageDays, settingsStyles.rowDivider)}>
           <Skeleton width={84} height={10} line />
           <div {...stylex.props(shapeStyles.bars, shapeStyles.below)}>
             {BAR_HEIGHTS.map((h, i) => (
@@ -174,8 +174,8 @@ export function ModelDefaultsSkeleton({ label, rows = 2 }: { readonly label: str
             <Skeleton width={DESC_WIDTHS[i % DESC_WIDTHS.length]} height={10} line />
           </span>
           <span {...stylex.props(shapeStyles.splitControls)}>
-            <Skeleton width={248} height={32} radius={7} />
-            <Skeleton width={112} height={32} radius={7} />
+            <Skeleton width={248} height={28} radius={6} />
+            <Skeleton width={112} height={28} radius={6} />
           </span>
         </div>
       ))}

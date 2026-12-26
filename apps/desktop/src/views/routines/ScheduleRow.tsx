@@ -3,9 +3,10 @@
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { cardLine } from "@/components/ui/card.styles";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { Switch } from "@/components/ui/Switch";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, radii } from "@/theme/tokens.stylex";
 import { markOf, markTone, outcomeTone, type ScheduleItem } from "./schedule.ts";
 import { useRoutineText } from "./useRoutineText.ts";
 
@@ -52,7 +53,7 @@ export function ScheduleRow({
   const cadence = [schedule.cadence, schedule.owner].filter(Boolean).join(" · ");
   return (
     <ContextMenu aria-label={schedule.name} items={menu} onOpenChange={setMenuOpen}>
-      <li {...stylex.props(styles.row, brief && styles.briefRow, menuOpen && styles.menuOpen, selected && styles.selected)}>
+      <li {...stylex.props(styles.row, brief && styles.briefRow, brief && cardLine.row, menuOpen && styles.menuOpen, selected && styles.selected)}>
         <button
           type="button"
           aria-current={selected || undefined}
@@ -137,22 +138,10 @@ const styles = stylex.create({
     color: colors.text,
     textAlign: "start",
     font: "inherit",
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
   },
   briefList: { gap: 0 },
-  briefRow: {
-    borderRadius: 0,
-    "::before": {
-      content: { default: '""', ":first-child": "none" },
-      position: "absolute",
-      top: 0,
-      insetInline: 12,
-      borderTopWidth: 0.5,
-      borderTopStyle: "solid",
-      borderTopColor: colors.lineStrong,
-      pointerEvents: "none",
-    },
-  },
+  briefRow: { borderRadius: 0 },
   brief: { minHeight: 56, paddingBlock: 10, paddingInlineStart: 12, paddingInlineEnd: 50, borderRadius: 0 },
   menuOpen: { backgroundColor: colors.hover },
   amiss: { color: colors.warn },

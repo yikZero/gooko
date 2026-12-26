@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
+import { cardLine } from "@/components/ui/card.styles";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollArea } from "@/components/ui/ScrollArea";
@@ -232,7 +233,7 @@ export function ProjectBasicGitSection({ client, detail, branches, patchProject,
       <SettingsSectionHeader title={t("project.sourceFolders")} description={t("project.sourceFoldersHint")} />
       <section {...stylex.props(settingsStyles.card)} aria-label={t("project.sourceFolders")}>
         {detail.folders.map((folder) => (
-          <div key={folder.path} {...stylex.props(sharedStyles.sourceFolderRow)}>
+          <div key={folder.path} {...stylex.props(sharedStyles.sourceFolderRow, cardLine.row, cardLine.roomy, styles.folderRow)}>
             <Icon icon={IconFolder1} className={stylex.props(sharedStyles.sourceFolderRowIcon).className} />
             <span {...stylex.props(sharedStyles.sourceFolderRowInfo)}>
               <span {...stylex.props(sharedStyles.sourceFolderRowName)} title={folder.path}>
@@ -281,7 +282,7 @@ export function ProjectBasicGitSection({ client, detail, branches, patchProject,
         ))}
         <button
           type="button"
-          {...stylex.props(sharedStyles.sourceFolderAddRow, !addFolderOpen && sharedStyles.sourceFolderAddRowLastInCard)}
+          {...stylex.props(sharedStyles.sourceFolderAddRow, cardLine.row, cardLine.roomy, styles.folderRow)}
           aria-expanded={addFolderOpen}
           disabled={folderBusy}
           onClick={() => setAddFolderOpen((v) => !v)}
@@ -293,7 +294,6 @@ export function ProjectBasicGitSection({ client, detail, branches, patchProject,
           <div {...stylex.props(styles.pickerWrap)}>
             <div {...stylex.props(sharedStyles.sourceFolderPicker)}>
               <TextField
-                size="sm"
                 autoFocus
                 aria-label={t("project.search")}
                 placeholder={t("project.search")}
@@ -491,11 +491,9 @@ export function ProjectBasicGitSection({ client, detail, branches, patchProject,
 }
 
 const styles = stylex.create({
-  pickerWrap: {
-    paddingTop: 0,
-    paddingInline: 12,
-    paddingBottom: 12,
-  },
+  // The sides of a row in Settings.
+  folderRow: { paddingInline: 16 },
+  pickerWrap: { paddingInline: 16, paddingBottom: 16 },
   folderScrollArea: {
     overflowX: "hidden",
     overflowY: "hidden",

@@ -2,11 +2,13 @@
 // they are sorted into, each opening in a dialog. Read only: it keeps them in order itself, and is told what is wrong.
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState } from "react";
+import { Card, CardRow } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FoldChevron } from "@/components/ui/Fold";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { sx } from "@/components/ui/sx";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconChevronRightMedium, IconFileText } from "@/icons/central";
 import type { AssistantMemory as Memory, MemoryNote } from "../../../../../src/protocol.ts";
 import { plainPreview } from "../../../../../src/shared/plain-preview.ts";
@@ -58,35 +60,35 @@ export function AssistantMemory({
     <div {...stylex.props(styles.groups)}>
       {days.map(({ day, notes: noted }, at) => (
         <PanelSection key={day ?? ""} title={day ? dayName(day) : t("assistants.memoryRecent")}>
-          <ul {...stylex.props(styles.card)}>
-            {noted.map((note, i) => (
-              <li key={`${note.seq ?? ""}:${note.text}`} {...stylex.props(i > 0 && styles.divided)}>
+          <Card as="ul" flush xstyle={styles.outset}>
+            {noted.map((note) => (
+              <CardRow as="li" flush key={`${note.seq ?? ""}:${note.text}`}>
                 <NoteRow note={note} onGoTo={onGoTo} onGoToDay={onGoToDay} />
-              </li>
+              </CardRow>
             ))}
-          </ul>
+          </Card>
           {at === days.length - 1 && notes.length > NOTES_AT_FIRST && (
-            <button type="button" aria-expanded={allNotes} {...stylex.props(styles.more)} onClick={() => setAllNotes((was) => !was)}>
+            <TextButton aria-expanded={allNotes} xstyle={styles.more} onClick={() => setAllNotes((was) => !was)}>
               {t(allNotes ? "tool.showLess" : "tool.showAll")}
-            </button>
+            </TextButton>
           )}
         </PanelSection>
       ))}
       {files.length > 0 && (
         <PanelSection title={t("assistants.memoryFiles")}>
-          <ul {...stylex.props(styles.card)}>
-            {files.map((file, i) => (
-              <li key={file.path} {...stylex.props(i > 0 && styles.divided)}>
-                <button type="button" {...stylex.props(styles.item, styles.fileRow)} onClick={() => setReading({ file, open: true })}>
+          <Card as="ul" flush xstyle={styles.outset}>
+            {files.map((file) => (
+              <CardRow as="li" flush key={file.path}>
+                <CardRow xstyle={styles.fileRow} onClick={() => setReading({ file, open: true })}>
                   <Icon icon={IconFileText} size={16} className={sx(styles.fileIcon)} />
                   <span dir="auto" title={file.title} {...stylex.props(styles.fileTitle)}>
                     {file.title}
                   </span>
                   <Icon icon={IconChevronRightMedium} size={12} className={sx(styles.rowArrow)} />
-                </button>
-              </li>
+                </CardRow>
+              </CardRow>
             ))}
-          </ul>
+          </Card>
         </PanelSection>
       )}
       {reading && (
@@ -124,16 +126,16 @@ function NoteRow({ note, onGoTo, onGoToDay }: { note: MemoryNote; onGoTo: (seq: 
         : undefined;
   return (
     <>
-      <button type="button" aria-expanded={open} {...stylex.props(styles.item, styles.note)} onClick={() => setOpen((was) => !was)}>
+      <CardRow aria-expanded={open} xstyle={styles.note} onClick={() => setOpen((was) => !was)}>
         <span dir="auto" {...stylex.props(styles.noteText, open && styles.noteOpen)}>
           {plainPreview(note.text)}
         </span>
         <FoldChevron open={open} down xstyle={[styles.rowArrow, styles.noteArrow]} />
-      </button>
+      </CardRow>
       {open && source && (
-        <button type="button" {...stylex.props(styles.more, styles.source)} onClick={source.go}>
+        <TextButton xstyle={styles.source} onClick={source.go}>
           {source.label}
-        </button>
+        </TextButton>
       )}
     </>
   );
