@@ -25,7 +25,7 @@ export interface SystemOptions {
   readonly runId: string;
   /** The install's checkout (default: the one this code runs from). */
   readonly installDir?: string;
-  /** Update the app's copy of the server from this newer one (`…/Gooko.app/Contents/Helpers/Gooko Server.app`). */
+  /** Update the Mac's copy of the server from this newer one in an app, not from the release feed (`…/Gooko.app/Contents/Helpers/Gooko Server.app`). */
   readonly appSource?: string;
   readonly log?: (line: string) => void;
 }
@@ -296,8 +296,9 @@ export function systemPorts(options: SystemOptions): UpdatePorts {
     }
   };
   const app = options.appSource;
-  /** The package this server runs from, `…/release`, when it is one. */
-  const standalone = !app && readReleaseFile(installDir)?.kind === "standalone" ? dirname(realpathSync(installDir)) : undefined;
+  /** The package this server runs from, when it is one: `…/release`, or the Mac's `Gooko Server.app`. */
+  const packaged = app ? undefined : readReleaseFile(installDir);
+  const standalone = packaged && (packaged.kind === "standalone" ? dirname(realpathSync(installDir)) : dirname(dirname(dirname(realpathSync(installDir)))));
   const source = () => {
     if (app) return appSource({ installed: installedHelper(serverDir), from: app, run, smoke });
     if (standalone)

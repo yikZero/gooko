@@ -1,13 +1,16 @@
-// Releases for the server's own package (scripts/server-package.mjs, docs/server.md): the target is what a feed names,
+// Releases from the project's page (docs/server.md), for the Linux package (scripts/server-package.mjs) and for the
+// Mac's `Gooko Server.app` when no newer app is on that Mac (scripts/mac-server-package.mjs). The target is what a feed names,
 // `server.json` beside the packages of a GitHub release: its version and build, and for each platform the
 // package's address, size and SHA-256. The latest release's by default, or that of a tag given with --ref. The package
 // is downloaded, checked against the feed and unpacked beside the running copy; from there it moves like the app's
-// (src/update/copies.ts). Trust is the HTTPS connection to the feed: the checksum ties the package to it.
+// (src/update/copies.ts). Trust is the HTTPS connection to the feed: the checksum ties the package to it. A Mac's
+// package must also be signed like the copy it replaces.
 import { mkdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { appReleaseId } from "../release.ts";
 import { fileSha256 } from "../sha256.ts";
 import { parseVersion } from "../shared/version.ts";
+import { helperCopies, verifySigner } from "./app-source.ts";
 import { type Copies, type CopyRelease, sideBySide } from "./copies.ts";
 import type { ReleaseSource, UpdatePlan } from "./types.ts";
 
@@ -27,7 +30,7 @@ export interface PackageFile {
 export interface ServerFeed {
   readonly version: string;
   readonly build: number;
-  /** By platform, as Node names it: `linux-x64`, `linux-arm64`. */
+  /** By platform, as Node names it: `linux-x64`, `darwin-arm64`. */
   readonly files: Readonly<Record<string, PackageFile>>;
 }
 
@@ -51,7 +54,7 @@ export function parseServerFeed(text: string): ServerFeed {
 }
 
 export interface StandaloneSourceParts {
-  /** The running copy: `~/.gooko/server/release`. */
+  /** The running copy: `~/.gooko/server/release`, on a Mac `~/.gooko/server/Gooko Server.app`. */
   readonly installed: string;
   /** Another feed than the latest release's (`GOOKO_SERVER_FEED`: a mirror, or a rehearsal). */
   readonly feed?: string | undefined;
@@ -68,7 +71,8 @@ export const packageCopies = (installed: string): Copies =>
 
 export function standaloneSource(parts: StandaloneSourceParts): ReleaseSource {
   const { run, platform } = parts;
-  const copies = packageCopies(parts.installed);
+  const mac = platform.startsWith("darwin-");
+  const copies = mac ? helperCopies(parts.installed) : packageCopies(parts.installed);
   const archive = `${copies.next}.tar.gz`;
   /**
    * curl, for its proxy support: `run` gives it the server's (src/home.ts `serverEnv`), and `-q` keeps a ~/.curlrc from
@@ -119,6 +123,7 @@ export function standaloneSource(parts: StandaloneSourceParts): ReleaseSource {
         async fill(next) {
           mkdirSync(next, { mode: 0o755 });
           await run("tar", ["-xzf", archive, "-C", next, "--strip-components=1", "--no-same-owner"], { timeoutMs: 10 * 60_000 });
+          if (mac) await verifySigner(run, parts.installed, next);
         },
         smoke: parts.smoke,
       }),

@@ -38,6 +38,7 @@ export interface ServerUpdateState {
   readonly version?: string;
   /** How the server was installed; missing from servers before it: a checkout. */
   readonly mode?: "app" | "standalone" | "source";
+  readonly via?: "app" | "release";
   readonly check?: { readonly from: string; readonly to: string; readonly toVersion?: string; readonly source: string; readonly behind: number };
   readonly unavailable?: string;
   readonly run?: ServerUpdateRun;
@@ -108,10 +109,10 @@ export function serverUpdateSubtitle(
   if (!check) return { text: t("serverUpdate.checking"), version };
   if (check.behind === 0) return { text: t(passedBy ? "serverUpdate.noChange" : "serverUpdate.upToDate"), version };
   const versions = { from: short(check.from, check.to), to: short(check.to, check.from) };
-  // The app's copy: the newer one is in the app on the server's Mac.
+  if (state.mode === "standalone" || state.via === "release") return { text: t("update.versionArrow", versions) };
+  // The newer one is in the app on the server's Mac.
   if (state.mode === "app")
     return { text: elsewhere ? t("serverUpdate.behindAppRemote", { ...versions, host: elsewhere }) : t("serverUpdate.behindApp", versions) };
-  if (state.mode === "standalone") return { text: t("update.versionArrow", versions) };
   const next = versionLabel(check.toVersion);
   if (version && next && next !== version) return { text: t("serverUpdate.behindVersions", { from: version, to: next, count: check.behind }) };
   return { text: t("serverUpdate.behind", { count: check.behind }), version };

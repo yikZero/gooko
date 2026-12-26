@@ -11,12 +11,11 @@
 // server's own update (src/update/app-source.ts) from the new copy, which waits until nothing runs.
 import { execFile, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import type { App, PowerMonitor } from "electron";
 import { compareReleases } from "../../../src/shared/version.ts";
+import { agentOwner, HELPER_NAME, helperParts, LABEL, launchAgent } from "../../../src/standalone/launch-agent.ts";
 import type { LocalInstallStep } from "../src/clientTypes.ts";
-import identity from "./identity.json" with { type: "json" };
 import { handleIpc, type IpcRegistrar, sendIpcEvent, type Trusted } from "./ipc-main.ts";
 import { type LocalInspection, plistFor, plistPath, probeLocalTls, readLocalCredential, readRecentLog, serverDir } from "./local.ts";
 import { say } from "./main-text.ts";
@@ -37,19 +36,10 @@ type InstallProgress = (step: LocalInstallStep) => void;
 type PackagedApp = Pick<App, "isPackaged">;
 
 const errorCode = (error: unknown): string | undefined => (error instanceof Error ? (error as NodeJS.ErrnoException).code : undefined);
-const LABEL = identity.launchdLabel;
-const HELPER_NAME = "Gooko Server.app";
 const READY_TIMEOUT_MS = 90_000;
 
 const domain = () => `gui/${process.getuid?.()}`;
 const installedHelper = () => path.join(serverDir(), HELPER_NAME);
-const helperParts = (helper: string) => ({
-  launcher: path.join(helper, "Contents", "MacOS", "gooko-server"),
-  server: path.join(helper, "Contents", "Resources", "server"),
-  node: path.join(helper, "Contents", "Resources", "node"),
-  bin: path.join(helper, "Contents", "Resources", "bin"),
-});
-
 function readRelease(helper: string): ServerRelease | undefined {
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(helperParts(helper).server, "release.json"), "utf8"));
@@ -75,28 +65,13 @@ function bundledServer(app: PackagedApp): { helper: string; release: ServerRelea
   return release && fs.existsSync(helperParts(helper).node) ? { helper, release } : undefined;
 }
 
-/** The LaunchAgent's arguments: undefined without one, null when it is there but cannot be read. */
-function plistArgs(): unknown[] | undefined | null {
-  if (!fs.existsSync(plistPath())) return undefined;
-  try {
-    const json = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", plistPath()], { encoding: "utf8", timeout: 5_000 }));
-    return Array.isArray(json.ProgramArguments) ? json.ProgramArguments : [];
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The service set up on this Mac: the app's copy (`app`, with its release) or a checkout's (`source`), or none. One
  * that cannot be read counts as a checkout's: not the app's to replace.
  */
 export function installedServer(): InstalledServer | undefined {
-  const args = plistArgs();
-  if (args === undefined) return undefined;
-  if (args === null) return { mode: "source" };
-  const parts = helperParts(installedHelper());
-  if (args[0] === parts.launcher && args[1] === parts.server) return { mode: "app", release: readRelease(installedHelper()) };
-  return { mode: "source" };
+  const mode = agentOwner(plistPath(), installedHelper());
+  return mode === "app" ? { mode, release: readRelease(installedHelper()) } : mode && { mode };
 }
 
 const loaded = (label: string): boolean => {
@@ -122,53 +97,6 @@ async function bootout(): Promise<void> {
 const removePlist = () => {
   fs.rmSync(plistFor(LABEL), { force: true });
 };
-
-/**
- * The service's PATH: the copy's own tools (rg, fd), then a fixed fallback (FALLBACK_PATH in src/login-path.ts). The
- * server adds the login shell's PATH when it starts, so a tool installed later is found after a restart.
- */
-const servicePath = (helper: string) => [helperParts(helper).bin, "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":");
-
-const xml = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-export function plistText(helper: string): string {
-  const parts = helperParts(helper);
-  const state = serverDir();
-  const log = path.join(state, "logs", "gooko.log");
-  const strings = (values: readonly string[]) => values.map((v) => `    <string>${xml(v)}</string>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>${xml(LABEL)}</string>
-  <key>ProgramArguments</key>
-  <array>
-${strings([parts.launcher, parts.server, path.join(state, "gooko.env"), parts.node, "src/main.ts"])}
-  </array>
-  <key>AssociatedBundleIdentifiers</key>
-  <array>
-${strings([identity.appId, identity.serverAppId])}
-  </array>
-  <key>ProcessType</key><string>Interactive</string>
-  <key>WorkingDirectory</key><string>${xml(state)}</string>
-  <key>EnvironmentVariables</key>
-  <dict>
-    <key>PATH</key><string>${xml(servicePath(helper))}</string>
-    <key>HOME</key><string>${xml(os.homedir())}</string>
-    <key>GOOKO_HOME</key><string>${xml(path.dirname(state))}</string>
-    <key>LANG</key><string>en_US.UTF-8</string>
-    <key>LC_ALL</key><string>en_US.UTF-8</string>
-  </dict>
-  <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>ThrottleInterval</key><integer>30</integer>
-  <key>ExitTimeOut</key><integer>180</integer>
-  <key>StandardOutPath</key><string>${xml(log)}</string>
-  <key>StandardErrorPath</key><string>${xml(log)}</string>
-</dict>
-</plist>
-`;
-}
 
 const run = (command: string, args: readonly string[], timeout = 120_000) =>
   new Promise<void>((resolve, reject) =>
@@ -359,7 +287,7 @@ async function installServer(app: PackagedApp, onProgress?: InstallProgress): Pr
     const plist = plistFor(LABEL);
     tmp = `${plist}.tmp.${process.pid}`;
     fs.mkdirSync(path.dirname(plist), { recursive: true });
-    fs.writeFileSync(tmp, plistText(installedHelper()), { mode: 0o644 });
+    fs.writeFileSync(tmp, launchAgent({ helper: installedHelper(), state: serverDir() }), { mode: 0o644 });
     await run("/usr/bin/plutil", ["-lint", tmp]);
     stopping = true;
     await bootout();

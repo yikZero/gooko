@@ -5,11 +5,12 @@ import type { GookoHome } from "../home.ts";
 import { isAnyBind, isLocalClientAddress, isLoopbackBind } from "../pairing.ts";
 import { cliCommand } from "../release.ts";
 import { LOOPBACK_BIND, listenAddress, NETWORK_BIND, saveSettings } from "../settings.ts";
+import { launchdService } from "./launchd.ts";
 import { servicePaths, systemdService } from "./systemd.ts";
 
 export async function serviceCommand(home: GookoHome, args: readonly string[]): Promise<number> {
   const [action, ...rest] = args;
-  const service = systemdService({ home });
+  const service = process.platform === "darwin" ? launchdService({ home }) : systemdService({ home });
   try {
     if (action === "install") {
       await service.install();
@@ -17,7 +18,7 @@ export async function serviceCommand(home: GookoHome, args: readonly string[]): 
 Next:
   ${cliCommand()} auth login <provider>   sign in to a model (or do it in the app)
   ${cliCommand()} pair                    a link that connects your Mac or iPhone`);
-    } else if (action === "uninstall") service.uninstall();
+    } else if (action === "uninstall") await service.uninstall();
     else if (action === "restart") service.restart({ wait: !rest.includes("--no-block") });
     else if (action === "status") {
       const { status, output } = service.status();

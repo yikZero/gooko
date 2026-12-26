@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gookoHome } from "../src/home.ts";
-import { type Exec, servicePaths, systemdService, unitFile } from "../src/standalone/systemd.ts";
+import type { Exec } from "../src/standalone/service.ts";
+import { servicePaths, systemdService, unitFile } from "../src/standalone/systemd.ts";
 import { scratch } from "./helpers.ts";
 
 const script = (name: string) => fileURLToPath(new URL(`../scripts/${name}`, import.meta.url));

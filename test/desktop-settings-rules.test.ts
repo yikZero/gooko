@@ -52,6 +52,9 @@ test("the server update card: hidden for a server this app installed here and ke
   assert.equal(serverUpdateCardVisible({ ...app, check: { behind: 1 } }, true), true);
   assert.equal(serverUpdateCardVisible({ ...app, run: { status: "running" } }, true), true);
   assert.equal(serverUpdateCardVisible({ ...app, unavailable: "offline" }, true), true);
+  // A release newer than this app: it updates itself and brings its server along; another device offers the update.
+  assert.equal(serverUpdateCardVisible({ ...app, via: "release", check: { behind: 1 } }, true), false);
+  assert.equal(serverUpdateCardVisible({ ...app, via: "release", check: { behind: 1 } }, false), true);
   assert.equal(serverUpdateCardVisible({ ...app, run: { status: "failed", from: "0.2.0+120" } }, true), true);
   assert.equal(serverUpdateCardVisible({ ...app, run: { status: "interrupted", from: "0.1.0+100" } }, true), true);
   // A failure on an older release, and a success, are past news.
