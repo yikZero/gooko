@@ -178,126 +178,94 @@ what OpenClaw, Hermes, Claude Code and T3 Code do (researched 2026-12-01).
 ## Tidying notes
 
 Compaction and background capture only append to `conversation-notes.md`. Untidied, the notes keep piling up,
-repeating the topic files and contradicting them. The tidy-up (called Dream elsewhere) files notes into topic files:
-it merges each into the right file, turns relative dates into real dates, updates facts that were overturned (in
-place; the old wording is deleted, the history is in git; a "to be confirmed" that the same batch confirms is
-dropped), drops duplicates (including what `USER.md` already holds about the person) and notes that do not meet the
-bar, and keeps in the notes those that fit no topic but are worth keeping. Plans, reviews and reminders whose date has
-not come are not stale: they stay in the notes until the date passes. Lines left in the notes stay as written, with no
-date conversion and no shortening (dates are converted only in what goes into topic files). Indented lines under a
-note belong to that note and are filed or deleted with it; an indented line with no note above it counts as a note of
-its own.
+repeating the topic files and contradicting them. The tidy-up (called Dream elsewhere, `src/memory/dream.ts`) files
+them into topic files, and prunes those files. What the rules below were tried on, and how other tools do it:
+`docs/history/2026-12-26-memory-tidy-up.md`.
 
-It also cleans the topic files themselves: lines that do not meet the bar or are out of date (events and reminders
-whose time has passed, one-off tasks that are done, statuses a newer line replaced, old `## History`) are deleted, and
-lines about the same thing are merged (across files too, kept in the file it belongs to). Records of finished work are
-out of date too: dated lines that only say a PR was merged or shipped or which session it went to, "current state" or
-"next steps" snapshots, review notes on merged PRs. A line that mixes these with something still useful (a decision, a
-rule for later, a pitfall, where something is kept) is cut down to the useful part, in its own words. What is unclear
-stays. At most a fifth is deleted in one pass, the rest waits for the next (the server's limit is 25%; a pass over it
-is not applied at all). While the topic files together stay within 100,000 characters, the tidy-up sees them whole and
-can find duplicates written in other files; above that it gets a list of headings and reads the relevant files first
-(this costs about the same and finds fewer duplicates, so the threshold is generous). An existing `## History` section
-in a file can still be searched, ranked last.
+**Filing notes**
 
-**Topic files have a budget, and a file over it is named for cleaning** (`pruneFocus`). Cleaning "on the way" is not
-enough: the tidy-up almost never deletes lines, because its attention is on the new notes and the pass ends once all
-edits are sent. Meanwhile the conversation itself also writes straight into `memory/`, including progress logs that
-never pass the tidy-up's bar. So topic files only grew, and large files were mostly records of finished work such as
-merged PRs. When one topic file is over 12,000 characters, the tidy-up gets one more explicit task: it is told the
-file's name and asks of each sentence "a few months from now, without this, would the assistant do worse, or have to
-ask the person again?". Sentences that fail are deleted, repeats merged; when it deletes a line that closed something,
-it also deletes older lines still waiting for it (otherwise a "waiting for review" stays behind and becomes wrong).
-What the ticket, PR, document or code named in the line holds itself fails too: the conclusion, the figure it rests on
-and the way to the rest stay. The question used to be asked of each line, and answered yes for nearly all of them: a
-file of domain knowledge is long lines of several facts each, one of them always worth keeping. One assistant's three
-files over budget grew from 49,000 to 71,000 characters in twelve days with one of them named nearly every night.
-Asked of each sentence, a pass takes out about twice as much; over six nights in a replay each round of the three files
-found half of what the one before did (4,100 characters, then 1,800), so what is left is mostly knowledge, and such a
-file stays over the budget (2026-12-26, opus).
+- Each note is merged into the file it belongs to. Relative dates become real dates, an overturned fact is updated in
+  place (the old wording is deleted; the history is in git), and a "to be confirmed" that the same batch confirms is
+  dropped.
+- Duplicates are dropped (including what `USER.md` already holds about the person), and so are notes that do not meet
+  the bar.
+- Plans, reviews and reminders whose date has not come stay in the notes until it passes, and so does what fits no
+  topic but is worth keeping. A line left there stays as written: no date conversion, no shortening. Indented lines
+  under a note are filed or deleted with it; one with no note above it is a note of its own.
+- New notes with sources are checked against the original words, given as `<sources>` (marked as the person, another
+  assistant or the assistant itself; messages a routine sent do not count; at most 1,500 characters each and 24,000 in
+  all, the newest kept first). What the words support is filed, with names, numbers, dates and wording corrected in
+  the topic file; what they do not is dropped. The sources stay at the end of the fact (at most the 3 newest when
+  merging); those already in topic files are left alone. Notes left by compaction have no sources.
+- A note filed into a file over its budget (listed in `<over-budget>`) changes the fact it updates or joins the line it
+  belongs to, in as few words as possible; one that only adds detail that can be looked up again is dropped. Otherwise
+  filing adds more than pruning takes out.
+- Each note is used once: processed notes are removed from `conversation-notes.md` (lines appended during the tidy-up
+  stay), and their fingerprints go into `memory/.notes-seen`, so that `saveRemembered` does not write one back when a
+  compaction repeats it.
 
-- One file is named per pass. With several over budget they take turns (the least recently cleaned first, then the
-  largest), recorded in kv under `dream:pruned:<conversation id>`. A pass that leaves the file exactly as it was
-  records its fingerprint, and the file counts as clean: it is named again only after its content changes and a week
-  has passed, or else a large file of real long-term facts would be gone through every night for one filed note. A
-  file that lost lines comes round again in the next pass, until nothing is left to delete or it is back within
-  budget. A pass with cleaning that failed (refused for deleting too much, a file changed during the tidy-up, a
-  timeout) still counts as a turn; next time another file is named first.
-- An automatic tidy-up names a file only on the day's first pass, and only between 04:00 and 09:00; with a file to
-  clean, it runs even without new notes. `/gooko-dream` can do it at any time. A later first pass, and backlog passes
-  during the day, only file notes: a pass with cleaning takes minutes, longer with many notes (so its timeout is 30
-  minutes), and during the day the conversation is likely writing to that file, and a collision voids the whole pass.
-- The limits stay: at most a fifth deleted per pass, the server's 25% check as before, one commit per pass, which can
-  be reverted.
-- The budget is per file, with no budget for all files together: a replay tried "when the total is over, clean every
-  file in turn", and it went after lines in small personal files, a small gain for a large risk. A home with many
-  files, none of them large, is not cleaned.
-- Replay before changing the prompt or the budget: `node spikes/dream-replay.ts <home> [passes]` copies a home's
-  `memory/` into a temporary home, runs the tidy-up with a real model (the same run, checks and commit) and prints
-  which lines were deleted or changed, leaving the original alone. The replay before release (2026-12-13, opus): with
-  a file over budget, the old prompt deleted no line; once the file was named, it deleted merged PRs, sessions handed
-  out, to-dos of the time and duplicates across files. `high` deleted more than `medium`, and `medium` also deleted
-  whole lines of data that carried a conclusion, so the default is `high`. The prompt used to say "deleting only a few
-  lines shows you did not go through it carefully"; compared at `high` the same day, it was deleted: as many lines
-  went without it.
+**Pruning topic files**
 
-References (researched 2026-12-13): Claude Code's dream has cleaning as a step of its own, and its index has a hard
-limit of 200 lines / 25 KB, with a prompt to compact when it is nearly full; Hermes limits MEMORY.md to 2,200
-characters and merges on the spot when it is full; Grok Build's dream explicitly drops "Current state" and "Next
-steps" and rewrites task history into reusable rules; OpenClaw also has a 25% limit on losing old entries and a file
-budget, and a failure leaves a visible trace; Codex retires memories by use (one not used for a long time is no longer
-picked). What they share: a budget, and cleaning as a step of its own. Retiring by use is not done here: it would first
-need a record of which memories came with each turn.
+- In every pass, anywhere in `memory/`: lines that do not meet the bar or are out of date are deleted (past events and
+  reminders, one-off tasks that are done, statuses a newer line replaced, old `## History`, records of finished work
+  such as merged PRs and "next steps" snapshots), and lines about the same thing are merged, across files too. A line
+  that mixes these with something still useful is cut down to the useful part, in its own words. What is unclear stays.
+- **A topic file has a budget of 12,000 characters, and one over it is named for pruning** (`pruneFocus`): pruning on
+  the way hardly deletes anything, as the pass attends to the new notes. A file gets that large in two ways: by the
+  record of finished work, which a few passes take out, and by domain knowledge in long lines of several facts each,
+  most of which stays. The second kind remains over the budget, and that is a right result.
+- The named file is judged sentence by sentence: "months from now, without this, would the assistant do worse, or have
+  to ask the person again?" Judged by the line, nearly every long line holds something worth keeping. What the ticket,
+  PR, document or code named in the line holds itself fails; the conclusion, the figure it rests on and the way to the
+  rest stay. A line that closed something goes together with the older lines still waiting for it.
+- One file is named per pass. Several over budget take turns (the least recently pruned first, then the largest),
+  recorded in kv under `dream:pruned:<conversation id>`; a pass that failed counts as a turn. A file that changed comes
+  round again until it is within budget or a pass leaves it exactly as it was: then it is named again only after its
+  content changes and a week has passed.
+- An automatic pass names a file only when it is the day's first and between 04:00 and 09:00, and then runs even without
+  new notes: it takes minutes, and by day the conversation is likely writing to that file, which voids the pass.
+  `/gooko-dream` can do it at any time.
+- There is no budget for all files together: it put small personal files up for pruning, a small gain for a large risk.
+  So a home with many files, none of them large, has no file named, however large it is in all. While the topic files
+  together stay within 100,000 characters, a pass sees them whole and can find duplicates across files; above that it
+  gets a list of headings and reads the relevant files first, which finds fewer.
+
+**What limits a pass**
+
+- The brief asks for at most a fifth of the lines per pass; the server refuses a pass that takes out more than 25% (of
+  a topic file of 8 lines or more, or of all topic files together, where one line less is always allowed).
+- **Both count whole lines. Sentences taken out of a line count towards neither**, so how much a pass shortens lines
+  has no hard limit: only the brief holds it back, and the pass's commit, which can be reverted, is the way back.
+- The server also refuses a pass that deleted a file, changed a note instead of deleting it, or added something that
+  looks like a secret. A rewritten note that can still be told apart (`rewrittenFrom`, `src/memory/dream-check.ts`) is
+  kept in its original wording instead, and the pass is applied; two notes merged into one line would lose one of
+  them, so that is refused.
+- Before writing, it waits until the conversation is between turns and the commit after the previous turn is done
+  (its `git add -A` would take the tidy-up's files), then checks that the conversation still exists, that those files
+  did not change in the meantime, that the notes were only appended to, and that everything to write is a plain file
+  (not a link or a folder). If any step is wrong, or a write or the commit fails, nothing is applied and the notes stay.
+- One commit per pass in the home's git (`gooko: dream: …`), holding only the files this pass wrote.
+
+**When and how it runs**
 
 - **When**: the first time after 04:00 each day (after the server updates at 03:00), or when 30 new notes have piled
-  up and the last pass was at least 12 hours ago. Only a conversation idle for 10 minutes is tidied. Sending
-  `/gooko-dream` in a conversation tidies it at once and leaves a line with the result in the conversation when done
-  (the desktop and iOS show the line as is; the result is kept in kv, and an undelivered one is sent again every 10
-  minutes and after an update). An automatic tidy-up is silent; after 3 failures in a row it leaves a note for the
-  conversation; each failure writes one line to the server log (conversation, run id, reason), and the transcript
-  stays in that run's session folder. `memoryDream.enabled: false` in settings turns it off (also the owner's switch
-  in Settings → General → Memory).
-- **How**: each pass is one background run (`kind: "run"`). Its working directory is a copy of the home's `memory/`
-  (in the run's own session folder), with only read/edit/write/ls; the bridge blocks paths outside the copy
-  (`extensions/dream-guard.ts`; the conversation itself does not run in a sandbox); no bash, MCP, skills or browser.
-  The prompt carries today's date and the person's `USER.md`, read-only. The model is by default the assistant's own,
-  with `low` thinking (`high` for a pass that names a file to clean); the data terms and the sign-in follow the
-  assistant. `memoryDream.model` / `memoryDream.thinking` change them.
-- **Applied only after the server's checks**: no file deleted; no topic file over 8 lines, and not the topic files
-  together (small ones included; one line less is allowed), lost more than 25%; notes only deleted, never changed;
-  nothing that looks like a secret added. A note that was rewritten but can still be told apart is kept in its
-  original wording, not the model's, and the pass is applied as usual; only one that cannot be told apart voids the
-  pass. The test (`rewrittenFrom`, dates not counted): at least 60% of the line's adjacent character pairs are in one
-  line of one original note and make up at least 30% of that line, no second note comes close, and what is left over
-  does not come from another note (two notes merged into one line would lose one of them if taken for the other, so
-  that is still refused). The cause: a pass once turned "in two days" in a reminder it kept into a date, the whole
-  pass was voided with nothing in the log, and the next day's rerun lost the reminder (2026-12-12). Then it waits until
-  the conversation is between turns and the commit after the previous turn is done too (otherwise its `git add -A`
-  would take the tidy-up's files), checks that the conversation still exists, that those files did not change in the
-  meantime, that the notes were only appended to, and that everything to write is a plain file (not a link or a
-  folder), and only then writes back to the real directory; if a write or the commit fails, what was written is put
-  back. If any step is wrong, nothing is applied and the notes stay as they are. An automatic pass that comes up
-  checks idleness and limits again.
-- **Notes are checked against the original words**: for new notes with sources, the server gives the tidy-up the
-  matching original words as `<sources>` (marked as the person, another assistant or the assistant itself; messages a
-  routine sent do not count; at most 1,500 characters each and 24,000 in all, the newest kept first when they do not
-  fit). The tidy-up checks each note against them first: a note the words support is filed, with names, numbers,
-  dates and wording the note got wrong corrected as it goes into the topic file (the copy left in the notes file stays
-  word for word); a note the words do not support is dropped. Filed into a topic file, the sources stay at the end of
-  that fact (at most the 3 newest when merging); sources already in topic files are left alone. Notes left by
-  compaction have no sources and are handled as before.
-- **Files over budget do not grow by filing**: topic files over 12,000 characters are listed in `<over-budget>`. A
-  note filed into one of them either changes the fact it updates or joins the line it belongs to, in as few words as
-  possible; a note that only adds detail that can be found again in a ticket, PR, document or the conversation itself
-  is dropped. The cause: files over budget were swollen mostly by notes the tidy-up had filed, and the nightly cleaning
-  deleted less than filing added (found 2026-12-16).
-- **Each note is used once**: processed notes are removed from `conversation-notes.md` (lines appended during the
-  tidy-up stay), and their fingerprints go into `memory/.notes-seen`. A stored summary has no `## To remember`, so a
-  compaction does not see the previous one's, and its instructions ask only for what is in the new messages. Old
-  summaries from before this change still carry those lines; when a compaction reads them, `saveRemembered` does not
-  write back a fingerprint it has already seen.
-- **One commit per pass**: the result is one commit in the home's git (`gooko: dream: …`, holding only the files this
-  pass wrote), which can be reverted directly.
+  up and the last pass was at least 12 hours ago; only a conversation idle for 10 minutes, checked again when its turn
+  comes. `/gooko-dream` tidies at once and leaves a line with the result in the conversation (kept in kv, and sent
+  again every 10 minutes and after an update until it is delivered).
+- **Failures**: an automatic tidy-up is silent; after 3 failures in a row it leaves a note for the conversation. Each
+  failure writes one line to the server log (conversation, run id, reason), and the transcript stays in that run's
+  session folder.
+- **How**: one background run (`kind: "run"`) in a copy of the home's `memory/`, with only read/edit/write/ls held to
+  that copy (`extensions/dream-guard.ts`; the conversation itself does not run in a sandbox); no bash, MCP, skills or
+  browser. The prompt carries today's date and the person's `USER.md`, read-only. The timeout is 15 minutes, 30 with a
+  file to prune.
+- **Settings**: the model is the assistant's own, with `low` thinking, or `high` with a file to prune (`medium` deleted
+  whole lines that carried a conclusion); the data terms and the sign-in follow the assistant. `memoryDream.model` /
+  `memoryDream.thinking` change them; `memoryDream.enabled: false` turns the tidy-up off (also the owner's switch in
+  Settings → General → Memory).
+- **Before changing the prompt or the budget, replay it**: `node spikes/dream-replay.ts <home> [passes]` runs the
+  tidy-up with a real model on a copy of a home's `memory/` and prints which lines were deleted or changed, leaving the
+  original alone. Read those lines, not only their number.
 
 ## Searching memory/
 
