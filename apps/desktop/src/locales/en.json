@@ -822,7 +822,7 @@
   "settings.sessionDefault": "Tasks",
   "settings.sessionDefaultHint": "Used for new tasks. You can switch anytime inside a task.",
   "settings.assistantDefault": "Assistants",
-  "settings.assistantDefaultHint": "Used by every assistant. You can switch one anytime in its chat.",
+  "settings.assistantDefaultHint": "What assistants use until you pick another in a chat",
   "settings.defaultThinking": "Thinking effort",
   "settings.thinkingDefault": "Default",
   "settings.thinkingOff": "Off",
@@ -2022,12 +2022,14 @@
   "serverUpdate.noChange": "Up to date, with no server changes since",
   "serverUpdate.behindVersions": "{from} → {to}, {count} server changes",
   "serverUpdate.behindVersionsOne": "{from} → {to}, 1 server change",
-  "assistants.memoryEmpty": "What {name} learns from your conversations shows here",
-  "assistants.memoryRecent": "Noted recently",
+  "assistants.memoryEmpty": "What {name} remembers from your chats will appear here",
+  "assistants.memoryRecent": "Recent notes",
   "assistants.memoryFiles": "By topic",
   "assistants.all": "All assistants",
   "routines.allPaused": "All scheduled tasks are paused. Resume them in Settings → Schedules.",
   "assistants.personality": "Personality",
   "assistants.soulEmpty": "No personality yet",
-  "assistants.defaultsSection": "Defaults"
+  "assistants.defaultsSection": "Defaults",
+  "routines.lastFailed": "Last run failed",
+  "routines.lastBlocked": "Last run blocked"
 }

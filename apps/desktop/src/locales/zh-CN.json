@@ -822,7 +822,7 @@
   "settings.sessionDefault": "任务",
   "settings.sessionDefaultHint": "新任务用它，任务里可以随时换",
   "settings.assistantDefault": "助手",
-  "settings.assistantDefaultHint": "所有助手都用它，在对话里可以单独换",
+  "settings.assistantDefaultHint": "所有助手默认用它，可以在对话里单独换",
   "settings.defaultThinking": "思考深度",
   "settings.thinkingDefault": "默认",
   "settings.thinkingOff": "关",
@@ -2029,5 +2029,7 @@
   "routines.allPaused": "定时任务已全部暂停，可在「设置 → 定时任务」里恢复",
   "assistants.personality": "性格",
   "assistants.soulEmpty": "还没有设定性格",
-  "assistants.defaultsSection": "默认设置"
+  "assistants.defaultsSection": "默认设置",
+  "routines.lastFailed": "上次失败",
+  "routines.lastBlocked": "上次受阻"
 }

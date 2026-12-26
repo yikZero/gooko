@@ -161,7 +161,8 @@ export function RoutineEditor({
   ];
   // The levels the model its runs will use takes (this routine's, else its assistant's, else the default).
   const runModel = (own: string) => {
-    const id = own || assistants.find((a) => a.id === assistant)?.model || models.assistantFallback || models.fallback;
+    const chosen = assistant ? assistants.find((a) => a.id === assistant)?.model : client.conversations.find((c) => c.kind === "main")?.model;
+    const id = own || chosen || models.assistantFallback || models.fallback;
     return models.models.find((m) => m.id === id);
   };
   const levels = thinkingOptions(runModel(model), thinking, t("routines.modelDefault"), t);

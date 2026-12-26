@@ -269,7 +269,8 @@ const styles = stylex.create({
   vertical: { flexDirection: "column" },
   // While dragging: no text selection, and the panes don't take the pointer.
   resizing: { userSelect: "none" },
-  panel: { position: "relative", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  // Isolated: a pane gliding over its neighbour covers all of it, its floating buttons too.
+  panel: { position: "relative", isolation: "isolate", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 0, overflow: "hidden" },
   handle: {
     position: "relative",
     zIndex: 1,

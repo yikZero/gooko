@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { readAssistant, type SaveAssistantInput, saveAssistant } from "../src/assistant.ts";
 import { assistantMemory, assistantMemoryFile, assistantProfile, keepAssistantModel, saveAssistantProfile } from "../src/gooko/assistant-profile.ts";
 import { saveIdentity } from "../src/gooko/identity.ts";
+import type { ScheduleInfo } from "../src/protocol.ts";
+import { routineModel } from "../src/routines/run.ts";
 import { assistantUses, mainUses, saveSettings, settingsFor } from "../src/settings.ts";
 import { scratch, TEST_MAIN, TEST_USER, testHome, testStore, zhError } from "./helpers.ts";
 
@@ -98,4 +100,33 @@ test("only a listed memory file can be read", () => {
   writeFileSync(join(cwd, "secret.md"), "no");
   for (const path of ["../secret.md", join(cwd, "secret.md"), ".notes-seen"])
     assert.throws(() => assistantMemoryFile(ctx, TEST_MAIN, path), zhError(/已移动或合并/));
+});
+
+test("a personality is not saved over one that changed while it was being written", async () => {
+  const { ctx, pixel } = setup();
+  const { soul } = assistantProfile(ctx, pixel);
+  // The rename changes the name in it too.
+  const renamed = await saveAssistantProfile(ctx, pixel, { name: "Dot" });
+  await assert.rejects(saveAssistantProfile(ctx, pixel, { soul: `${soul}Kind.`, soulBefore: soul }), zhError(/性格有了新的改动/));
+  assert.equal(assistantProfile(ctx, pixel).soul, renamed.soul);
+  const saved = await saveAssistantProfile(ctx, pixel, { soul: `${renamed.soul}Kind.`, soulBefore: renamed.soul });
+  assert.match(saved.soul, /^# Dot[\s\S]*Kind\.\n$/);
+});
+
+test("notes that are a link to another folder are not shown", () => {
+  const { cwd, home, ctx } = setup();
+  writeFileSync(join(home.root, "theirs.md"), "## 2026-12-01\n\n- A secret\n");
+  symlinkSync(join(home.root, "theirs.md"), join(cwd, "memory", "conversation-notes.md"));
+  assert.deepEqual(assistantMemory(ctx, TEST_MAIN).notes, []);
+});
+
+test("a routine without a model of its own runs on what its assistant was given", () => {
+  const { home, ctx, pixel, made } = setup();
+  saveSettings(home, { model: "acme/usual" });
+  keepAssistantModel(ctx, pixel, "acme/two");
+  keepAssistantModel(ctx, TEST_MAIN, "acme/three");
+  const schedule = { userId: TEST_USER } as ScheduleInfo;
+  assert.equal(routineModel(ctx, schedule), "acme/three");
+  assert.equal(routineModel(ctx, { ...schedule, assistant: made.id }), "acme/two");
+  assert.equal(routineModel(ctx, { ...schedule, model: "acme/own" }), "acme/own");
 });

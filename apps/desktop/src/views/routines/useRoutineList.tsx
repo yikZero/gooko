@@ -47,7 +47,8 @@ export function useRoutineList({
     queryKey: settingsKeys.routines,
     queryFn: async () => (await client.request<{ schedules: ScheduleInfo[] }>("list_schedules")).schedules,
     // While a run is going, so its status, the timeline and the open run list follow it.
-    refetchInterval: ({ state }) => (startingIds.size > 0 || state.data?.some((s) => s.lastStatus === "running") ? 2500 : false),
+    refetchInterval: ({ state }) =>
+      startingIds.size > 0 || state.data?.some((s) => s.lastStatus === "running" && (of === undefined || (s.assistant ?? "") === of)) ? 2500 : false,
   });
   const schedules = schedulesQuery.data;
   const loading = schedulesQuery.isFetching;

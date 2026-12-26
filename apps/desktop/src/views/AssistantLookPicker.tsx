@@ -20,31 +20,38 @@ export function AssistantLookPicker({
   conversationId,
   color,
   onColorChange,
-  small = false,
+  centered = false,
   ...avatar
 }: AvatarProps & {
   conversationId: string | undefined;
   color: string | undefined;
   /** Left out for a person's own Gooko, whose chat has no color of its own. */
   onColorChange?: ComponentProps<typeof AssistantColorPicker>["onChange"];
-  /** Beside a name rather than in a form: the pencil comes under the pointer. */
-  small?: boolean;
+  /** The head of a panel rather than a field of a form: the pencil comes under the pointer. */
+  centered?: boolean;
 }) {
   const t = useT();
   const { name, owner, seed, value } = avatar;
   const src = value?.kind === "upload" ? value.url : avatarSrc(value, owner);
   const label = t(onColorChange ? "assistants.look" : "avatar.label");
   return (
-    <Popover.Root>
-      <Popover.Trigger aria-label={label} title={label} className={() => sx(stylex.defaultMarker(), styles.trigger, small && styles.triggerSmall)}>
-        <Avatar name={name || "A"} seed={seed} shape="square" size={small ? 44 : 56} src={src} aria-hidden="true" />
-        <span {...stylex.props(styles.badge, small && styles.badgeSmall)}>
+    // Modal, as in a drawer a press beside it would close the drawer too.
+    <Popover.Root modal>
+      <Popover.Trigger aria-label={label} title={label} className={() => sx(stylex.defaultMarker(), styles.trigger)}>
+        <Avatar name={name || "A"} seed={seed} shape="square" size={56} src={src} aria-hidden="true" />
+        <span {...stylex.props(styles.badge, centered && styles.badgeQuiet)}>
           <Icon icon={IconPencil} size={12} />
         </span>
       </Popover.Trigger>
       {/* Kept mounted: the picker holds the picture just cut until the dialog saves it. */}
       <Popover.Portal keepMounted>
-        <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={8} className={() => sx(floatingStyles.positioner)}>
+        <Popover.Positioner
+          side="bottom"
+          align={centered ? "center" : "start"}
+          sideOffset={8}
+          collisionPadding={8}
+          className={() => sx(floatingStyles.positioner)}
+        >
           <Popover.Popup aria-label={label} className={(s) => sx(floatingStyles.surface, styles.popup, away(s) && floatingStyles.away)}>
             <AvatarPicker {...avatar} />
             {onColorChange && (
@@ -71,7 +78,6 @@ const styles = stylex.create({
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: 2,
   },
-  triggerSmall: { width: 44, height: 44, borderRadius: 11 },
   badge: {
     position: "absolute",
     right: -5,
@@ -87,9 +93,7 @@ const styles = stylex.create({
     backgroundColor: colors.popover,
     color: colors.ink,
   },
-  badgeSmall: {
-    width: 20,
-    height: 20,
+  badgeQuiet: {
     opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1, [stylex.when.ancestor(":focus-visible")]: 1, [stylex.when.ancestor("[data-popup-open]")]: 1 },
     transitionProperty: "opacity",
     transitionDuration: "120ms",

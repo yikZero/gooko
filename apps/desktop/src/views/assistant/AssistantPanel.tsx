@@ -3,14 +3,16 @@
 import * as stylex from "@stylexjs/stylex";
 import { useQuery } from "@tanstack/react-query";
 import { addTransitionType, type ComponentProps, type ReactNode, startTransition, useEffect, useRef, useState, ViewTransition } from "react";
+import { Button } from "@/components/ui/Button";
 import { AlertDialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconCrossMedium, IconDotGrid1x3Horizontal, IconPencil, IconPlusMedium, IconRobot2, IconTrashCan } from "@/icons/central";
+import { IconCrossMedium, IconDotGrid1x3Horizontal, IconRobot2, IconTrashCan } from "@/icons/central";
 import type { AssistantProfile } from "../../../../../src/protocol.ts";
 import type { AssistantInfo, GookoClient, ProjectInfo } from "../../client.ts";
 import { type AvatarDraft, avatarForSave } from "../../components/AvatarPicker.tsx";
@@ -26,6 +28,7 @@ import { AssistantMemory, MemoryFileView } from "./AssistantMemory.tsx";
 import { AssistantRoutines } from "./AssistantRoutines.tsx";
 import { AssistantSoul } from "./AssistantSoul.tsx";
 import { panelStyles as styles } from "./assistantPanel.styles.ts";
+import { type SoulDraft, soulDrafts } from "./soulDrafts.ts";
 import { type ProfileChange, useAssistantProfile } from "./useAssistantProfile.ts";
 
 export interface AssistantPanelProps {
@@ -46,9 +49,6 @@ export interface AssistantPanelProps {
   onOpenAll: () => void;
   onClose?: () => void;
 }
-
-/** Personalities being written, by conversation: another assistant or a narrower window in between loses nothing. */
-const drafts = new Map<string, string>();
 
 /** The tab it was left on, whichever assistant that was. */
 const ASSISTANT_TAB_KEY = "gooko.assistantTab";
@@ -76,11 +76,21 @@ export function AssistantPanel({
   const { profile, error, retry, save } = useAssistantProfile(client, conversationId, running);
   const [tab, setTab] = useState(readTab);
   const [file, setFile] = useState<string>();
+  const fileRow = useRef<Element>(null);
+  useEffect(() => {
+    if (file !== undefined || !fileRow.current) return;
+    if (fileRow.current instanceof HTMLElement) fileRow.current.focus({ preventScroll: true });
+    fileRow.current = null;
+  }, [file]);
+  const openFile = (path: string) => {
+    fileRow.current = document.activeElement;
+    setFile(path);
+  };
   const [deleting, setDeleting] = useState(false);
-  const [draft, setHeld] = useState(() => drafts.get(conversationId));
-  const setDraft = (next: string | undefined) => {
-    if (next === undefined) drafts.delete(conversationId);
-    else drafts.set(conversationId, next);
+  const [draft, setHeld] = useState(() => soulDrafts.get(conversationId));
+  const setDraft = (next: SoulDraft | undefined) => {
+    if (next === undefined) soulDrafts.delete(conversationId);
+    else soulDrafts.set(conversationId, next);
     setHeld(next);
   };
   const allPaused = useQuery(snapshotQuery(client)).data?.routinesPaused === true;
@@ -93,10 +103,11 @@ export function AssistantPanel({
     });
 
   let shown: ReactNode;
-  if (tab === "routines") shown = <AssistantRoutines client={client} name={name} list={routines} allPaused={allPaused} />;
-  else if (tab === "memory") shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onOpenFile={setFile} />;
+  if (tab === "routines")
+    shown = <AssistantRoutines client={client} name={name} list={routines} allPaused={allPaused} onAdd={() => routines.setEditor({ assistant })} />;
+  else if (tab === "memory") shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onOpenFile={openFile} />;
   else if (profile) {
-    shown = <AssistantSoul client={client} soul={profile.soul} draft={draft} onDraft={setDraft} save={(soul) => save({ soul })} />;
+    shown = <AssistantSoul client={client} soul={profile.soul} draft={draft} onDraft={setDraft} save={save} />;
   }
 
   return (
@@ -108,19 +119,23 @@ export function AssistantPanel({
           {profile ? (
             <Identity client={client} profile={profile} save={save} />
           ) : error ? (
-            <p {...stylex.props(styles.quiet, styles.names)}>
-              {error}{" "}
-              <button type="button" {...stylex.props(styles.more)} onClick={() => void retry()}>
-                {t("settings.retry")}
-              </button>
-            </p>
+            <EmptyState
+              bare
+              title={t("settings.loadFailed")}
+              text={error}
+              action={
+                <Button size="sm" variant="secondary" onClick={() => void retry()}>
+                  {t("settings.retry")}
+                </Button>
+              }
+            />
           ) : (
             <Loading label={t("chat.loading")} xstyle={styles.identity}>
-              <Skeleton width={44} height={44} radius={11} />
-              <div {...stylex.props(styles.names)}>
-                <Skeleton width={96} height={14} line />
-                <Skeleton width="70%" height={12} line />
-              </div>
+              <Skeleton width={56} height={56} radius={14} />
+              <span {...stylex.props(styles.names)}>
+                <Skeleton width={88} height={28} radius={6} />
+                <Skeleton width={180} height={18} radius={6} />
+              </span>
             </Loading>
           )}
           <span {...stylex.props(styles.headActions)}>
@@ -146,34 +161,19 @@ export function AssistantPanel({
             )}
           </span>
         </header>
-        <div {...stylex.props(sessionStyles.top, styles.top)}>
-          <SegmentedControl<AssistantTab>
-            variant="underline"
-            kind="tabs"
-            size="sm"
-            aria-label={t("session.details")}
-            value={tab}
-            onChange={chooseTab}
-            options={[
-              { value: "routines", label: t("routines.title") },
-              { value: "memory", label: t("settings.memorySection") },
-              { value: "soul", label: t("assistants.personality") },
-            ]}
-            xstyle={sessionStyles.topTabs}
-          />
-          <div {...stylex.props(sessionStyles.topActions)}>
-            {tab === "routines" && (
-              <Tooltip content={t("routines.add")} side="bottom">
-                <IconButton icon={IconPlusMedium} size="sm" label={t("routines.add")} title="" onClick={() => routines.setEditor({ assistant })} />
-              </Tooltip>
-            )}
-            {tab === "soul" && profile && draft === undefined && (
-              <Tooltip content={t("common.edit")} side="bottom">
-                <IconButton icon={IconPencil} size="sm" label={t("common.edit")} title="" onClick={() => setDraft(profile.soul.trim())} />
-              </Tooltip>
-            )}
-          </div>
-        </div>
+        <SegmentedControl<AssistantTab>
+          variant="pill"
+          kind="tabs"
+          aria-label={t("session.details")}
+          value={tab}
+          onChange={chooseTab}
+          options={[
+            { value: "routines", label: t("routines.title") },
+            { value: "memory", label: t("settings.memorySection") },
+            { value: "soul", label: t("assistants.personality") },
+          ]}
+          xstyle={styles.tabs}
+        />
         <ViewTransition key={tab} default="none" enter={{ "tab-switch": "vt-fade", default: "none" }} exit={{ "tab-switch": "vt-fade", default: "none" }}>
           <ScrollArea fill fade xstyle={sessionStyles.scrollArea}>
             <div {...stylex.props(styles.inner)}>{shown}</div>
@@ -191,6 +191,7 @@ export function AssistantPanel({
         cancelLabel={t("common.cancel")}
         onConfirm={async () => {
           await client.request("delete_assistant", { id: assistant });
+          soulDrafts.delete(conversationId);
           onDeleted(conversationId);
         }}
       />
@@ -229,7 +230,7 @@ function Identity({ client, profile, save }: { client: GookoClient; profile: Ass
         conversationId={profile.conversationId}
         color={undefined}
         {...look}
-        small
+        centered
       />
       <div {...stylex.props(styles.names)}>
         <InlineField
@@ -240,7 +241,9 @@ function Identity({ client, profile, save }: { client: GookoClient; profile: Ass
           save={(name) => save({ name })}
           xstyle={styles.name}
         />
-        {profile.description !== undefined && (
+        {profile.description === undefined ? (
+          <p {...stylex.props(styles.ownLine, styles.description)}>{t("assistants.mainDesc")}</p>
+        ) : (
           <InlineField
             label={t("assistants.description")}
             value={profile.description}
@@ -288,9 +291,10 @@ function InlineField({
     // Leaving by a tab is a blur and an unmount: one save.
     if (sending.current === next) return;
     sending.current = next;
-    await save(next);
-    sending.current = undefined;
-    setDraft((now) => (now === draft ? undefined : now));
+    const done = await save(next);
+    if (sending.current === next) sending.current = undefined;
+    // A refused one stays in the field, to be sent again.
+    if (done) setDraft((now) => (now === draft ? undefined : now));
   };
   // The panel closing while it is being typed in saves it too: no blur comes then.
   const leave = useRef(commit);

@@ -107,10 +107,13 @@ export function MemoryFileView({ client, conversationId, path, onBack }: { clien
   const { data, error } = useMemoryFile(client, conversationId, path);
   return (
     <section
+      // A press on the text keeps the focus in here, so Esc is still about this file.
+      tabIndex={-1}
       aria-label={data?.title ?? t("settings.memorySection")}
       {...stylex.props(styles.file)}
       onKeyDown={(e) => {
-        if (e.key !== "Escape") return;
+        // Not one meant for a menu or a picture opened from the text: those lie elsewhere in the page.
+        if (e.key !== "Escape" || e.defaultPrevented || !e.currentTarget.contains(e.target as Node)) return;
         // One step back, not the whole drawer.
         e.preventDefault();
         e.stopPropagation();

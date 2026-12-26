@@ -15,7 +15,7 @@ import { type Project, toolPath } from "../projects.ts";
 import type { ScheduleInfo, ScheduleRunStatus } from "../protocol.ts";
 import { personLanguage } from "../reply-language.ts";
 import { removeScratch } from "../scratch.ts";
-import { assistantUses, settingsFor } from "../settings.ts";
+import { assistantUses, mainUses, settingsFor } from "../settings.ts";
 import type { Store } from "../store.ts";
 import { withAutomation } from "../tools.ts";
 import { redactSecrets, type SecretVault } from "../vault/secrets.ts";
@@ -177,11 +177,15 @@ export async function routinePrecheckEnv(
   };
 }
 
-/** The model a run of this routine uses: its own, its assistant's, or the person's default. */
-export function routineModel(ctx: Pick<RoutineContext, "home">, schedule: ScheduleInfo): string | undefined {
-  const specialist = schedule.assistant ? readAssistant(ctx.home, schedule.userId, schedule.assistant) : undefined;
-  return schedule.model ?? assistantUses(settingsFor(ctx.home, schedule.userId), specialist).model;
+/** What a run of this routine uses: its own model and thinking, else its assistant's. */
+function routineUses({ home }: Pick<RoutineContext, "home">, schedule: ScheduleInfo): { readonly model: string; readonly thinking: string } {
+  const settings = settingsFor(home, schedule.userId);
+  const specialist = schedule.assistant ? readAssistant(home, schedule.userId, schedule.assistant) : undefined;
+  const uses = specialist ? assistantUses(settings, specialist) : mainUses(settings);
+  return { model: schedule.model ?? uses.model, thinking: schedule.thinking ?? uses.thinking };
 }
+
+export const routineModel = (ctx: Pick<RoutineContext, "home">, schedule: ScheduleInfo): string => routineUses(ctx, schedule).model;
 
 export async function executeRoutineRun(
   ctx: RoutineContext,
@@ -211,8 +215,7 @@ export async function executeRoutineRun(
     origin: "gooko",
     project: project?.id,
     status: "ready",
-    model: routineModel(ctx, schedule),
-    thinking: schedule.thinking ?? assistantUses(settings, specialist).thinking,
+    ...routineUses(ctx, schedule),
   });
   const timeoutMinutes = schedule.timeoutMinutes;
   const active: ActiveRoutineRun = { schedule, notified: false, deadline: Date.now() + timeoutMinutes * 60_000 };

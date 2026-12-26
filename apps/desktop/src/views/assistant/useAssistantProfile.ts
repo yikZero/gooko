@@ -16,6 +16,8 @@ const keys = {
 
 /** What `save_assistant_profile` takes: null goes back to the default look. */
 export type ProfileChange = Partial<Pick<AssistantProfile, "name" | "description" | "soul">> & {
+  /** The personality the new one was written from: refused when it is another one by now. */
+  readonly soulBefore?: string;
   readonly avatar?: unknown;
   readonly color?: string | null;
 };
@@ -25,6 +27,7 @@ export function useAssistantProfile(client: GookoClient, conversation: string, r
   const query = useQuery({
     queryKey: keys.profile(conversation),
     queryFn: () => client.request<AssistantProfile>("assistant_profile", { conversation }),
+    refetchOnMount: "always",
   });
   const wasRunning = useRef(running);
   useEffect(() => {
@@ -51,7 +54,11 @@ export function useAssistantProfile(client: GookoClient, conversation: string, r
 }
 
 export const useAssistantMemory = (client: GookoClient, conversation: string) =>
-  useQuery({ queryKey: keys.memory(conversation), queryFn: () => client.request<AssistantMemory>("assistant_memory", { conversation }) });
+  useQuery({
+    queryKey: keys.memory(conversation),
+    queryFn: () => client.request<AssistantMemory>("assistant_memory", { conversation }),
+    refetchOnMount: "always",
+  });
 
 export const useMemoryFile = (client: GookoClient, conversation: string, file: string) =>
   useQuery({

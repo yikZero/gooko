@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -12,28 +12,30 @@ export const panelStyles = stylex.create({
   whole: { display: "flex", flexDirection: "column", height: "100%" },
   behind: { visibility: "hidden" },
   scroll: { flex: 1, minHeight: 0 },
-  inner: { paddingTop: 14, paddingBottom: 32, paddingInline: 16 },
+  inner: { paddingTop: 16, paddingBottom: 32, paddingInline: 20 },
   groups: { display: "flex", flexDirection: "column", gap: 24 },
   empty: { paddingBlock: 48 },
   quiet: { margin: 0, color: colors.muted, lineHeight: "20px" },
 
-  head: { display: "flex", flexShrink: 0, alignItems: "flex-start", gap: 8, paddingTop: 14, paddingInline: 16 },
-  headActions: { display: "flex", flexShrink: 0, gap: 2, marginInlineStart: "auto", marginInlineEnd: -6 },
-  identity: { display: "flex", flex: 1, alignItems: "flex-start", gap: 12, minWidth: 0 },
-  names: { display: "grid", flex: 1, alignContent: "center", gap: 2, minWidth: 0, minHeight: 48 },
+  head: { position: "relative", flexShrink: 0, paddingTop: 22, paddingInline: 20 },
+  headActions: { position: "absolute", top: 10, insetInlineEnd: 10, display: "flex", gap: 2 },
+  identity: { display: "flex", flexDirection: "column", alignItems: "center", gap: 10 },
+  names: { display: "flex", flexDirection: "column", alignItems: "center", gap: 2, width: "100%", minWidth: 0 },
+  tabs: { flexShrink: 0, alignSelf: "center", marginTop: 14 },
   // Reads as text; the wash says it can be changed. Its words stay in line with what is around it.
   inlineField: {
     display: "block",
-    width: "calc(100% + 12px)",
+    maxWidth: "100%",
     margin: 0,
-    marginInline: -6,
     paddingBlock: 2,
-    paddingInline: 6,
+    paddingInline: 8,
     borderWidth: 0,
     borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover, ":focus": colors.hover },
     fontFamily: "inherit",
+    textAlign: "center",
     outline: "none",
+    boxShadow: { default: "none", ":focus": shadows.fieldFocus },
     resize: "none",
     overflow: "hidden",
     fieldSizing: "content",
@@ -41,18 +43,35 @@ export const panelStyles = stylex.create({
     transitionDuration: "120ms",
     "::placeholder": { color: colors.muted, opacity: 1 },
   },
-  name: { fontSize: 14, fontWeight: 600, lineHeight: "20px", color: colors.strong },
+  ownLine: { margin: 0, paddingBlock: 2, textAlign: "center", textWrap: "balance" },
+  name: { fontSize: 20, fontWeight: 600, lineHeight: "28px", color: colors.strong },
   description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
 
-  // The tabs' words and its last button stand in line with what is above and under them.
-  top: { marginTop: 8, paddingLeft: 14, paddingRight: 10 },
-
   section: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
+  sectionHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 24 },
   sectionTitle: { margin: 0, fontSize: 12, fontWeight: 500, lineHeight: "20px", color: colors.muted },
   // Rows light up past the text's edge, so their words stay in line with the tabs; the switches at their end too.
   routines: { marginInlineStart: -12, marginInlineEnd: -8 },
   ended: { marginInlineStart: 10 },
+  add: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    width: "calc(100% - 4px)",
+    minHeight: 36,
+    marginTop: 4,
+    paddingInline: 12,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    backgroundColor: { default: "transparent", ":hover": colors.hover },
+    font: "inherit",
+    fontSize: 13,
+    color: { default: colors.muted, ":hover": colors.ink },
+    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
+    outlineOffset: -2,
+  },
 
+  edit: { marginInlineEnd: -8 },
   soulActions: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 },
   more: {
     alignSelf: "flex-start",
@@ -102,6 +121,7 @@ export const panelStyles = stylex.create({
   fileMeta: { flexShrink: 0, fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
 
   file: {
+    outline: "none",
     position: "absolute",
     inset: 0,
     zIndex: 1,

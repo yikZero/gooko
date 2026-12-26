@@ -294,7 +294,8 @@ export const Sidebar = memo(function Sidebar({
     );
 
   return (
-    <aside {...stylex.props(styles.side)} inert={sidebarCollapsed || undefined} aria-hidden={sidebarCollapsed || undefined}>
+    // Not while its edge is dragged: an inert edge would let go of the pointer, and it may still be dragged open again.
+    <aside {...stylex.props(styles.side)} inert={(sidebarCollapsed && !resizing) || undefined} aria-hidden={(sidebarCollapsed && !resizing) || undefined}>
       <div {...stylex.props(styles.clip)}>
         <div {...stylex.props(styles.content)}>
           <div data-drag-region="" {...stylex.props(styles.head)} />

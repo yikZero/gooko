@@ -20,8 +20,9 @@ export type SegmentedControlProps<T extends string = string> = {
   value: T;
   onChange: (value: T) => void;
   size?: "sm" | "md";
-  /** `tray`: a gray track with the picked one raised. `underline`: tabs over a hairline. */
-  variant?: "tray" | "underline";
+  /** `tray`: a gray track with the picked one raised. `underline`: tabs over a hairline. `pill`: only the picked one has
+   *  a ground. */
+  variant?: "tray" | "underline" | "pill";
   fullWidth?: boolean;
   /** `tabs` when it switches what is shown below (a tab list), `radio` when it picks a setting. */
   kind?: "radio" | "tabs";
@@ -46,6 +47,7 @@ export function SegmentedControl<T extends string = string>({
   const lang = useRegionLocale();
   const sm = size === "sm";
   const underline = variant === "underline";
+  const bare = variant === "pill";
   const track = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const fade = useEdgeFade(scroller);
@@ -56,9 +58,10 @@ export function SegmentedControl<T extends string = string>({
       styles.option,
       sm ? styles.optionSm : styles.optionMd,
       underline ? (sm ? styles.underlineOptionSm : styles.underlineOption) : null,
+      bare && styles.pillOption,
       fullWidth && styles.optionFull,
       on && styles.optionOn,
-      underline && !on && styles.underlineHover,
+      (underline || bare) && !on && styles.underlineHover,
       off && styles.optionOff,
     );
   const content = (o: SegmentOption<T>, on: boolean) => (
@@ -75,7 +78,7 @@ export function SegmentedControl<T extends string = string>({
   const indicator = (
     <span
       aria-hidden="true"
-      {...stylex.props(styles.pill, underline ? styles.pillUnderline : styles.pillTray, pill.ready && styles.pillGlide)}
+      {...stylex.props(styles.pill, underline ? styles.pillUnderline : bare ? styles.pillBare : styles.pillTray, pill.ready && styles.pillGlide)}
       style={{ transform: `translateX(${pill.x}px)`, width: pill.w, opacity: pill.w ? 1 : 0 }}
     />
   );
@@ -87,7 +90,7 @@ export function SegmentedControl<T extends string = string>({
         styles.root,
         sm ? styles.rootSm : styles.rootMd,
         fullWidth && styles.rootFull,
-        underline ? styles.rootUnderline : styles.rootTray,
+        underline ? styles.rootUnderline : bare ? styles.rootBare : styles.rootTray,
         disabled && styles.disabled,
         xstyle,
       )}
@@ -196,6 +199,7 @@ const styles = stylex.create({
   rootMd: { fontSize: 13, lineHeight: "20px" },
   rootFull: { display: "flex", width: "100%" },
   rootTray: { borderRadius: 8, backgroundColor: colors.tray },
+  rootBare: { color: colors.muted },
   rootUnderline: { boxShadow: `inset 0 -0.5px 0 ${colors.line}` },
   disabled: { opacity: 0.5, pointerEvents: "none" },
   scroller: {
@@ -235,6 +239,7 @@ const styles = stylex.create({
   },
   optionSm: { height: 20, paddingBlock: 0, paddingInline: 8 },
   optionMd: { height: 24, paddingBlock: 0, paddingInline: 10 },
+  pillOption: { height: 30, paddingInline: 13, borderRadius: radii.pill },
   underlineOption: { height: 34, paddingInline: 2 },
   underlineOptionSm: { height: 30, paddingInline: 2 },
   optionFull: { minWidth: 0 },
@@ -262,6 +267,7 @@ const styles = stylex.create({
   countSm: { minWidth: 14, height: 14, paddingInline: 3, borderRadius: 4, fontSize: 11, lineHeight: "14px" },
   countOn: { backgroundColor: colors.card, boxShadow: `0 0 0 0.5px ${colors.line}`, color: colors.ink },
   pill: { position: "absolute", left: 0, zIndex: 0, pointerEvents: "none" },
+  pillBare: { top: 0, bottom: 0, borderRadius: radii.pill, backgroundColor: colors.hover },
   pillTray: { top: 0, bottom: 0, borderRadius: 6, backgroundColor: colors.raised, boxShadow: shadows.control },
   pillUnderline: { bottom: 0, height: 1.5, borderRadius: "1.5px 1.5px 0 0", backgroundColor: colors.ink },
   // The width follows the glide, so the pill never shows a jump between options of different widths.

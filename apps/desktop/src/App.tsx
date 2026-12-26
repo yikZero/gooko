@@ -47,6 +47,7 @@ import { serverCompat } from "./protocolCompat.ts";
 import { queryClient } from "./queryClient.ts";
 import { useSidebarPane } from "./sidebarPane.ts";
 import { stopConversation } from "./takeBack.ts";
+import { soulDrafts } from "./views/assistant/soulDrafts.ts";
 import { ConversationPage, clearLostSends } from "./views/ConversationPage.tsx";
 import { clearExpandStore } from "./views/conversation/expandState.tsx";
 import { clearScrollMemory } from "./views/conversation/scrollMemory.ts";
@@ -117,6 +118,7 @@ export function App() {
       clearExpandStore();
       clearScrollMemory();
       clearTurnIdMemory();
+      soulDrafts.clear();
       draftStore.clearAll();
       queryClient.clear();
     }

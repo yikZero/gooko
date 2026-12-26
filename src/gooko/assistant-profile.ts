@@ -66,7 +66,14 @@ export async function saveAssistantProfile(ctx: ProfileContext, conversation: st
     if (value !== undefined && typeof value !== "string") throw new Error(`${key} must be a string`);
     return value;
   };
-  const [name, soul] = [text("name"), text("soul")];
+  const [name, soul, soulBefore] = [text("name"), text("soul"), text("soulBefore")];
+  // The whole file is replaced: not over what the assistant, a rename or another device wrote meanwhile.
+  if (soul !== undefined && soulBefore !== undefined && soulBefore.trim() !== assistantProfile(ctx, conversation).soul.trim()) {
+    throw clientError(
+      "The personality changed while you were editing. Copy your text, cancel, and edit it again.",
+      "编辑期间性格有了新的改动。先复制你写的内容，取消后再重新编辑。",
+    );
+  }
   if (row.kind === "main") {
     if (name !== undefined || soul !== undefined || params.avatar !== undefined) {
       identitySaved(store, ctx.host, row.userId, await saveIdentityFrom(home, store, row.userId, { name, soul, avatar: params.avatar }));
@@ -119,12 +126,9 @@ export function keepAssistantModel({ home, store }: Pick<ProfileContext, "home" 
 
 /** The notes taken from conversations and not yet sorted into a file, newest first. */
 function recentNotes(dir: string): MemoryNote[] {
-  let lines: string[];
-  try {
-    lines = readFileSync(notesPath(dir), "utf8").split("\n");
-  } catch {
-    return [];
-  }
+  // Listed like the others, so never a link to somewhere else.
+  if (!memoryFiles(dir).includes(notesPath(dir))) return [];
+  const lines = readFileSync(notesPath(dir), "utf8").split("\n");
   const dayAbove = (at: number) => {
     for (let i = at; i >= 0; i--) {
       const day = /^#+\s+(\d{4}-\d{2}-\d{2})\b/.exec(lines[i]!)?.[1];
