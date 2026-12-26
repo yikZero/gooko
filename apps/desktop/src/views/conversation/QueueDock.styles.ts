@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { rowHoverMarker } from "@/theme/markers.stylex";
-import { colors, layout, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 
 export const queueDockStyles = stylex.create({
   // Sits on the composer's gray shelf, above the white input card (the shelf runs on behind the card's top).
@@ -22,15 +22,15 @@ export const queueDockStyles = stylex.create({
     paddingLeft: 16,
   },
   headerTitle: {
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
   list: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
     paddingInline: 6,
     maxHeight: 216,
     overflowY: "auto",
@@ -43,7 +43,7 @@ export const queueDockStyles = stylex.create({
     gap: 8,
     minHeight: 36,
     paddingRight: 4,
-    paddingLeft: 5,
+    paddingLeft: 4,
     borderRadius: radii.md,
     backgroundColor: {
       default: "transparent",
@@ -51,7 +51,7 @@ export const queueDockStyles = stylex.create({
       ":focus-within": colors.chipHover,
     },
     transitionProperty: "background-color, opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   // On its way to the agent: nothing to drag or edit, so no hover fill.
@@ -63,7 +63,7 @@ export const queueDockStyles = stylex.create({
     display: "grid",
     placeItems: "center",
     width: 20,
-    height: 28,
+    height: controlHeight.md,
     color: colors.faint,
   },
   textWaiting: {
@@ -75,8 +75,8 @@ export const queueDockStyles = stylex.create({
     marginLeft: "auto",
     flexShrink: 0,
     paddingRight: 6,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     whiteSpace: "nowrap",
   },
@@ -99,7 +99,7 @@ export const queueDockStyles = stylex.create({
     display: "grid",
     placeItems: "center",
     width: 20,
-    height: 28,
+    height: controlHeight.md,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,
@@ -110,7 +110,7 @@ export const queueDockStyles = stylex.create({
       ":focus-visible": colors.ink,
     },
     transitionProperty: "color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     cursor: {
       default: "grab",
       ":active": "grabbing",
@@ -134,8 +134,8 @@ export const queueDockStyles = stylex.create({
   },
   text: {
     display: "block",
-    fontSize: 14,
-    lineHeight: "22px",
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
     color: colors.ink,
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -151,11 +151,12 @@ export const queueDockStyles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: 4,
-    height: 22,
+    height: controlHeight.sm,
     paddingInline: 6,
     borderRadius: radii.xs,
     backgroundColor: colors.chipHover,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
     fontVariantNumeric: "tabular-nums",
   },
@@ -178,13 +179,13 @@ export const queueDockStyles = stylex.create({
       [stylex.when.ancestor(":focus-within", rowHoverMarker)]: 1,
     },
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   actionBtn: {
     display: "grid",
     placeItems: "center",
-    width: 28,
-    height: 28,
+    width: controlHeight.md,
+    height: controlHeight.md,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.sm,
@@ -197,7 +198,7 @@ export const queueDockStyles = stylex.create({
       ":hover": colors.ink,
     },
     transitionProperty: "background-color, color, transform",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: `ease, ease, ${layout.ease}`,
     transform: {
       default: null,

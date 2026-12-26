@@ -3,7 +3,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { memo } from "react";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, typography } from "@/theme/tokens.stylex";
 import type { InputDetails, JobOutcomeDetail } from "../../../../../src/protocol.ts";
 import type { SystemTrigger } from "../../../../../src/shared/system-trigger.ts";
 import type { GookoClient } from "../../client.ts";
@@ -112,8 +112,8 @@ const styles = stylex.create({
     backgroundColor: colors.panel,
   },
   prose: {
-    fontSize: 13,
-    lineHeight: 1.58,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   jobBlock: {
@@ -127,8 +127,8 @@ const styles = stylex.create({
     alignItems: "center",
     gap: 6,
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: 1.4,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   jobDot: {
     width: 6,
@@ -148,7 +148,8 @@ const styles = stylex.create({
   },
   jobMeta: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -156,7 +157,8 @@ const styles = stylex.create({
     color: colors.ink,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
   },
@@ -167,8 +169,8 @@ const styles = stylex.create({
     borderRadius: radii.xs,
     backgroundColor: colors.page,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.5,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.text,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
@@ -187,7 +189,8 @@ const styles = stylex.create({
     flexGrow: 1,
     minWidth: 0,
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflow: "hidden",
     textOverflow: "ellipsis",

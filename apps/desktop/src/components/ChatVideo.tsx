@@ -9,7 +9,7 @@ import { showFile } from "../files/previewStore.ts";
 import { formatClock } from "../format.ts";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { colors, overlay, radii } from "../theme/tokens.stylex.ts";
+import { colors, fontSize, lineHeight, overlay, radii, shadows } from "../theme/tokens.stylex.ts";
 import { ChatImage, type ChatImageSize } from "./ChatImage.tsx";
 import { mediaStyles } from "./media.styles.ts";
 
@@ -95,8 +95,9 @@ const styles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
-    fontSize: 12,
+    boxShadow: shadows.hairlineInset,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   tileThumb: {

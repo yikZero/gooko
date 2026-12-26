@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ContextMenu } from "@/components/ui/Menu";
 import { IconImages } from "@/icons/central";
-import { radii } from "@/theme/tokens.stylex";
+import { fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import type { FileObject } from "../../../../src/protocol.ts";
 import { isOversizedImage, isTallImage, TALL_IMAGE_BOX } from "../../../../src/shared/file-preview.ts";
 import { type GookoClient, useClient } from "../client.ts";
@@ -411,8 +411,9 @@ const styles = stylex.create({
     paddingInline: 10,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
-    fontSize: 12,
+    boxShadow: shadows.hairlineInset,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   errorText: {

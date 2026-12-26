@@ -113,8 +113,8 @@ export function formatTurnDuration(ms: number, lang: string): string {
   return formatSeconds(Math.max(1, Math.round(ms / 1000)), lang);
 }
 
-/** Max visible text height (~10 lines at 14px/1.55) for a collapsed long user message, matching iOS's 10-line fold. */
-export const USER_MESSAGE_COLLAPSED_HEIGHT = 220;
+/** Max visible text height (10 lines of 24px) for a collapsed long user message, matching iOS's 10-line fold. */
+export const USER_MESSAGE_COLLAPSED_HEIGHT = 240;
 
 /** Collapse only when natural height clears the cap by >2 lines, avoiding a toggle that hides less than its own height. */
 export const USER_MESSAGE_COLLAPSE_THRESHOLD = USER_MESSAGE_COLLAPSED_HEIGHT + 48;

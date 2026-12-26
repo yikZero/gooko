@@ -4,7 +4,8 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { memo } from "react";
-import { colors } from "@/theme/tokens.stylex";
+import { TextButton } from "@/components/ui/TextButton";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { type GookoClient, type PendingNoteSummary, useClient } from "../../client.ts";
 import { useClock } from "../../clock.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
@@ -44,11 +45,7 @@ export const PendingNotes = memo(function PendingNotes({
             <span {...stylex.props(local.time)}>{clock.time(note.createdAt)}</span>
             <span {...stylex.props(local.text)}>{note.routine ? t("chat.findingLine", { title: note.routine, text: note.text }) : note.text}</span>
             {waitingSuggestion && <SuggestionInlineActions client={client} suggestionId={waitingSuggestion.id} onOpenConversation={onSelectConversation} />}
-            {target && onSelectConversation && (
-              <button type="button" {...stylex.props(local.open)} onClick={() => onSelectConversation(target)}>
-                {t("chat.notesOpen")}
-              </button>
-            )}
+            {target && onSelectConversation && <TextButton onClick={() => onSelectConversation(target)}>{t("chat.notesOpen")}</TextButton>}
           </div>
         );
       })}
@@ -65,7 +62,8 @@ const local = stylex.create({
   },
   time: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontVariantNumeric: "tabular-nums",
     color: colors.muted,
   },
@@ -73,16 +71,5 @@ const local = stylex.create({
     flexGrow: 1,
     minWidth: 0,
     overflowWrap: "anywhere",
-  },
-  open: {
-    flexShrink: 0,
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontSize: 12,
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
   },
 });

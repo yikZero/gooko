@@ -6,7 +6,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconArrowRotateClockwise, IconCrossMedium } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import { splitFileName, uploadPercent } from "../attachments.ts";
 import { formatBytes } from "../format.ts";
 import { useT } from "../i18n.ts";
@@ -89,16 +89,16 @@ const styles = stylex.create({
   chip: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 7,
+    gap: 6,
     minWidth: 0,
     maxWidth: 320,
-    height: 30,
-    paddingRight: 5,
-    paddingLeft: 9,
+    height: controlHeight.md,
+    paddingRight: 4,
+    paddingLeft: 8,
     borderRadius: radii.sm,
-    boxShadow: `inset 0 0 0 1px ${colors.line}`,
-    fontSize: 13,
-    lineHeight: "18px",
+    boxShadow: shadows.hairlineInsetStrong,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   mark: {
     display: "grid",
@@ -114,7 +114,7 @@ const styles = stylex.create({
   },
   text: {
     display: "flex",
-    gap: 7,
+    gap: 6,
     alignItems: "center",
     minWidth: 0,
   },
@@ -122,7 +122,7 @@ const styles = stylex.create({
   // mark one pixel shows. The padding keeps what hangs below the letters from being cut off.
   letters: {
     display: "block",
-    paddingBlock: 5,
+    paddingBlock: 4,
     textBoxTrim: "trim-both",
     textBoxEdge: "cap alphabetic",
   },

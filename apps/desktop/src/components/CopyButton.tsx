@@ -33,10 +33,8 @@ const styles = stylex.create({
     display: "inline-grid",
     placeItems: "center",
     flexShrink: 0,
-    width: 22,
-    height: 22,
-    // 22 high beside a line of 20: it takes no height from the row.
-    marginTop: -1,
+    // Beside a line of 20: it takes no height from the row.
+    marginBlock: -2,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,

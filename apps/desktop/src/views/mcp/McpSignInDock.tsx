@@ -8,7 +8,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconKey1 } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import type { GookoClient, McpSignInNotice } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -85,8 +85,8 @@ const styles = stylex.create({
   text: {
     flex: 1,
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
     overflow: "hidden",
     textOverflow: "ellipsis",

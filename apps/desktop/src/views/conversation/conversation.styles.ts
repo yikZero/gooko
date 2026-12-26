@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { messageHoverMarker } from "@/theme/markers.stylex";
-import { bubbleColors, colors, layout, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { bubbleColors, colors, controlHeight, focusRing, fontSize, layout, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -64,7 +64,7 @@ export const conversationStyles = stylex.create({
     justifyContent: "center",
     paddingTop: 32,
     paddingRight: 24,
-    paddingBottom: 48,
+    paddingBottom: 32,
     paddingLeft: 24,
   },
   decisionDock: {
@@ -73,7 +73,7 @@ export const conversationStyles = stylex.create({
     zIndex: 1,
     flexShrink: 0,
     paddingBlock: 4,
-    paddingInline: "max(24px, calc((100% - 720px) / 2))",
+    paddingInline: layout.columnInset,
   },
   decisionDockEmpty: {
     paddingBlock: 0,
@@ -98,9 +98,9 @@ export const conversationStyles = stylex.create({
     // the two commits it can't).
     overscrollBehaviorY: "contain",
     paddingTop: MESSAGES_PADDING_TOP,
-    paddingRight: "max(24px, calc((100% - 720px) / 2))",
+    paddingRight: layout.columnInset,
     paddingBottom: 0,
-    paddingLeft: "max(24px, calc((100% - 720px) / 2))",
+    paddingLeft: layout.columnInset,
     // A block container: as a flex column, every streamed frame re-measured the whole list as a flex item
     // (layout time grew with the loaded history).
     display: "block",
@@ -127,7 +127,7 @@ export const conversationStyles = stylex.create({
   chatLoading: {
     display: "flex",
     flexDirection: "column",
-    gap: 18,
+    gap: 16,
     paddingTop: 8,
   },
   chatLoadingUser: {
@@ -159,7 +159,8 @@ export const conversationStyles = stylex.create({
   msgPendingNote: {
     alignSelf: "flex-end",
     marginTop: 4,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   msgUserRow: {
@@ -175,20 +176,20 @@ export const conversationStyles = stylex.create({
     backgroundColor: bubbleColors.bg,
     boxShadow: `inset 0 0 0 0.5px ${bubbleColors.border}`,
     borderRadius: radii.xl,
-    paddingBlock: 9,
-    paddingInline: 15,
+    paddingBlock: 8,
+    paddingInline: 16,
     whiteSpace: "pre-wrap",
     overflowWrap: "break-word",
     color: bubbleColors.ink,
-    fontSize: 14,
-    lineHeight: "22px",
+    fontSize: fontSize.message,
+    lineHeight: lineHeight.message,
     "::selection": {
       backgroundColor: bubbleColors.selection,
     },
   },
   msgUserFromAssistant: {
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     color: colors.ink,
   },
   msgUserText: {
@@ -197,7 +198,8 @@ export const conversationStyles = stylex.create({
     overflowWrap: "break-word",
   },
   msgUserTextCollapsed: {
-    maxHeight: 220,
+    // Ten lines: USER_MESSAGE_COLLAPSED_HEIGHT (turnFolding.ts).
+    maxHeight: 240,
     // Not "hidden": focusing or finding inside must not scroll the folded text under its fade.
     overflow: "clip",
   },
@@ -222,7 +224,7 @@ export const conversationStyles = stylex.create({
     backgroundColor: "transparent",
     color: bubbleColors.ink,
     // The card clips what is outside it: the focus ring goes inside.
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     opacity: {
       default: 0,
       ":focus-visible": 1,
@@ -230,7 +232,7 @@ export const conversationStyles = stylex.create({
       [stylex.when.ancestor(":focus-within", messageHoverMarker)]: 1,
     },
     transitionProperty: "opacity",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   // Folded: the whole faded strip, the chevron at its foot.
@@ -241,7 +243,7 @@ export const conversationStyles = stylex.create({
     bottom: 0,
     height: 64,
     alignItems: "flex-end",
-    paddingBottom: 1,
+    paddingBottom: 2,
   },
   // Open: a short row under the text to fold it again, faint at rest so its room never reads as stray padding.
   msgUserToggleUnder: {
@@ -263,11 +265,11 @@ export const conversationStyles = stylex.create({
   msgAnswerCard: {
     display: "flex",
     flexDirection: "column",
-    gap: 5,
+    gap: 6,
     minWidth: "min(180px, 100%)",
     borderRadius: radii.lg,
     paddingBlock: 8,
-    paddingInline: 13,
+    paddingInline: 12,
   },
   msgAnswerCardHoverable: {
     backgroundColor: {
@@ -287,11 +289,11 @@ export const conversationStyles = stylex.create({
   msgAnswerItem: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
   },
   msgAnswerDt: {
-    fontSize: 12,
-    lineHeight: 1.4,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: bubbleColors.muted,
     "::selection": {
       backgroundColor: bubbleColors.selection,
@@ -299,9 +301,9 @@ export const conversationStyles = stylex.create({
   },
   msgAnswerDd: {
     margin: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: 1.45,
     color: bubbleColors.ink,
     "::selection": {
       backgroundColor: bubbleColors.selection,
@@ -319,10 +321,9 @@ export const conversationStyles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 8,
-    // 24px, as a ratio so that smaller text inside keeps its own.
-    lineHeight: "calc(24 / 14)",
     color: colors.ink,
-    fontSize: 14,
+    fontSize: fontSize.message,
+    lineHeight: lineHeight.message,
   },
 
   // Hover footer rows (copy + timestamp beneath user and assistant messages)
@@ -347,7 +348,7 @@ export const conversationStyles = stylex.create({
       [stylex.when.ancestor(":focus-within", messageHoverMarker)]: "auto",
     },
     transitionProperty: { default: "opacity", [REDUCED_MOTION]: "none" },
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   msgAssistantFooterEarlier: {
@@ -371,7 +372,7 @@ export const conversationStyles = stylex.create({
       [stylex.when.ancestor(":focus-within", messageHoverMarker)]: "auto",
     },
     transitionProperty: { default: "opacity", [REDUCED_MOTION]: "none" },
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   msgAssistantFooterLatest: {
@@ -384,7 +385,8 @@ export const conversationStyles = stylex.create({
     whiteSpace: "nowrap",
   },
   msgTime: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    // As high as the buttons beside it.
     lineHeight: "22px",
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
@@ -404,12 +406,12 @@ export const conversationStyles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: "transparent",
-    fontSize: 12,
+    fontSize: fontSize.small,
     lineHeight: "22px",
     whiteSpace: "nowrap",
     color: { default: colors.muted, ":hover": colors.ink },
     transitionProperty: "color, opacity",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   msgStepsInStrip: {
@@ -436,7 +438,7 @@ export const conversationStyles = stylex.create({
       [stylex.when.ancestor(":focus-within", messageHoverMarker)]: "auto",
     },
     transitionProperty: { default: "opacity", [REDUCED_MOTION]: "none" },
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
 
@@ -464,8 +466,8 @@ export const conversationStyles = stylex.create({
     alignItems: "center",
     gap: 6,
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     "--gooko-icon-stroke": 1.75,
     color: colors.warn,
@@ -476,53 +478,14 @@ export const conversationStyles = stylex.create({
     gap: 4,
     flexShrink: 0,
   },
-  interruptedAction: {
-    flexShrink: 0,
-    paddingBlock: 2,
-    paddingInline: 7,
-    borderRadius: radii.sm,
-    borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.wash,
-    },
-    fontSize: 12,
-    lineHeight: "18px",
-    fontWeight: 500,
-    color: {
-      default: colors.ink,
-      ":hover": colors.strong,
-    },
-    transitionProperty: "background-color, color",
-    transitionDuration: motion.fast,
-  },
-  interruptedDismiss: {
-    flexShrink: 0,
-    paddingBlock: 2,
-    paddingInline: 7,
-    borderRadius: radii.sm,
-    borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.wash,
-    },
-    fontSize: 12,
-    lineHeight: "18px",
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-    transitionProperty: "background-color, color",
-    transitionDuration: motion.fast,
-  },
   interruptedList: {
     display: "flex",
     flexDirection: "column",
     gap: 4,
   },
   interruptedItem: {
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
     display: "-webkit-box",
     WebkitBoxOrient: "vertical",
@@ -552,7 +515,7 @@ export const conversationStyles = stylex.create({
       default: fadeIn,
       [REDUCED_MOTION]: "none",
     },
-    animationDuration: "140ms",
+    animationDuration: motion.fast,
     animationTimingFunction: "ease",
     animationFillMode: "both",
   },
@@ -585,7 +548,7 @@ export const conversationStyles = stylex.create({
       default: "opacity, translate, scale, background-color, transform, color",
       [REDUCED_MOTION]: "none",
     },
-    transitionDuration: `${motion.base}, ${motion.base}, ${motion.base}, 140ms, 160ms, 140ms`,
+    transitionDuration: `${motion.base}, ${motion.base}, ${motion.base}, ${motion.fast}, ${motion.base}, ${motion.fast}`,
     transitionTimingFunction: `ease, ${layout.ease}, ${layout.ease}, ease, ${layout.ease}, ease`,
   },
   // Leaving: a little quicker than arriving, sinking toward the composer.
@@ -594,7 +557,7 @@ export const conversationStyles = stylex.create({
     translate: "-50% 6px",
     scale: 0.9,
     pointerEvents: "none",
-    transitionDuration: `${motion.fast}, ${motion.fast}, ${motion.fast}, 140ms, 160ms, 140ms`,
+    transitionDuration: `${motion.fast}, ${motion.fast}, ${motion.fast}, ${motion.fast}, ${motion.base}, ${motion.fast}`,
   },
   jumpBottomDot: {
     position: "absolute",
@@ -617,18 +580,18 @@ export const conversationStyles = stylex.create({
   receiptPill: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
     maxWidth: "100%",
-    height: 24,
+    height: controlHeight.sm,
     paddingBlock: 0,
-    paddingInline: 9,
+    paddingInline: 8,
     borderWidth: 0,
     borderRadius: radii.pill,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: 1,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   receiptPillText: {
     minWidth: 0,
@@ -650,7 +613,7 @@ export const conversationStyles = stylex.create({
       ":hover": colors.ink,
     },
     transitionProperty: "background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   receiptPillPreview: {
@@ -665,11 +628,10 @@ export const conversationStyles = stylex.create({
       ":focus-visible": colors.ink,
     },
     transitionProperty: "background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   receiptPillArrow: {
-    marginLeft: -1,
     opacity: 0.7,
   },
   receiptPillAskPending: {
@@ -679,14 +641,7 @@ export const conversationStyles = stylex.create({
   // Inline decision receipt card (merged into the assistant turn that asked)
   decisionSkippedPill: {
     alignSelf: "flex-start",
-    height: 26,
     paddingInline: 10,
-    fontSize: 12,
-    outline: {
-      default: "none",
-      ":focus-visible": `2px solid ${colors.focus}`,
-    },
-    outlineOffset: 2,
   },
   decisionReceipt: {
     display: "flex",
@@ -695,20 +650,15 @@ export const conversationStyles = stylex.create({
     alignSelf: "flex-start",
     width: "fit-content",
     maxWidth: "min(440px, 100%)",
-    paddingBlock: 7,
+    paddingBlock: 6,
     // The question mark's ink sits 4px inside its box: less padding before it evens the two sides out.
     paddingInlineStart: 8,
-    paddingInlineEnd: 11,
+    paddingInlineEnd: 12,
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: colors.line,
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    outline: {
-      default: "none",
-      ":focus-visible": `2px solid ${colors.focus}`,
-    },
-    outlineOffset: 2,
   },
   decisionReceiptMulti: {
     minWidth: "min(220px, 100%)",
@@ -726,25 +676,25 @@ export const conversationStyles = stylex.create({
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
   },
-  // Icon in its own column, centered on the first 18px line; the text beside it wraps under itself, not under the icon.
+  // Icon in its own column, centered on the first line; the text beside it wraps under itself, not under the icon.
   decisionReceiptLine: {
     display: "grid",
     gridTemplateColumns: "16px minmax(0, 1fr)",
-    columnGap: 5,
+    columnGap: 4,
     alignItems: "start",
   },
   decisionReceiptIconBox: {
     display: "flex",
     alignItems: "center",
-    height: 18,
+    height: lineHeight.body,
   },
   decisionReceiptIcon: {
     flexShrink: 0,
     color: colors.faint,
   },
   decisionReceiptHead: {
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   // Question and answer on one baseline when they fit; the answer goes under the question when they don't.
@@ -758,16 +708,16 @@ export const conversationStyles = stylex.create({
   },
   decisionReceiptTopic: {
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
   decisionReceiptValue: {
     minWidth: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: "18px",
     color: colors.ink,
     overflowWrap: "anywhere",
   },
@@ -777,25 +727,25 @@ export const conversationStyles = stylex.create({
     flexDirection: "column",
     gap: 8,
     margin: 0,
-    paddingInlineStart: 21,
+    paddingInlineStart: 20,
   },
   decisionReceiptRow: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
     minWidth: 0,
   },
   decisionReceiptDt: {
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
   decisionReceiptDd: {
     margin: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: "19px",
     color: colors.ink,
     overflowWrap: "anywhere",
   },
@@ -808,23 +758,23 @@ export const conversationStyles = stylex.create({
   askPreviewCard: {
     maxHeight: "min(520px, var(--available-height, calc(100vh - 32px)))",
     paddingBlock: 12,
-    paddingInline: 14,
+    paddingInline: 12,
     borderRadius: radii.lg,
     scrollbarWidth: "thin",
   },
   askPreview: {
     display: "flex",
     flexDirection: "column",
-    gap: 11,
+    gap: 12,
   },
   askPreviewItem: {
     display: "flex",
     flexDirection: "column",
-    gap: 5,
+    gap: 6,
   },
   askPreviewItemDivided: {
-    paddingTop: 11,
-    borderTopWidth: 1,
+    paddingTop: 12,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
   },
@@ -833,9 +783,9 @@ export const conversationStyles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
-    lineHeight: "15px",
     color: colors.muted,
   },
   askPreviewCount: {
@@ -844,32 +794,32 @@ export const conversationStyles = stylex.create({
     color: colors.muted,
   },
   askPreviewQ: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: 1.45,
     color: colors.ink,
   },
   askPreviewContext: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 400,
-    lineHeight: 1.45,
     color: colors.muted,
   },
   askPreviewFacts: {
     display: "grid",
     gridTemplateColumns: "minmax(44px, max-content) minmax(0, 1fr)",
     columnGap: 10,
-    rowGap: 3,
+    rowGap: 4,
     marginTop: 2,
     marginRight: 0,
     marginBottom: 0,
     marginLeft: 0,
     paddingBlock: 6,
-    paddingInline: 9,
+    paddingInline: 8,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    fontSize: 12,
-    lineHeight: 1.45,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   askPreviewFact: {
     display: "contents",
@@ -888,7 +838,7 @@ export const conversationStyles = stylex.create({
   askPreviewOptions: {
     display: "flex",
     flexDirection: "column",
-    gap: 3,
+    gap: 4,
     marginTop: 2,
     marginRight: 0,
     marginBottom: 0,
@@ -899,9 +849,9 @@ export const conversationStyles = stylex.create({
   askPreviewOpt: {
     display: "flex",
     alignItems: "flex-start",
-    gap: 7,
-    fontSize: 13,
-    lineHeight: 1.45,
+    gap: 6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   askPreviewOptDim: {
@@ -916,8 +866,8 @@ export const conversationStyles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
-    width: 13,
-    height: 18,
+    width: 14,
+    height: lineHeight.body,
     color: colors.faint,
   },
   askPreviewMarkerSelected: {
@@ -929,18 +879,18 @@ export const conversationStyles = stylex.create({
   },
   askPreviewRec: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
     fontWeight: 400,
     color: colors.muted,
   },
   askPreviewAnswer: {
     display: "flex",
     alignItems: "flex-start",
-    gap: 7,
+    gap: 4,
     marginTop: 2,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: 1.45,
     color: colors.ink,
   },
   askPreviewAnswerIcon: {
@@ -949,17 +899,17 @@ export const conversationStyles = stylex.create({
     justifyContent: "center",
     flexShrink: 0,
     width: 16,
-    height: 18,
+    height: lineHeight.body,
     color: colors.ink,
   },
   askPreviewSkipped: {
     display: "flex",
     alignItems: "flex-start",
-    gap: 7,
+    gap: 4,
     marginTop: 2,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 400,
-    lineHeight: 1.45,
     color: colors.muted,
   },
   askPreviewSkippedMarker: {
@@ -968,7 +918,7 @@ export const conversationStyles = stylex.create({
     justifyContent: "center",
     flexShrink: 0,
     width: 16,
-    height: 17,
+    height: lineHeight.small,
     color: colors.faint,
   },
 
@@ -995,7 +945,7 @@ export const conversationStyles = stylex.create({
     paddingBlock: 8,
     paddingInline: 12,
     backgroundColor: colors.tray,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -1004,7 +954,8 @@ export const conversationStyles = stylex.create({
     alignItems: "center",
     gap: 6,
     minWidth: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     "--gooko-icon-stroke": 1.75,
     color: colors.text,
@@ -1020,7 +971,8 @@ export const conversationStyles = stylex.create({
   },
   receiptPreviewMeta: {
     flexShrink: 0,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
   },
   receiptPreviewBody: {
@@ -1028,15 +980,13 @@ export const conversationStyles = stylex.create({
     minHeight: 0,
     maxHeight: 280,
     overflowY: "auto",
-    paddingTop: 10,
-    paddingRight: 12,
-    paddingBottom: 11,
-    paddingLeft: 12,
+    paddingBlock: 10,
+    paddingInline: 12,
     scrollbarWidth: "thin",
   },
   receiptPreviewProse: {
-    fontSize: 13,
-    lineHeight: 1.55,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   receiptPreviewDiffs: {
@@ -1049,10 +999,10 @@ export const conversationStyles = stylex.create({
     flexDirection: "column",
     borderRadius: radii.sm,
     overflow: "hidden",
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.5,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
   },
   receiptPreviewLine: {
     display: "flex",
@@ -1102,8 +1052,8 @@ export const conversationStyles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: 6,
-    height: 32,
-    paddingInline: 14,
+    height: controlHeight.lg,
+    paddingInline: 12,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderStyle: "solid",
@@ -1114,12 +1064,13 @@ export const conversationStyles = stylex.create({
       ":hover": colors.tray,
     },
     color: colors.strong,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     "--gooko-icon-stroke": 1.75,
     boxShadow: shadows.card,
     transitionProperty: "background-color, border-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   readOnlyBar: {
@@ -1135,6 +1086,7 @@ export const conversationStyles = stylex.create({
     borderTopColor: colors.line,
     backgroundColor: colors.tray,
     color: colors.muted,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
 });

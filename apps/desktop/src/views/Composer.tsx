@@ -15,6 +15,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Button } from "@/components/ui/Button";
 import { Kbd } from "@/components/ui/Kbd";
 import { Spinner } from "@/components/ui/Spinner";
 import { toast } from "@/components/ui/Toaster";
@@ -695,18 +696,13 @@ export const Composer = memo(function Composer({
             <span {...stylex.props(composerStyles.spacer)} aria-hidden="true" />
             {isEditingQueue ? (
               <>
-                <button type="button" {...stylex.props(composerStyles.editBtn, composerStyles.editCancel)} onClick={cancelQueueEdit}>
+                <Button variant="ghost" onClick={cancelQueueEdit}>
                   {t("composer.cancelEdit")}
-                </button>
+                </Button>
                 <Tooltip content={hasPayload ? t("composer.saveEdit") : t("composer.deleteEmptyEdit")} shortcut="↵" side="top" disabled={!canSaveEdit}>
-                  <button
-                    type="button"
-                    {...stylex.props(composerStyles.editBtn, composerStyles.editSave, !canSaveEdit && composerStyles.editSaveDisabled)}
-                    disabled={!canSaveEdit}
-                    onClick={() => void saveEdit()}
-                  >
+                  <Button variant="secondary" disabled={!canSaveEdit} onClick={() => void saveEdit()}>
                     {hasPayload ? t("composer.updateShort") : t("composer.deleteShort")}
-                  </button>
+                  </Button>
                 </Tooltip>
               </>
             ) : (

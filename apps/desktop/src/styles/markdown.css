@@ -1,4 +1,23 @@
 /* ---------- Markdown (Streamdown ships Tailwind classes; Gooko has no Tailwind, so its parts are styled here) ---------- */
+/* The reading rhythm of a text. Space says what belongs together: least inside a list, more between paragraphs, most
+   above a heading, which stands close to the text it names. In whole pixels, line heights too: a fraction in a
+   message's height moves some of the lines below it by a pixel when something above changes (scroll lab:
+   olderPageArrives). A denser text (at the end of this file) sets these again. */
+.gooko-prose {
+  --gooko-prose-item: 4px;
+  --gooko-prose-paragraph: 8px;
+  /* Around code, a table, a diagram, a quote. */
+  --gooko-prose-block: 10px;
+  --gooko-prose-heading-above: 20px;
+  --gooko-prose-subheading-above: 16px;
+  --gooko-prose-heading-below: 6px;
+  --gooko-prose-indent: 20px;
+  /* From the edge of a block to its words. */
+  --gooko-prose-inset: 12px;
+  /* Code and footnotes. */
+  --gooko-prose-small: 12px;
+  --gooko-prose-small-line: 20px;
+}
 .gooko-prose .sr-only {
   position: absolute;
   width: 1px;
@@ -23,11 +42,8 @@
   font-family: var(--gooko-mono);
   text-autospace: no-autospace;
 }
-/* Space says what belongs together: least inside a list, more between paragraphs, most above a heading, which stands
-   close to the text it names. In whole pixels, line heights too: a fraction in a message's height moves some of the
-   lines below it by a pixel when something above changes (scroll lab: olderPageArrives). */
 .gooko-prose :is(p, ul, ol) {
-  margin: 8px 0;
+  margin: var(--gooko-prose-paragraph) 0;
 }
 :is(.gooko-prose, .gooko-prose > div) > :first-child {
   margin-top: 0;
@@ -66,7 +82,7 @@
 }
 .gooko-prose [data-streamdown="code-block"] {
   position: relative;
-  margin: 10px 0;
+  margin: var(--gooko-prose-block) 0;
   border-radius: 10px;
   background: var(--gooko-tray);
   box-shadow: 0 0 0 0.5px var(--gooko-line);
@@ -80,7 +96,7 @@
   display: flex;
   align-items: center;
   height: 30px;
-  padding: 0 12px;
+  padding: 0 var(--gooko-prose-inset);
   font: 11px var(--gooko-mono);
   color: var(--gooko-muted);
   text-transform: lowercase;
@@ -105,9 +121,9 @@
   color: var(--gooko-muted);
   opacity: 0;
   transition:
-    opacity 140ms ease,
-    background-color 140ms ease,
-    color 140ms ease;
+    opacity 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
 .gooko-prose [data-streamdown="code-block"]:hover [data-streamdown="code-block-copy-button"],
 .gooko-prose [data-streamdown="code-block"]:focus-within [data-streamdown="code-block-copy-button"] {
@@ -135,8 +151,8 @@
   display: none;
 }
 .gooko-prose [data-streamdown="code-block"]:is([data-language=""], :not([data-language])) > div:has(> [data-streamdown="code-block-actions"]) {
-  top: 8px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   z-index: 2;
 }
 .gooko-prose [data-streamdown="code-block"]:is([data-language=""], :not([data-language])) [data-streamdown="code-block-copy-button"] {
@@ -150,21 +166,21 @@
   overflow-y: visible;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  padding: 2px 14px 12px;
+  padding: 2px var(--gooko-prose-inset) 12px;
   background: transparent;
 }
 .gooko-prose [data-streamdown="code-block"]:is([data-language=""], :not([data-language])) [data-streamdown="code-block-body"] {
-  padding: 11px 14px;
+  padding: 12px var(--gooko-prose-inset);
 }
 .gooko-prose [data-streamdown="code-block-body"] pre {
   margin: 0;
   background: transparent !important;
-  font: 12px / 19px var(--gooko-mono);
+  font: var(--gooko-prose-small) / var(--gooko-prose-small-line) var(--gooko-mono);
   color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="code-block-body"] code > span {
   display: block;
-  min-height: 19px;
+  min-height: var(--gooko-prose-small-line);
 }
 .gooko-prose [data-streamdown="code-block-body"] span[style*="--sdm-c"] {
   color: var(--sdm-c, inherit);
@@ -176,7 +192,7 @@
 /* Mermaid diagrams */
 /* Being drawn (diagramSpace.ts): an empty box, not its code for a moment. */
 .gooko-prose [data-diagram-pending] {
-  margin: 10px 0;
+  margin: var(--gooko-prose-block) 0;
   border-radius: 10px;
   background: var(--gooko-tray);
   box-shadow: 0 0 0 0.5px var(--gooko-line);
@@ -194,7 +210,7 @@
 }
 .gooko-prose [data-streamdown="mermaid-block"] {
   position: relative;
-  margin: 10px 0;
+  margin: var(--gooko-prose-block) 0;
   border-radius: 10px;
   background: var(--gooko-tray);
   box-shadow: 0 0 0 0.5px var(--gooko-line);
@@ -204,7 +220,7 @@
   display: flex;
   align-items: center;
   height: 30px;
-  padding: 0 12px;
+  padding: 0 var(--gooko-prose-inset);
   font: 11px var(--gooko-mono);
   color: var(--gooko-muted);
   text-transform: lowercase;
@@ -220,7 +236,7 @@
   align-items: center;
   gap: 2px;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity 120ms ease;
 }
 .gooko-prose [data-streamdown="mermaid-block"]:hover [data-streamdown="mermaid-block-actions"],
 .gooko-prose [data-streamdown="mermaid-block"]:focus-within [data-streamdown="mermaid-block-actions"] {
@@ -248,7 +264,7 @@
 .gooko-prose [data-streamdown="mermaid"] {
   position: relative;
   min-height: 120px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   overflow: hidden;
 }
 .gooko-prose [data-streamdown="mermaid"] > div {
@@ -269,12 +285,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 8px;
   background: var(--gooko-card);
   box-shadow: 0 0 0 0.5px var(--gooko-line-strong);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity 120ms ease;
 }
 .gooko-prose [data-streamdown="mermaid"]:hover > div > div:first-child:has(> button),
 .gooko-prose [data-streamdown="mermaid"]:focus-within > div > div:first-child:has(> button) {
@@ -286,7 +302,7 @@
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: var(--gooko-muted);
 }
@@ -311,7 +327,7 @@
   font-size: 1.03em;
 }
 .gooko-prose .katex-display {
-  margin: 10px 0;
+  margin: var(--gooko-prose-block) 0;
   padding: 4px 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -320,7 +336,7 @@
 
 .gooko-prose [data-streamdown="table-wrapper"] {
   position: relative;
-  margin: 10px 0;
+  margin: var(--gooko-prose-block) 0;
   border-radius: 10px;
   box-shadow: 0 0 0 0.5px var(--gooko-line-strong);
   overflow: hidden;
@@ -341,9 +357,9 @@
   color: var(--gooko-muted);
   opacity: 0;
   transition:
-    opacity 140ms ease,
-    background-color 140ms ease,
-    color 140ms ease;
+    opacity 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
 .gooko-prose [data-streamdown="table-wrapper"]:hover [data-streamdown="table-copy-button"],
 .gooko-prose [data-streamdown="table-copy-button"]:focus-visible {
@@ -365,7 +381,7 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
-  line-height: 22px;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
 .gooko-prose [data-streamdown="table-header"] {
@@ -376,7 +392,7 @@
   top: 0;
   z-index: 1;
   background: var(--gooko-tray);
-  padding: 7px 12px;
+  padding: 8px var(--gooko-prose-inset);
   text-align: start;
   font-weight: 500;
   color: var(--gooko-text);
@@ -386,10 +402,10 @@
 }
 /* A short first column ("层", "名称") would otherwise shrink to one character per line beside long text. */
 .gooko-prose :is([data-streamdown="table-header-cell"], [data-streamdown="table-cell"]) {
-  min-width: calc(5em + 24px);
+  min-width: calc(5em + 2 * var(--gooko-prose-inset));
 }
 .gooko-prose [data-streamdown="table-cell"] {
-  padding: 7px 12px;
+  padding: 8px var(--gooko-prose-inset);
   border: 0;
   border-bottom: 1px solid var(--gooko-line);
   vertical-align: top;
@@ -398,7 +414,7 @@
   border-bottom: 0;
 }
 .gooko-prose :not(pre) > code {
-  padding: 1px 4px;
+  padding: 2px 4px;
   border-radius: 5px;
   background: var(--gooko-chip-hover);
   font-size: 0.87em;
@@ -413,19 +429,21 @@
 }
 .gooko-prose kbd {
   display: inline-block;
-  padding: 1px 5px;
+  /* It takes no height from its line. */
+  margin: -2px 0;
+  padding: 2px 4px;
   border-radius: 5px;
   background: var(--gooko-tray);
   box-shadow:
     inset 0 0 0 0.5px var(--gooko-line-strong),
     0 1px 0 var(--gooko-line);
-  font: 12px / 1.45 var(--gooko-mono);
+  font: 12px / 16px var(--gooko-mono);
   color: var(--gooko-ink);
   vertical-align: 0.05em;
 }
 .gooko-prose blockquote {
-  margin: 10px 0;
-  padding: 2px 0 2px 12px;
+  margin: var(--gooko-prose-block) 0;
+  padding: 2px 0 2px var(--gooko-prose-inset);
   border-left: 2px solid var(--gooko-line-strong);
   color: var(--gooko-text);
 }
@@ -437,46 +455,40 @@
 }
 .gooko-prose :is(h1, h2, h3, h4, h5, h6) {
   text-wrap: balance;
-  margin: 20px 0 6px;
+  margin: var(--gooko-prose-heading-above) 0 var(--gooko-prose-heading-below);
   font-weight: 600;
-  line-height: calc(22 / 16);
   color: var(--gooko-strong);
 }
 .gooko-prose h1 {
   font-size: 20px;
-  line-height: calc(28 / 20);
+  line-height: 28px;
 }
 .gooko-prose h2 {
   font-size: 16px;
+  line-height: 24px;
 }
 .gooko-prose :is(h3, h4, h5, h6) {
-  margin: 16px 0 6px;
+  margin-top: var(--gooko-prose-subheading-above);
   font-size: 14px;
-  line-height: calc(20 / 14);
+  line-height: 20px;
 }
 .gooko-prose :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, [data-streamdown]) {
   margin-top: 0;
 }
 .gooko-prose :is(ul, ol) {
-  padding-left: 1.45em;
+  padding-left: var(--gooko-prose-indent);
 }
-.gooko-prose li {
-  margin: 3px 0;
+.gooko-prose :is(li, li > p, li > ul, li > ol) {
+  margin: var(--gooko-prose-item) 0;
 }
 /* Markers guide the eye without competing with the text. */
 .gooko-prose li::marker {
   color: var(--gooko-muted);
   font-variant-numeric: tabular-nums;
 }
-.gooko-prose li > p {
-  margin: 3px 0;
-}
-.gooko-prose li > :is(ul, ol) {
-  margin: 3px 0;
-}
 .gooko-prose ul.contains-task-list {
   list-style: none;
-  padding-left: 0.15em;
+  padding-left: 2px;
 }
 .gooko-prose li.task-list-item input[type="checkbox"] {
   appearance: none;
@@ -484,7 +496,7 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  margin: 0 7px 0 0;
+  margin: 0 6px 0 0;
   vertical-align: -2px;
   border: 0;
   border-radius: 4px;
@@ -507,17 +519,17 @@
   transform: rotate(45deg);
 }
 .gooko-prose section[data-footnotes] {
-  margin-top: 14px;
+  margin-top: 12px;
   padding-top: 10px;
   box-shadow: inset 0 0.5px 0 var(--gooko-line);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--gooko-prose-small);
+  line-height: var(--gooko-prose-small-line);
   color: var(--gooko-muted);
 }
 .gooko-prose hr {
   border: 0;
   height: 1px;
-  margin: 14px 0 13px;
+  margin: 12px 0;
   box-shadow: inset 0 0.5px 0 var(--gooko-line-strong);
 }
 /* Raised and lowered text does not make its line taller. */
@@ -525,36 +537,24 @@
   line-height: 0;
 }
 
-/* A text of an assistant's own (its personality, a memory file) in its panel: quieter than the panel's titles. */
+/* Denser texts, in 13 px with headings no larger: an assistant's own (its personality, a memory file) in its panel, quieter
+   than the panel's titles, and the preview on a receipt. */
 .gooko-panel-prose .gooko-prose {
+  --gooko-prose-heading-above: 16px;
+  --gooko-prose-heading-below: 4px;
+}
+.gooko-prose--compact .gooko-prose {
+  --gooko-prose-paragraph: 4px;
+  --gooko-prose-heading-above: 6px;
+  --gooko-prose-subheading-above: 6px;
+  --gooko-prose-heading-below: 4px;
+  --gooko-prose-indent: 16px;
+}
+:is(.gooko-panel-prose, .gooko-prose--compact) .gooko-prose,
+:is(.gooko-panel-prose, .gooko-prose--compact) .gooko-prose :is(h1, h2, h3, h4, h5, h6) {
   font-size: 13px;
-  line-height: calc(20 / 13);
+  line-height: 20px;
 }
 .gooko-panel-prose .gooko-prose :is(h1, h2, h3, h4, h5, h6) {
-  margin: 16px 0 4px;
-  font-size: 13px;
   font-weight: 500;
-  line-height: calc(20 / 13);
-}
-.gooko-panel-prose .gooko-prose :is(h1, h2, h3, h4, h5, h6):first-child {
-  margin-top: 0;
-}
-
-/* Compact prose inside ReceiptPreviewContent HoverCard: after the rules it overrides. */
-.gooko-prose--compact :is(h1, h2, h3, h4, h5, h6) {
-  font-size: 13px;
-  margin: 6px 0 4px;
-}
-.gooko-prose--compact :is(p, ul, ol) {
-  margin: 0.35em 0;
-}
-.gooko-prose--compact :is(ul, ol) {
-  padding-left: 1.3em;
-}
-.gooko-prose--compact :not(pre) > code {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--gooko-chip-hover);
-  font-family: var(--gooko-mono);
-  font-size: 0.9em;
 }

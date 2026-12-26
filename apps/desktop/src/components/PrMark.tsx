@@ -2,7 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { IconMerged, IconPullRequest } from "@/icons/central";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import type { PrTone } from "../../../../src/protocol.ts";
 import { Icon } from "../icon.tsx";
 
@@ -10,13 +10,13 @@ const styles = stylex.create({
   mark: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 3,
+    gap: 4,
     flexShrink: 0,
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     fontVariantNumeric: "tabular-nums",
-    lineHeight: 1,
     color: colors.muted,
   },
   open: { color: colors.ok },

@@ -8,7 +8,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toaster";
 import { IconArrowUpRight, IconCheckCircle2, IconEmail1, IconGlobe2, IconSquareBehindSquare1 } from "@/icons/central";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 import type { LinkIconKind } from "../../../../src/shared/link-icons.ts";
 import type { LinkPreview } from "../client.ts";
 import { copyImageToClipboard } from "../files/fileSource.ts";
@@ -316,10 +316,10 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    paddingBlock: 9,
+    paddingBlock: 8,
     paddingInline: 12,
     backgroundColor: colors.tray,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -350,7 +350,8 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.text,
   },
@@ -359,7 +360,8 @@ const styles = stylex.create({
     alignItems: "center",
     gap: 4,
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.ink,
     textDecoration: "none",
@@ -368,7 +370,7 @@ const styles = stylex.create({
       ":hover": 0.72,
     },
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   media: {
@@ -376,7 +378,7 @@ const styles = stylex.create({
     maxHeight: 156,
     overflow: "hidden",
     backgroundColor: colors.tray,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -390,10 +392,8 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 4,
-    paddingTop: 10,
-    paddingRight: 12,
-    paddingBottom: 11,
-    paddingLeft: 12,
+    paddingBlock: 10,
+    paddingInline: 12,
   },
   skeleton: {
     display: "flex",
@@ -403,9 +403,9 @@ const styles = stylex.create({
     paddingInline: 0,
   },
   title: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: 1.38,
     color: colors.strong,
     display: "-webkit-box",
     WebkitLineClamp: 2,
@@ -413,8 +413,8 @@ const styles = stylex.create({
     overflow: "hidden",
   },
   desc: {
-    fontSize: 12,
-    lineHeight: 1.45,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     display: "-webkit-box",
     WebkitLineClamp: 2,
@@ -423,8 +423,8 @@ const styles = stylex.create({
   },
   url: {
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.45,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.muted,
     display: "-webkit-box",
     WebkitLineClamp: 2,

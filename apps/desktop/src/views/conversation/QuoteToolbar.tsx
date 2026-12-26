@@ -119,5 +119,5 @@ export const QuoteToolbar = memo(function QuoteToolbar({
 });
 
 const styles = stylex.create({
-  bar: { minWidth: 0, padding: 3, borderRadius: 10 },
+  bar: { minWidth: 0, padding: 4, borderRadius: 10 },
 });

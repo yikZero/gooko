@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconPlusLarge } from "@/icons/central";
+import { radii } from "@/theme/tokens.stylex";
 import { useT } from "../i18n.ts";
 
 export function ComposerAttachTrigger({ disabled, onFiles }: { readonly disabled?: boolean; readonly onFiles: (files: FileList) => void }) {
@@ -40,5 +41,5 @@ export function ComposerAttachTrigger({ disabled, onFiles }: { readonly disabled
 
 const styles = stylex.create({
   // As tall as the round model picker and send buttons beside it.
-  attach: { width: 30, height: 30, borderRadius: 999 },
+  attach: { width: 30, height: 30, borderRadius: radii.pill },
 });
