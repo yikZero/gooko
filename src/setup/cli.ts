@@ -7,6 +7,7 @@ import { inspectFilesStore } from "../files/gc.ts";
 import type { GookoHome } from "../home.ts";
 import { runWorker } from "../model-auth/manager.ts";
 import { INSTALL_DIR } from "../release.ts";
+import { NOBODY_SIGNED_IN, nobodySignedIn } from "../standalone/launchd.ts";
 import type { Store } from "../store.ts";
 import { readServiceInfo } from "../update/control.ts";
 import { liveStatus } from "../update/system.ts";
@@ -39,7 +40,7 @@ export async function doctorCommand(home: GookoHome, store: Store, args: readonl
   });
   const live = await liveStatus(join(home.root, "server")).then(
     (s) => {
-      if (!s) return { running: false, detail: "not running" };
+      if (!s) return { running: false, detail: nobodySignedIn() ? `not running: ${NOBODY_SIGNED_IN}` : "not running" };
       const release = s.release ?? s.commit;
       if (!release) return { running: true, detail: `pid ${s.pid}` };
       // Compared with this install's release only when the service runs this install (not another worktree's).

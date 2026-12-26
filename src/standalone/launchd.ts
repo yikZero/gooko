@@ -11,7 +11,23 @@ import { compareReleases } from "../shared/version.ts";
 import { helperCopies } from "../update/app-source.ts";
 import { installedHelper, liveStatus } from "../update/system.ts";
 import { agentOwner, agentPlist, HELPER_NAME, helperParts, LABEL, launchAgent } from "./launch-agent.ts";
-import { type CommandResult, commandLink, execSystem, holdUpdates, type Service, type ServiceOptions, START_TIMEOUT_MS, waitForRelease } from "./service.ts";
+import {
+  type CommandResult,
+  commandLink,
+  type Exec,
+  execSystem,
+  holdUpdates,
+  type Service,
+  type ServiceOptions,
+  START_TIMEOUT_MS,
+  waitForRelease,
+} from "./service.ts";
+
+export const NOBODY_SIGNED_IN = "nobody is signed in at this Mac, and the server starts once its account is";
+
+/** Whether this account has no desktop session here, where the service lives. Only on a Mac. */
+export const nobodySignedIn = (exec: Exec = execSystem, uid = userInfo().uid): boolean =>
+  process.platform === "darwin" && exec("launchctl", ["print", `gui/${uid}`]).status !== 0;
 
 /** A stop waits this long for launchd to let the job go: its exit timeout and a little more. */
 const STOP_POLLS = 190;
@@ -44,7 +60,7 @@ export function launchdService(options: LaunchdOptions): Service {
 
   const needSession = () => {
     if (uid === 0) throw new Error("run this as the account the server is to run as, not as root");
-    if (exec("launchctl", ["print", domain]).status !== 0) {
+    if (nobodySignedIn(exec, uid)) {
       throw new Error(
         `${userInfo().username} is not signed in at this Mac, and the server runs in the desktop session (Keychain, Reminders and computer control need it).\nSign in on its screen or with Screen Sharing, then run this again.`,
       );
@@ -133,7 +149,7 @@ export function launchdService(options: LaunchdOptions): Service {
     },
     status(): CommandResult {
       const { status, output } = exec("launchctl", ["print", target]);
-      if (status !== 0) return { status, output: "the service is not loaded" };
+      if (status !== 0) return { status, output: nobodySignedIn(exec, uid) ? NOBODY_SIGNED_IN : "the service is not loaded" };
       const lines = output.match(/^\t(state|pid|last exit code|runs) = .*$/gm) ?? [];
       return { status, output: [`${copies.releaseOf(installed)?.id ?? "no release"}  ${installed}`, ...lines.map((line) => line.trim())].join("\n") };
     },

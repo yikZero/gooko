@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { gookoHome } from "../src/home.ts";
+import { cliCommand } from "../src/release.ts";
 import { agentOwner, agentPlist, helperParts, launchAgent } from "../src/standalone/launch-agent.ts";
 import { launchdService } from "../src/standalone/launchd.ts";
 import type { Exec } from "../src/standalone/service.ts";
@@ -115,6 +116,19 @@ test("removing it leaves the data", onMac, async () => {
   assert.equal(running(), undefined);
   assert.ok(!existsSync(installed) && !existsSync(plist) && !existsSync(join(userHome, ".local", "bin", "gooko-server")));
   assert.equal(readFileSync(join(dirname(installed), "app.sqlite"), "utf8"), "data");
+});
+
+test("the command a person is told is one that runs where they are", () => {
+  const home = scratch("cli-command");
+  const server = join(home, "Gooko Server.app", "Contents", "Resources", "server");
+  helper(join(home, "Gooko Server.app"), 300);
+  const env = { HOME: home, PATH: "/usr/bin:/bin" };
+  assert.equal(cliCommand(env, server), `"${join(dirname(server), "gooko-server")}"`, "set up by the app, with no link");
+  const bin = join(home, ".local", "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "gooko-server"), "");
+  assert.equal(cliCommand(env, server), "~/.local/bin/gooko-server");
+  assert.equal(cliCommand({ ...env, PATH: `${env.PATH}:${bin}` }, server), "gooko-server");
 });
 
 test("a Mac's update comes from an app that carries a newer server, and otherwise from the release", () => {

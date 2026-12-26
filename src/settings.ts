@@ -11,6 +11,7 @@ import { type SavedMachines, savedMachines } from "./machines/saved.ts";
 import { collectHostLanAddresses, isLoopbackBind, isMeshVpnAddress, isPrivateAddress } from "./pairing.ts";
 import { personDir } from "./people.ts";
 import type { AutomationControlSettings, KeepAwakeMode, MacAppId, McpRoleScope, PersonPushSettings, QuietHoursSettings, TrustedShortcut } from "./protocol.ts";
+import { cliCommand } from "./release.ts";
 import { normalizeServerUrl } from "./shared/pairing-text.ts";
 import { supportedThinkingLevels, THINKING_LEVELS, USUAL_THINKING_LEVEL } from "./shared/thinking.ts";
 import { wallClockMinutes } from "./time-zone.ts";
@@ -450,8 +451,8 @@ export function networkOpening(home: Pick<GookoHome, "root">, { platform = proce
 /** Why a client cannot open a server that has no address it may open by itself (`networkOpening`). */
 export const onlyOnItsMachine = () =>
   clientError(
-    "The server listens on its own computer only, and has no mesh VPN address (such as Tailscale’s) to open. Choose an address there with gooko-server listen.",
-    "服务端目前仅在本机监听，也没有可开放的组网地址（如 Tailscale）。请在那台电脑上运行 gooko-server listen 指定监听地址。",
+    `The server listens on its own computer only, and has no mesh VPN address (such as Tailscale’s) to open. Choose an address there with ${cliCommand()} listen.`,
+    `服务端目前仅在本机监听，也没有可开放的组网地址（如 Tailscale）。请在那台电脑上运行 ${cliCommand()} listen 指定监听地址。`,
   );
 
 export interface NetworkOpening {
