@@ -112,7 +112,13 @@ function ResultCard({
           <button
             ref={toggle}
             type="button"
-            {...stylex.props(styles.compactToggle, !hasDetail && styles.compactStatic, hasDetail && turnHeadMarker)}
+            {...stylex.props(
+              styles.compactToggle,
+              showPreview && styles.compactToggleWithPreview,
+              !hasDetail && styles.compactStatic,
+              hasDetail && turnHeadMarker,
+            )}
+            title={clock.time(card.at)}
             aria-expanded={hasDetail ? open : undefined}
             disabled={!hasDetail}
             onClick={() => hasDetail && setOpen((v) => !v)}
@@ -125,16 +131,8 @@ function ResultCard({
                 <PrMark number={pr.number} tone={pr.tone} />
               </span>
             )}
-            {showPreview && (
-              <>
-                <span {...stylex.props(styles.sep)} aria-hidden="true">
-                  ·
-                </span>
-                <span {...stylex.props(styles.compactPreview)}>{card.preview}</span>
-              </>
-            )}
-            <span {...stylex.props(styles.compactTime)}>{clock.time(card.at)}</span>
             {hasDetail && <FoldChevron open={open} xstyle={styles.chevron} />}
+            {showPreview && <span {...stylex.props(styles.compactPreview)}>{card.preview}</span>}
           </button>
           {target && onOpen && (
             <button
@@ -304,8 +302,8 @@ const styles = stylex.create({
     minWidth: 0,
     minHeight: 26,
   },
+  // As wide as its words, so that what opens the task stands beside them; the preview takes the rest of the line.
   compactToggle: {
-    flexGrow: 1,
     minWidth: 0,
     overflow: "hidden",
     display: "flex",
@@ -324,6 +322,7 @@ const styles = stylex.create({
     transitionProperty: "color",
     transitionDuration: "140ms",
   },
+  compactToggleWithPreview: { flexGrow: 1 },
   compactStatic: {
     cursor: "default",
   },
@@ -351,10 +350,6 @@ const styles = stylex.create({
   compactTitleWithPreview: {
     maxWidth: "35%",
   },
-  sep: {
-    flexShrink: 0,
-    color: colors.faint,
-  },
   compactPreview: {
     flexGrow: 1,
     flexShrink: 1,
@@ -364,14 +359,6 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-  },
-  compactTime: {
-    marginLeft: "auto",
-    paddingLeft: 8,
-    flexShrink: 0,
-    fontSize: 12,
-    color: colors.muted,
-    fontVariantNumeric: "tabular-nums",
   },
   chevron: {
     color: {

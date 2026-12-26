@@ -317,7 +317,7 @@ A long-lived assistant (`main`, `assistant`) is a continuous conversation that l
 | `content` | Reader-facing block | Scheduled reports (`gooko-routine-result`), delegation result cards (`RunResultCards`: a single row, with the pictures its report shows in one row of small ones under it; standing open only when it waits on a decision. Screenshots the report does not show stay in its task. Once the assistant has replied to it, its preview goes: the reply says it) |
 | `status` | Actionable strip | Extension errors (`gooko-extension-error`) and interrupted-message recovery |
 
-**Each thing once.** The result’s line says which task and when, its pictures show the outcome, the reply says what to
+**Each thing once.** The result’s line says which task, its pictures show the outcome, the reply says what to
 make of it. How the work went (`Worked for 52s ›`) stands over the latest reply only. A newer turn takes the line away,
 unless the reader has scrolled up, where nothing may move; the steps of an earlier reply then open under it, from the
 button beside its time (desktop) or its menu (iPhone). A line that also says how the turn began or ended stays.
