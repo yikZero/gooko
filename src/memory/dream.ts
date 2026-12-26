@@ -2,8 +2,8 @@
 // this folds them into the topic files beside it, so memory does not only grow. A background Pi run edits a copy of
 // the home's memory/ in its session directory, with read/edit/write/ls held to that copy (extensions/dream-guard.ts),
 // no MCP, skills or browser. The server then checks what it did (no file deleted, no topic file cut by more than a
-// quarter, notes only deleted, nothing that looks like a key), applies it only when nobody changed those files
-// meanwhile, takes the notes it handled out of the notes file (lines added since stay), records them as seen
+// quarter of its lines, notes only deleted, nothing that looks like a key), applies it only when nobody changed those
+// files meanwhile, takes the notes it handled out of the notes file (lines added since stay), records them as seen
 // (`.notes-seen`, so a compaction that repeats one does not bring it back) and commits just those files. Anything
 // wrong: nothing is applied (or it is put back), the notes stay.
 //
@@ -11,8 +11,8 @@
 // checks the note against them, and keeps the mark where the fact lands.
 //
 // A topic file has a budget. Folding alone only adds, and the conversation writes to memory/ itself, so a pass is
-// also given a file over its budget to prune line by line, in turns when there are several (`pruneFocus`), and runs
-// at night even when there are no new notes.
+// also given a file over its budget to prune sentence by sentence, in turns when there are several (`pruneFocus`), and
+// runs at night even when there are no new notes.
 //
 // When: at night (from 04:00, after the 03:00 server updates), or when 30 new notes piled up and the last pass is 12
 // hours old; only for a conversation idle for 10 minutes. `/gooko-dream` starts one now.
@@ -48,7 +48,7 @@ const RUN_TIMEOUT_MS = 15 * 60_000;
 /** A pass that also prunes a file thinks harder: one with 49 notes to fold took ten minutes in a replay. */
 const PRUNE_TIMEOUT_MS = 30 * 60_000;
 const QUIET_WAIT_MS = 10 * 60_000;
-/** What a pass is told it may take out: below what checkDream accepts (a quarter), so a pass that prunes stays within it. */
+/** What a pass is told it may take out, in whole lines: below what checkDream accepts (a quarter), to stay within it. */
 const PRUNE_SHARE = "a fifth";
 /**
  * Up to this much, a pass sees the topic files whole, so it can find a fact wherever it already is. Past it the pass
@@ -57,9 +57,8 @@ const PRUNE_SHARE = "a fifth";
 const WHOLE_MEMORY_CHARS = 100_000;
 /**
  * What a topic file should stay under; over it a pass is asked to prune it. A file gets past this by collecting the
- * record of work (replayed on live homes, 2026-12-13: the files over it were work logs). Not a budget for all files
- * together: that put small files of lasting personal facts up for pruning, where there is little to gain and more to
- * lose.
+ * record of work, or by domain knowledge, most of which stays (docs/memory.md). Not a budget for all files together:
+ * that put small files of lasting personal facts up for pruning, where there is little to gain and more to lose.
  */
 const FILE_BUDGET_CHARS = 12_000;
 /** A file a pass found nothing to take out of rests this long, even when notes are folded into it meanwhile. */
@@ -726,7 +725,7 @@ export class DreamRunner {
         userId: job.conversation.userId,
         ownerConversation: job.conversation.id,
         model: settings.model ?? job.conversation.model ?? undefined,
-        // Folding is quick work. Going through a file line by line takes more thought: replayed on live homes
+        // Folding is quick work. Going through a file takes more thought: replayed on live homes
         // (2026-12-13), `high` took 72 lines out of a work log of 379 in one pass where `medium` took 28, and on a
         // file of lasting facts it cut lines down to what still counts where `medium` deleted them.
         thinking: settings.thinking ?? (job.focus ? "high" : "low"),

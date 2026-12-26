@@ -1,6 +1,7 @@
 // The server's checks of a memory tidy-up pass (src/memory/dream.ts, docs/memory.md) before anything is applied: no
-// file deleted, no topic file cut by more than a quarter, nothing that looks like a key, and notes only deleted from
-// the notes file (a note the pass rewrote is traced back to the one it came from, or the pass is refused).
+// file deleted, no topic file cut by more than a quarter of its lines (a line made shorter still counts as one),
+// nothing that looks like a key, and notes only deleted from the notes file (a note the pass rewrote is traced back to
+// the one it came from, or the pass is refused).
 
 import { join } from "node:path";
 import type { LocalText } from "../client-errors.ts";
