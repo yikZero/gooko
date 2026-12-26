@@ -169,7 +169,7 @@ export async function handleAssistantDialog(
         ...(nextName ? { name: nextName } : {}),
         ...(hasSoul ? { soul: input.soul as string } : {}),
       });
-      identitySaved(ctx.store, ctx.host, row.userId)({ name: identity.name, relaunch: Boolean(nextName) || hasSoul, renamed: identity.name !== before });
+      identitySaved(ctx.store, ctx.host, row.userId, { name: identity.name, relaunch: Boolean(nextName) || hasSoul, renamed: identity.name !== before });
       return {
         name: identity.name,
         note: "Saved. Your new name shows in the apps now; the impression applies from your next turn.",

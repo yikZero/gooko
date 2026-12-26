@@ -14,7 +14,7 @@ import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { AssistantColorPicker } from "./AssistantColorPicker.tsx";
 
-type AvatarProps = Omit<ComponentProps<typeof AvatarPicker>, "owner">;
+type AvatarProps = ComponentProps<typeof AvatarPicker>;
 
 const SIZE = 56;
 
@@ -26,12 +26,13 @@ export function AssistantLookPicker({
 }: AvatarProps & {
   conversationId: string | undefined;
   color: string | undefined;
-  onColorChange: ComponentProps<typeof AssistantColorPicker>["onChange"];
+  /** Left out for a person's own Gooko, whose chat has no color of its own. */
+  onColorChange?: ComponentProps<typeof AssistantColorPicker>["onChange"];
 }) {
   const t = useT();
-  const { name, seed, value } = avatar;
-  const src = value?.kind === "upload" ? value.url : avatarSrc(value, "assistant");
-  const label = t("assistants.look");
+  const { name, owner, seed, value } = avatar;
+  const src = value?.kind === "upload" ? value.url : avatarSrc(value, owner);
+  const label = t(onColorChange ? "assistants.look" : "avatar.label");
   return (
     <Popover.Root>
       <Popover.Trigger aria-label={label} title={label} className={() => sx(styles.trigger)}>
@@ -44,8 +45,10 @@ export function AssistantLookPicker({
       <Popover.Portal keepMounted>
         <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={8} className={() => sx(floatingStyles.positioner)}>
           <Popover.Popup aria-label={label} className={(s) => sx(floatingStyles.surface, styles.popup, away(s) && floatingStyles.away)}>
-            <AvatarPicker owner="assistant" {...avatar} />
-            <AssistantColorPicker conversationId={conversationId} avatar={value} name={name} seed={seed} src={src} value={color} onChange={onColorChange} />
+            <AvatarPicker {...avatar} />
+            {onColorChange && (
+              <AssistantColorPicker conversationId={conversationId} avatar={value} name={name} seed={seed} src={src} value={color} onChange={onColorChange} />
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

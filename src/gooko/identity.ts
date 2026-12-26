@@ -146,31 +146,16 @@ export function identityAvatar(home: Pick<GookoHome, "root">, userId: string): {
   return avatar ? { avatar } : {};
 }
 
-/**
- * The app's `gooko_identity` request for the caller's own Gooko: `get` (name, avatar, impression), `design` (avatars to
- * choose from, from `seed` or a fresh one) and `save`. `saved` follows a save: the conversation's title, a relaunch when
- * the name or impression (both in its launch prompt) were given, and `renamed` when the name is a new one.
- */
-export async function gookoIdentityRequest(
+/** What an app saves of a person's own Gooko, `avatar` as it sends it. `renamed`: the name is a new one. */
+export async function saveIdentityFrom(
   home: Pick<GookoHome, "root">,
   store: Store,
   userId: string,
-  params: Readonly<Record<string, unknown>>,
-  saved: (change: { readonly name: string; readonly relaunch: boolean; readonly renamed: boolean }) => void,
-): Promise<unknown> {
-  const op = typeof params.op === "string" ? params.op : "get";
-  if (op === "design") return avatarChoices(typeof params.seed === "string" && params.seed ? params.seed.slice(0, 40) : undefined);
-  if (op === "save") {
-    const before = readIdentity(home, userId).name;
-    const avatar = await resolveAvatarInput(home, store, userId, params.avatar, "main", { allowHostPath: false });
-    const identity = saveIdentity(home, userId, {
-      ...(typeof params.name === "string" ? { name: params.name } : {}),
-      ...(avatar !== undefined ? { avatar } : {}),
-      ...(typeof params.soul === "string" ? { soul: params.soul } : {}),
-    });
-    if (avatar !== undefined) syncAvatarRef(home, store, mainOf(userId), identity.avatar);
-    saved({ name: identity.name, relaunch: typeof params.name === "string" || typeof params.soul === "string", renamed: identity.name !== before });
-    return { identity, soul: readSoul(home, userId) };
-  }
-  return { identity: readIdentity(home, userId), soul: readSoul(home, userId) };
+  input: { readonly name?: string; readonly soul?: string; readonly avatar?: unknown },
+): Promise<{ readonly name: string; readonly relaunch: boolean; readonly renamed: boolean }> {
+  const before = readIdentity(home, userId).name;
+  const avatar = await resolveAvatarInput(home, store, userId, input.avatar, "main", { allowHostPath: false });
+  const identity = saveIdentity(home, userId, { name: input.name, avatar, soul: input.soul });
+  if (avatar !== undefined) syncAvatarRef(home, store, mainOf(userId), identity.avatar);
+  return { name: identity.name, relaunch: input.name !== undefined || input.soul !== undefined, renamed: identity.name !== before };
 }

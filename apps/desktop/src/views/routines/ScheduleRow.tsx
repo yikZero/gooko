@@ -24,6 +24,7 @@ export function ScheduleRow({
   next,
   now,
   selected,
+  brief = false,
   onOpen,
   onPause,
 }: {
@@ -32,6 +33,8 @@ export function ScheduleRow({
   next?: number;
   now: number;
   selected: boolean;
+  /** Two lines, in a panel: its next run is in its details. */
+  brief?: boolean;
   onOpen: () => void;
   /** Without it the row has no switch (manual and ended routines). */
   onPause?: (paused: boolean) => void;
@@ -56,7 +59,7 @@ export function ScheduleRow({
           <span dir="auto" title={cadence} {...stylex.props(styles.cadence)}>
             {cadence}
           </span>
-          {nextText && <span {...stylex.props(styles.nextLine)}>{next === undefined ? nextText : `${nextText} · ${rel(next, now)}`}</span>}
+          {nextText && !brief && <span {...stylex.props(styles.nextLine)}>{next === undefined ? nextText : `${nextText} · ${rel(next, now)}`}</span>}
         </span>
         {schedule.builtin && <Badge xstyle={styles.wide}>{t("routines.builtin")}</Badge>}
         <span {...stylex.props(styles.next, next === undefined && styles.faint)}>

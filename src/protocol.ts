@@ -762,7 +762,7 @@ export interface AssistantMemory {
   /** From its conversations lately, not yet sorted into a file; newest first. */
   readonly notes: readonly MemoryNote[];
   /** Last changed first. */
-  readonly files: readonly { readonly path: string; readonly title: string; readonly items: number; readonly updatedAt: number }[];
+  readonly files: readonly { readonly path: string; readonly title: string; readonly updatedAt: number }[];
 }
 
 export interface MemoryNote {

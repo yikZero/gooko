@@ -119,7 +119,6 @@
     "decision": "Interactive confirmation / question card when the assistant asks for your input",
     "devices": "Settings → Computer & devices: connection, host (keep awake, HTTP proxy), who may connect, pairing dialog, paired devices; under Advanced: server address, proxy scope, remote URLs, repair/remove server, disconnect",
     "error": "Generic network/request error toasts",
-    "gookoIdentity": "Dialog to edit your default assistant's name, avatar, and personality",
     "guide": "Sidebar getting-started card: first steps for a new person (model, profile, first project, first task) and optional extras",
     "history": "Panel beside a conversation: search its messages, browse its media, files and links, filter by day",
     "macApps": "Settings → Integrations (MCP): switches for the Reminders, Calendar and Shortcuts apps of the Mac Gooko runs on; app and permission names as macOS has them",

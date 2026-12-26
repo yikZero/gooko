@@ -69,8 +69,8 @@ test("what an assistant remembers: notes by day with the message they came from,
     { text: "Likes short answers\n  even shorter on the phone", day: "2026-12-01", seq: 15 },
   ]);
   assert.deepEqual(
-    files.map(({ path, title, items }) => ({ path, title, items })),
-    [{ path: "people/bob.md", title: "Bob", items: 2 }],
+    files.map(({ path, title }) => ({ path, title })),
+    [{ path: "people/bob.md", title: "Bob" }],
   );
   assert.equal(assistantMemoryFile(ctx, TEST_MAIN, "people/bob.md").text, "- Plays chess\n- Vegetarian\n\n## History\n\n- Lived in Rome");
 });

@@ -68,6 +68,7 @@ function Fold({ title, open, onToggle, children }: { title: string; open: boolea
 export function RoutineEditor({
   client,
   editing,
+  assistant: startsWith = "",
   projects,
   assistants,
   models,
@@ -76,6 +77,8 @@ export function RoutineEditor({
 }: {
   client: GookoClient;
   editing?: ScheduleInfo;
+  /** Whose a new one is to begin with. */
+  assistant?: string;
   projects: readonly ProjectInfo[];
   assistants: readonly AssistantInfo[];
   models: ModelChoices;
@@ -86,7 +89,7 @@ export function RoutineEditor({
   const own = useGookoIdentity();
   const [name, setName] = useState(editing?.name ?? "");
   const [cadence, setCadence] = useState<CadenceForm>(() => cadenceForm(editing));
-  const [assistant, setAssistant] = useState(editing?.assistant ?? "");
+  const [assistant, setAssistant] = useState(editing ? (editing.assistant ?? "") : startsWith);
   const [mode, setMode] = useState<Mode>(editing && !editing.prompt && editing.precheckScript ? "script" : "agent");
   const [prompt, setPrompt] = useState(editing?.prompt ?? "");
   // The script of a routine that only runs a script, and the check an AI routine runs first: two fields, so switching

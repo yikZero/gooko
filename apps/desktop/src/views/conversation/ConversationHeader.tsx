@@ -179,7 +179,6 @@ export interface ConversationHeaderProps {
   onReopen: () => void;
   onRename: (id: string, title: string) => void;
   onOpenSettings?: (section: SettingsSection) => void;
-  onEditAssistant?: (id: string) => void;
 }
 
 export const ConversationHeader = memo(function ConversationHeader({
@@ -211,7 +210,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   onReopen,
   onRename,
   onOpenSettings,
-  onEditAssistant,
 }: ConversationHeaderProps) {
   const t = useT();
   const own = useGookoIdentity();
@@ -342,6 +340,12 @@ export const ConversationHeader = memo(function ConversationHeader({
     </Tooltip>
   );
 
+  const detailsButton = (
+    <Tooltip content={t("session.details")} shortcut="⌘\\" side="bottom">
+      <IconButton ref={detailsToggleRef} icon={IconSidebarSimpleRightWide} label={t("session.details")} title="" pressed={details} onClick={onToggleDetails} />
+    </Tooltip>
+  );
+
   if (isLongTermId(id) && !readOnly) {
     const assistantName = specialist?.name ?? (isMainId(id) ? own.name : pageTitleText);
     return (
@@ -364,15 +368,7 @@ export const ConversationHeader = memo(function ConversationHeader({
         <div {...stylex.props(shellStyles.pageActions)}>
           {info && <HeaderJobsPill key={info.id} client={client} conversationId={info.id} count={info.runningJobs ?? 0} pendingCount={info.pendingJobs ?? 0} />}
           {historyButton}
-          {specialist && onEditAssistant ? (
-            <Tooltip content={t("assistants.edit")} side="bottom">
-              <IconButton icon={IconSettingsGear2} label={t("assistants.edit")} title="" onClick={() => onEditAssistant(specialist.id)} />
-            </Tooltip>
-          ) : !specialist && onOpenSettings ? (
-            <Tooltip content={t("assistants.settings")} side="bottom">
-              <IconButton icon={IconSettingsGear2} label={t("assistants.settings")} title="" onClick={() => onOpenSettings("assistants")} />
-            </Tooltip>
-          ) : null}
+          {detailsButton}
         </div>
       </header>
     );
@@ -500,18 +496,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                 </Tooltip>
               )}
             />
-            {session && (
-              <Tooltip content={t("session.details")} shortcut="⌘\\" side="bottom">
-                <IconButton
-                  ref={detailsToggleRef}
-                  icon={IconSidebarSimpleRightWide}
-                  label={t("session.details")}
-                  title=""
-                  pressed={details}
-                  onClick={onToggleDetails}
-                />
-              </Tooltip>
-            )}
+            {session && detailsButton}
           </div>
         </div>
       )}

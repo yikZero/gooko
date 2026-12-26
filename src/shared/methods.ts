@@ -33,6 +33,8 @@ export const METHODS = {
   assistant_profile: { area: "core", access: "conversation" },
   save_assistant_profile: { area: "core", access: "conversation", mutating: true },
   assistant_memory: { area: "core", access: "conversation" },
+  /** Avatars to choose from, drawn in Gooko's style. */
+  design_avatars: { area: "core", access: "self" },
   delete_assistant: { area: "core", access: "self", mutating: true },
   mark_read: { area: "core", access: "conversation" },
   rename_session: { area: "sessions", access: "conversation" },
@@ -126,7 +128,6 @@ export const METHODS = {
   update_proxy: { area: "connection", access: "self" },
   server_update: { area: "connection", access: "owner" },
   members: { area: "connection", access: "owner" },
-  gooko_identity: { area: "connection", access: "self" },
   register_push: { area: "push", access: "self", mutating: true },
   set_client_state: { area: "connection", access: "self" },
   test_push: { area: "push", access: "self" },

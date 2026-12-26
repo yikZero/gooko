@@ -16,7 +16,7 @@ import { settingsFor } from "../settings.ts";
 import { noteBlocks, notesPath, sourceSeqs, withoutSourceMarks } from "../shared/memory-notes.ts";
 import type { ConversationRow, Store } from "../store.ts";
 import { identitySaved } from "./dialog-access.ts";
-import { gookoIdentityRequest, readIdentity, readSoul } from "./identity.ts";
+import { readIdentity, readSoul, saveIdentityFrom } from "./identity.ts";
 
 interface ProfileContext {
   readonly home: GookoHome;
@@ -82,8 +82,7 @@ export async function saveAssistantProfile(ctx: ProfileContext, conversation: st
   const [name, soul, model, thinking] = [text("name"), text("soul"), text("model"), text("thinking")];
   if (row.kind === "main") {
     if (name !== undefined || soul !== undefined || params.avatar !== undefined) {
-      const change = { op: "save", name, soul, avatar: params.avatar };
-      await gookoIdentityRequest(home, store, row.userId, change, identitySaved(store, ctx.host, row.userId));
+      identitySaved(store, ctx.host, row.userId, await saveIdentityFrom(home, store, row.userId, { name, soul, avatar: params.avatar }));
     }
     if (model !== undefined || thinking !== undefined) {
       await ctx.saveMainModel({
@@ -148,11 +147,9 @@ export function assistantMemory({ store }: Pick<ProfileContext, "store">, conver
     .flatMap((file) => {
       const text = read(file);
       if (text === undefined) return [];
-      const { title, chunks } = chunkMarkdown(text);
+      const { title } = chunkMarkdown(text);
       const path = relative(join(dir, "memory"), file).split(sep).join("/");
-      return [
-        { path, title: title || basename(file, ".md"), items: chunks.filter((chunk) => !chunk.history).length, updatedAt: Math.round(statSync(file).mtimeMs) },
-      ];
+      return [{ path, title: title || basename(file, ".md"), updatedAt: Math.round(statSync(file).mtimeMs) }];
     });
   return { notes: recentNotes(dir), files: files.sort((a, b) => b.updatedAt - a.updatedAt || a.path.localeCompare(b.path)) };
 }

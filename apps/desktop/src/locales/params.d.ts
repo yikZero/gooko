@@ -304,7 +304,6 @@ export interface MessageParams {
   "automation.leasedBy": { readonly who: string | number };
   "automation.openLoginRemoteTip": { readonly host: string | number };
   "automation.browserOpenedRemote": { readonly host: string | number };
-  "assistants.editTitle": { readonly name: string | number };
   "assistants.deleteTitle": { readonly name: string | number };
   "assistants.deleteBody": { readonly name: string | number };
   "assistants.modelDefaultNamed": { readonly model: string | number };
@@ -411,4 +410,5 @@ export interface MessageParams {
   "mcp.sameAddress": { readonly name: string | number };
   "machines.usable": { readonly device: string | number };
   "serverUpdate.behindVersions": { readonly count: number; readonly from: string | number; readonly to: string | number };
+  "assistants.memoryEmpty": { readonly name: string | number };
 }

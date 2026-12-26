@@ -30,14 +30,17 @@ export function renewOtherGookos(store: Store, userId: string, recycle: (id: str
 }
 
 /** What a saved name or impression of a person's Gooko brings along: its conversation's title, and a relaunch, as both are in its prompt. */
-export const identitySaved =
-  (store: Store, host: Pick<ConversationHost, "listChanged" | "recycle">, userId: string) =>
-  (saved: { readonly name: string; readonly relaunch: boolean; readonly renamed: boolean }): void => {
-    store.setTitle(mainOf(userId), saved.name);
-    host.listChanged();
-    if (saved.relaunch) void host.recycle(mainOf(userId)).catch(() => undefined);
-    if (saved.renamed) renewOtherGookos(store, userId, (id) => host.recycle(id));
-  };
+export function identitySaved(
+  store: Store,
+  host: Pick<ConversationHost, "listChanged" | "recycle">,
+  userId: string,
+  saved: { readonly name: string; readonly relaunch: boolean; readonly renamed: boolean },
+): void {
+  store.setTitle(mainOf(userId), saved.name);
+  host.listChanged();
+  if (saved.relaunch) void host.recycle(mainOf(userId)).catch(() => undefined);
+  if (saved.renamed) renewOtherGookos(store, userId, (id) => host.recycle(id));
+}
 
 /** One of `otherPeople` by name (any case) or id. */
 export function findPerson(store: Store, userId: string, raw: string): { readonly id: string; readonly name: string } {

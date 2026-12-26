@@ -56,6 +56,7 @@ import type { SecretVault } from "../vault/secrets.ts";
 import { assistantMemory, assistantMemoryFile, assistantProfile, saveAssistantProfile } from "./assistant-profile.ts";
 import type { FirstModel } from "./first-model.ts";
 import { type CreateSession, makeParamHelpers, unknownRequest } from "./helpers.ts";
+import { avatarChoices } from "./identity.ts";
 import { handleSettingsRequest, saveSettingsRequest } from "./settings-requests.ts";
 import { handleSkillRequest } from "./skill-requests.ts";
 
@@ -179,6 +180,8 @@ async function handleCoreRequest(ctx: GookoRequestContext, method: MethodsIn<"co
       const file = str("file");
       return file ? assistantMemoryFile(ctx, need("conversation"), file) : assistantMemory(ctx, need("conversation"));
     }
+    case "design_avatars":
+      return avatarChoices(str("seed")?.slice(0, 40) || undefined);
     case "delete_assistant": {
       await ctx.deleteAssistant(client.userId, need("id"));
       return { ok: true };

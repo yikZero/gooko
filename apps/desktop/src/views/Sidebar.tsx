@@ -96,7 +96,8 @@ export interface SidebarProps {
   onPage: (page: Page) => void;
   onBackFromSettings: () => void;
   onOpenCommand: () => void;
-  onEditAssistant: (id: string) => void;
+  /** With its conversation. */
+  onEditAssistant: (conversationId: string) => void;
   onAddProject: () => void;
   onEditProject: (id: string) => void;
   onStopConversation: (id: string) => void;
@@ -221,7 +222,7 @@ export const Sidebar = memo(function Sidebar({
       if (target.closest<HTMLElement>("[data-main-assistant]") && main) {
         return [
           ...(main.running ? [{ label: t("nav.stop"), icon: IconStopCircle, onSelect: () => onStopConversation(main.id) }] : []),
-          { label: t("assistants.settings"), icon: IconSettingsGear2, onSelect: () => onPage({ kind: "settings", section: "assistants" }) },
+          { label: t("assistants.edit"), icon: IconSettingsGear2, onSelect: () => onEditAssistant(main.id) },
         ];
       }
       const assistantId = target.closest<HTMLElement>("[data-assistant-id]")?.dataset.assistantId;
@@ -231,7 +232,7 @@ export const Sidebar = memo(function Sidebar({
         if (!a || !conv) return [];
         return [
           ...(conv.running ? [{ label: t("nav.stop"), icon: IconStopCircle, onSelect: () => onStopConversation(conv.id) }] : []),
-          { label: t("assistants.edit"), icon: IconSettingsGear2, onSelect: () => onEditAssistant(a.id) },
+          { label: t("assistants.edit"), icon: IconSettingsGear2, onSelect: () => onEditAssistant(a.conversationId) },
         ];
       }
       const taskId = target.closest<HTMLElement>("[data-task-id]")?.dataset.taskId;
@@ -260,7 +261,6 @@ export const Sidebar = memo(function Sidebar({
       taskMenu,
       isLocal,
       onRevealInFinder,
-      onPage,
       onStopConversation,
       onEditProject,
       onAddProject,
