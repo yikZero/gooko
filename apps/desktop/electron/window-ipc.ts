@@ -1,7 +1,7 @@
 // What the page asks of its own window: to come forward, and to follow the app's light or dark choice and its language.
 import type { App, BrowserWindow, NativeTheme } from "electron";
 import { type IpcRegistrar, onIpc, type Trusted } from "./ipc-main.ts";
-import { groundOf, parseWindowState, type WindowState } from "./window-state.ts";
+import type { WindowState } from "./window-state.ts";
 
 export function registerWindowIpc({
   ipcMain,
@@ -10,7 +10,7 @@ export function registerWindowIpc({
   nativeTheme,
   window,
   revealWindow,
-  windowState,
+  onTheme,
   onLanguage,
 }: {
   ipcMain: Pick<IpcRegistrar, "on">;
@@ -19,7 +19,7 @@ export function registerWindowIpc({
   nativeTheme: Pick<NativeTheme, "themeSource" | "shouldUseDarkColors">;
   window: () => Pick<BrowserWindow, "isFocused" | "isDestroyed" | "setBackgroundColor"> | null | undefined;
   revealWindow: () => void;
-  windowState: { get: () => WindowState; remember: (changes: WindowState) => void };
+  onTheme: (theme: NonNullable<WindowState["theme"]>) => void;
   onLanguage: (value: unknown) => void;
 }) {
   return onIpc(ipcMain, {
@@ -31,13 +31,11 @@ export function registerWindowIpc({
       revealWindow();
     },
     // The window's own chrome (title bar area, scroll bars, vibrancy) follows the app's appearance choice.
-    "gooko:theme": (event, mode, colors) => {
+    "gooko:theme": (event, mode) => {
       if (!trusted(event) || (mode !== "system" && mode !== "light" && mode !== "dark")) return;
       nativeTheme.themeSource = mode;
-      const { ground } = parseWindowState({ ground: colors });
-      window()?.setBackgroundColor(groundOf({ ground }, nativeTheme.shouldUseDarkColors));
-      const kept = windowState.get();
-      if (kept.theme !== mode || kept.ground?.light !== ground?.light || kept.ground?.dark !== ground?.dark) windowState.remember({ theme: mode, ground });
+      window()?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f9");
+      onTheme(mode);
     },
     "gooko:language": (event, value) => {
       if (trusted(event)) onLanguage(value);

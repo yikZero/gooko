@@ -65,7 +65,7 @@ import * as realTransport from "./transport.ts";
 import { type Pairing, PROTOCOL_VERSION } from "./transport.ts";
 import { createDesktopUpdater } from "./updater.ts";
 import { registerWindowIpc } from "./window-ipc.ts";
-import { createKeptWindowState, groundOf, MIN_HEIGHT, MIN_WIDTH, resolveWindowBounds, type WindowState } from "./window-state.ts";
+import { createKeptWindowState, MIN_HEIGHT, MIN_WIDTH, resolveWindowBounds, type WindowState } from "./window-state.ts";
 
 /** What of Electron the main process uses. */
 export type MainElectron = Pick<
@@ -237,6 +237,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
     save: (machine) => windowState.remember({ machine }),
   });
 
+  const onTheme = (theme: WindowState["theme"]) => windowState.get().theme !== theme && windowState.remember({ theme });
   const onLanguage = (value: unknown) => {
     language = setTextLanguage(value);
     appMenu.apply();
@@ -626,7 +627,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
       // The traffic lights sit on the centerline of the 48px top row (sidebar head and page header).
       titleBarStyle: "hiddenInset",
       trafficLightPosition: TRAFFIC_LIGHT_POS,
-      backgroundColor: groundOf(windowState.get(), nativeTheme.shouldUseDarkColors),
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f9",
       webPreferences: {
         preload: path.join(dirname, "preload.cjs"),
         contextIsolation: true,
@@ -769,7 +770,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
     ...onState,
     ...onLocalConnect,
     ...onConsumePairLink,
-    ...registerWindowIpc({ ipcMain, trusted, app, nativeTheme, window: () => win, revealWindow, windowState, onLanguage }),
+    ...registerWindowIpc({ ipcMain, trusted, app, nativeTheme, window: () => win, revealWindow, onTheme, onLanguage }),
     ...onLinkPreview,
     ...errorLog.registerIpc({ ipcMain, trusted }),
     ...registerPresenceIpc({ ipcMain, trusted, presence: presenceTracker }),
