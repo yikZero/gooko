@@ -1,14 +1,13 @@
 // Visual theme picker (Settings → General → Appearance): three compact 16:10 miniature Gooko window cards (System,
-// Light, Dark), in the colors of the chosen theme, built on Base UI's RadioGroup so keyboard arrows and radio semantics match native macOS preferences.
+// Light, Dark) built on Base UI's RadioGroup so keyboard arrows and radio semantics match native macOS preferences.
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import * as stylex from "@stylexjs/stylex";
 import { sx } from "@/components/ui/sx";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii, themePreview } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
-import { themeOf } from "../../theme/themes.ts";
-import { type ThemeMode, useThemeId } from "../../theme.ts";
+import type { ThemeMode } from "../../theme.ts";
 
 export interface ThemePickerProps {
   readonly value: ThemeMode;
@@ -16,33 +15,28 @@ export interface ThemePickerProps {
   readonly labelledBy?: string;
 }
 
-/** Miniature Gooko window schematic: sidebar + dialogue bubbles + composer bar in either palette. */
+/** Miniature Gooko window schematic: sidebar + dialogue bubbles + composer bar in either fixed palette. */
 function MiniWindow({ tone }: { readonly tone: "light" | "dark" }) {
-  const sample = themeOf(useThemeId()).sample[tone];
-  const faint = (percent: number) => `color-mix(in srgb, ${sample.tone} ${percent}%, transparent)`;
   const dark = tone === "dark";
   return (
-    <span
-      aria-hidden="true"
-      {...stylex.props(styles.mini, styles.shades(sample.page, sample.panel, sample.bubble, faint(dark ? 10 : 8), faint(dark ? 20 : 14)))}
-    >
-      <span {...stylex.props(styles.miniSidebar)}>
+    <span aria-hidden="true" {...stylex.props(styles.mini, dark ? styles.miniDark : styles.miniLight)}>
+      <span {...stylex.props(styles.miniSidebar, dark ? styles.miniSidebarDark : styles.miniSidebarLight)}>
         <span {...stylex.props(styles.miniDots)}>
-          <span {...stylex.props(styles.miniDot, styles.miniBar)} />
-          <span {...stylex.props(styles.miniDot, styles.miniBar)} />
-          <span {...stylex.props(styles.miniDot, styles.miniBar)} />
+          <span {...stylex.props(styles.miniDot, dark ? styles.miniBarDark : styles.miniBarLight)} />
+          <span {...stylex.props(styles.miniDot, dark ? styles.miniBarDark : styles.miniBarLight)} />
+          <span {...stylex.props(styles.miniDot, dark ? styles.miniBarDark : styles.miniBarLight)} />
         </span>
-        <span {...stylex.props(styles.miniNavActive, styles.miniBar)} />
-        <span {...stylex.props(styles.miniNavLine, styles.miniBarMuted)} />
-        <span {...stylex.props(styles.miniNavLineShort, styles.miniBarMuted)} />
+        <span {...stylex.props(styles.miniNavActive, dark ? styles.miniBarDark : styles.miniBarLight)} />
+        <span {...stylex.props(styles.miniNavLine, dark ? styles.miniBarMutedDark : styles.miniBarMutedLight)} />
+        <span {...stylex.props(styles.miniNavLineShort, dark ? styles.miniBarMutedDark : styles.miniBarMutedLight)} />
       </span>
       <span {...stylex.props(styles.miniMain)}>
-        <span {...stylex.props(styles.miniUserBubble)} />
+        <span {...stylex.props(styles.miniUserBubble, dark ? styles.miniBubbleDark : styles.miniBubbleLight)} />
         <span {...stylex.props(styles.miniReplyGroup)}>
-          <span {...stylex.props(styles.miniReplyLong, styles.miniBar)} />
-          <span {...stylex.props(styles.miniReplyShort, styles.miniBarMuted)} />
+          <span {...stylex.props(styles.miniReplyLong, dark ? styles.miniBarDark : styles.miniBarLight)} />
+          <span {...stylex.props(styles.miniReplyShort, dark ? styles.miniBarMutedDark : styles.miniBarMutedLight)} />
         </span>
-        <span {...stylex.props(styles.miniComposer)} />
+        <span {...stylex.props(styles.miniComposer, dark ? styles.miniComposerDark : styles.miniComposerLight)} />
       </span>
     </span>
   );
@@ -75,7 +69,7 @@ export function ThemePicker({ value, onChange, labelledBy }: ThemePickerProps) {
       value={value}
       onValueChange={(next) => onChange(next as ThemeMode)}
       aria-labelledby={labelledBy}
-      aria-label={labelledBy ? undefined : t("settings.themeMode")}
+      aria-label={labelledBy ? undefined : t("settings.theme")}
       className={sx(styles.grid)}
     >
       {options.map((opt) => (
@@ -172,22 +166,18 @@ const styles = stylex.create({
     boxShadow: `inset 0 0 0 0.5px ${colors.lineStrong}`,
     pointerEvents: "none",
   },
-  shades: (page: string, panel: string, bubble: string, line: string, bar: string) => ({
-    "--gooko-mini-page": page,
-    "--gooko-mini-panel": panel,
-    "--gooko-mini-bubble": bubble,
-    "--gooko-mini-line": line,
-    "--gooko-mini-bar": bar,
-  }),
   mini: {
-    backgroundColor: "var(--gooko-mini-panel)",
     display: "flex",
     width: "100%",
     height: "100%",
   },
+  miniLight: {
+    backgroundColor: themePreview.lightCanvas,
+  },
+  miniDark: {
+    backgroundColor: themePreview.darkCanvas,
+  },
   miniSidebar: {
-    backgroundColor: "var(--gooko-mini-page)",
-    borderRightColor: "var(--gooko-mini-line)",
     width: "30%",
     height: "100%",
     overflow: "hidden",
@@ -211,6 +201,14 @@ const styles = stylex.create({
     height: 2.5,
     borderRadius: "50%",
     flexShrink: 0,
+  },
+  miniSidebarLight: {
+    backgroundColor: themePreview.lightSidebar,
+    borderRightColor: themePreview.lightLine,
+  },
+  miniSidebarDark: {
+    backgroundColor: themePreview.darkSidebar,
+    borderRightColor: themePreview.darkLine,
   },
   miniNavActive: {
     height: 3.5,
@@ -243,12 +241,17 @@ const styles = stylex.create({
     gap: 4,
   },
   miniUserBubble: {
-    backgroundColor: "var(--gooko-mini-bubble)",
     alignSelf: "flex-end",
     width: "46%",
     height: 7,
     borderRadius: 3,
     flexShrink: 0,
+  },
+  miniBubbleLight: {
+    backgroundColor: themePreview.lightBubble,
+  },
+  miniBubbleDark: {
+    backgroundColor: themePreview.darkBubble,
   },
   miniReplyGroup: {
     display: "flex",
@@ -267,8 +270,6 @@ const styles = stylex.create({
     borderRadius: 1.5,
   },
   miniComposer: {
-    backgroundColor: "var(--gooko-mini-page)",
-    borderColor: "var(--gooko-mini-line)",
     height: 9,
     width: "100%",
     borderRadius: 3,
@@ -276,8 +277,26 @@ const styles = stylex.create({
     borderStyle: "solid",
     flexShrink: 0,
   },
-  miniBar: { backgroundColor: "var(--gooko-mini-bar)" },
-  miniBarMuted: { backgroundColor: "var(--gooko-mini-line)" },
+  miniComposerLight: {
+    backgroundColor: themePreview.lightSidebar,
+    borderColor: themePreview.lightLine,
+  },
+  miniComposerDark: {
+    backgroundColor: themePreview.darkSidebar,
+    borderColor: themePreview.darkLine,
+  },
+  miniBarLight: {
+    backgroundColor: themePreview.lightBar,
+  },
+  miniBarDark: {
+    backgroundColor: themePreview.darkBar,
+  },
+  miniBarMutedLight: {
+    backgroundColor: themePreview.lightBarMuted,
+  },
+  miniBarMutedDark: {
+    backgroundColor: themePreview.darkBarMuted,
+  },
   splitWrap: {
     position: "relative",
     display: "block",

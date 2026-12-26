@@ -1,4 +1,4 @@
-// The design system on one page: every token and every shared control, in light, in dark and in every theme. Only in
+// The design system on one page: every token and every shared control, in light and in dark. Only in
 // development: `pnpm desktop:dev`, then http://localhost:5199/design-system.html. What belongs where, and why:
 // docs/design-system.md.
 import * as stylex from "@stylexjs/stylex";
@@ -7,19 +7,16 @@ import "../index.css";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Toaster } from "@/components/ui/Toaster";
 import { TooltipProvider } from "@/components/ui/Tooltip";
-import { THEMES } from "@/theme/themes";
 import { colors, focusRing, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
-import { setThemeId, setThemeMode, type ThemeMode, useThemeId, useThemeMode } from "../theme.ts";
+import { setThemeMode, type ThemeMode, useThemeMode } from "../theme.ts";
 import { CONTROL_SECTIONS } from "./Controls.tsx";
 import { FOUNDATION_SECTIONS } from "./Foundations.tsx";
-import { THEMES_SECTION } from "./Themes.tsx";
 
-const SECTIONS = [THEMES_SECTION, ...FOUNDATION_SECTIONS, ...CONTROL_SECTIONS];
+const SECTIONS = [...FOUNDATION_SECTIONS, ...CONTROL_SECTIONS];
 const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
 function DesignSystem() {
   const mode = useThemeMode();
-  const theme = useThemeId();
   return (
     <div {...stylex.props(styles.page)}>
       <nav aria-label="Sections" {...stylex.props(styles.nav)}>
@@ -39,7 +36,6 @@ function DesignSystem() {
             onChange={setThemeMode}
             options={MODES.map((value) => ({ value, label: value }))}
           />
-          <SegmentedControl size="sm" aria-label="Theme" value={theme} onChange={setThemeId} options={THEMES.map(({ id }) => ({ value: id, label: id }))} />
         </header>
         <div {...stylex.props(styles.sections)}>
           {SECTIONS.map(({ title, note, Body }) => (
