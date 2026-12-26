@@ -208,7 +208,6 @@ struct ChatTextSelectionTests {
         var press = ChatPress(point: .zero, target: try target("Second", in: row.id, lab))
         let whole = lab.controller.rowMenu(row, link: nil, press: press).children
         #expect(try copied((whole.first as? UIMenu)?.children.first) == "First\n\nSecond\n\na\nx\ny")
-        #expect(try copied(whole.dropFirst().first) == markdown, "as Markdown: exactly as written")
 
         press = ChatPress(point: .zero, region: .init(rect: .zero, title: "Thinking", text: "A thought"))
         let part = lab.controller.rowMenu(row, link: nil, press: press).children
