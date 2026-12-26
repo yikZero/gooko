@@ -86,7 +86,8 @@ const pillStyles = stylex.create({
   diffDel: {
     color: colors.danger,
   },
-  // What stands before the title while the sidebar is folded makes its room as the page glides, so the title never jumps.
+  // What stands before the title while the sidebar is folded makes its room as the page glides, so the title never jumps,
+  // and moves with it, at its side.
   reveal: {
     flexShrink: 0,
     display: "inline-grid",
@@ -96,7 +97,9 @@ const pillStyles = stylex.create({
     transitionTimingFunction: layout.ease,
   },
   revealGone: { gridTemplateColumns: "0fr", marginRight: -8, opacity: 0 },
-  revealInner: { display: "flex", alignItems: "center", gap: 6, minWidth: 0, overflow: "hidden" },
+  revealInner: { display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 6, minWidth: 0 },
+  // Words open away from the title, clear of the button; a picture stays whole and only fades.
+  revealWords: { overflow: "hidden" },
   projectCrumb: {
     flexShrink: 0,
     maxWidth: 132,
@@ -135,10 +138,10 @@ const pillStyles = stylex.create({
   },
 });
 
-function HeaderReveal({ shown, children }: { shown: boolean; children: ReactNode }) {
+function HeaderReveal({ shown, words, children }: { shown: boolean; words?: boolean; children: ReactNode }) {
   return (
     <span {...stylex.props(pillStyles.reveal, !shown && pillStyles.revealGone)} aria-hidden={!shown || undefined}>
-      <span {...stylex.props(pillStyles.revealInner)}>{children}</span>
+      <span {...stylex.props(pillStyles.revealInner, words && pillStyles.revealWords)}>{children}</span>
     </span>
   );
 }
@@ -390,7 +393,7 @@ export const ConversationHeader = memo(function ConversationHeader({
       {offlineBadge}
       <div {...stylex.props(shellStyles.pageTitle)}>
         {projectTitle && info && (
-          <HeaderReveal shown={collapsed || readOnly || finished}>
+          <HeaderReveal words shown={collapsed || readOnly || finished}>
             <span {...stylex.props(pillStyles.projectCrumb)} title={projectTitle}>
               {projectTitle}
             </span>
