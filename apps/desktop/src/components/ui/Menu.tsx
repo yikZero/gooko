@@ -229,7 +229,7 @@ export type DropdownMenuProps = {
   trigger: (props: { open: boolean; triggerProps: ComponentPropsWithRef<"button"> }) => ReactNode;
   items: MenuItem[];
   align?: "start" | "end";
-  side?: "bottom" | "top" | "right";
+  side?: "bottom" | "top";
   /** A small heading above the items. */
   title?: string;
   /** Anything above the items (a search field). */

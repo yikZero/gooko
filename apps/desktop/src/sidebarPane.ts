@@ -1,32 +1,24 @@
-// How wide the sidebar is: open between two widths, or folded to a rail of icons. Its edge is dragged, moved with the
-// arrow keys, or pressed twice for the usual width; dragged in far enough it folds, and out again it opens.
+// How wide the sidebar is, and whether it is folded away. Its edge is dragged, moved with the arrow keys, or pressed
+// twice for the usual width; dragged in far enough it folds, and back out in the same drag it opens.
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const FOLDED_KEY = "gooko.sidebar";
 const WIDTH_KEY = "gooko.sidebarWidth";
 
-export const SIDEBAR_RAIL = 52;
 export const SIDEBAR_MIN = 220;
 export const SIDEBAR_MAX = 380;
 const SIDEBAR_DEFAULT = 268;
-/** Between the rail and the narrowest open width, about halfway: where a drag folds or opens it. */
-const FOLD_AT = 140;
+/** Half the narrowest width: where a drag folds or opens it. */
+const FOLD_AT = SIDEBAR_MIN / 2;
 /** The columns glide when it folds or opens under the pointer (`motion.panel`). */
 const GLIDE_MS = 220;
 
 const clamp = (width: number) => Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(width)));
 
-/** What a drag of the edge makes of the sidebar: `from` is its width as the drag began, the rail's when folded. */
+/** What a drag of the edge makes of the sidebar: `from` is its width as the drag began. */
 export function dragSidebar(from: number, moved: number): { folded: boolean; width: number } {
   const at = from + moved;
   return { folded: at < FOLD_AT, width: clamp(at) };
-}
-
-/** What an arrow key on the edge does: past the narrowest it folds, and from the rail it opens at the width it had. */
-export function stepSidebar(now: { folded: boolean; width: number }, delta: number): { folded: boolean; width: number } {
-  if (now.folded) return { folded: delta <= 0, width: now.width };
-  if (delta < 0 && now.width <= SIDEBAR_MIN) return { folded: true, width: now.width };
-  return { folded: false, width: clamp(now.width + delta) };
 }
 
 function savedWidth(): number {
@@ -64,7 +56,7 @@ export function useSidebarPane() {
       let glide: ReturnType<typeof setTimeout> | undefined;
       setResizing(true);
       const onMove = (ev: PointerEvent) => {
-        const next = dragSidebar(before.folded ? SIDEBAR_RAIL : before.width, ev.clientX - startX);
+        const next = dragSidebar(before.width, ev.clientX - startX);
         if (next.folded !== latest.folded) {
           setPane(next);
           setGliding(true);
@@ -103,7 +95,7 @@ export function useSidebarPane() {
       open: () => save({ ...paneRef.current, folded: false }),
       toggle: () => save({ ...paneRef.current, folded: !paneRef.current.folded }),
       reset: () => save({ folded: false, width: SIDEBAR_DEFAULT }),
-      step: (delta: number) => save(stepSidebar(paneRef.current, delta)),
+      step: (delta: number) => save({ folded: false, width: clamp(paneRef.current.width + delta) }),
     }),
     [save],
   );

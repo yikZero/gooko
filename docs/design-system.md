@@ -10,9 +10,8 @@ Black and white, quiet by default: information first, color only when something 
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
 is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
 They lie flat, edge to edge: the sidebar on `colors.page`, the rest on `colors.panel`, a single hairline between them.
-The sidebar starts with search, then "For you". It folds to a 52 px rail (⌘B, or its edge dragged in): every row keeps
-its icon in its place, a tooltip names it, and a project opens a menu of its tasks. A new task starts from ⌘N, search or
-a project's "+"; it has no row of its own.
+The sidebar starts with search, then "For you". It folds away whole (⌘B, or its edge dragged in), and the page slides
+over it. A new task starts from ⌘N, search or a project's "+"; it has no row of its own.
 
 ## 2. Surfaces and shadows
 

@@ -24,9 +24,8 @@ export const shellStyles = stylex.create({
   shellFollowing: {
     transitionProperty: "none",
   },
-  /** The rail of icons (`SIDEBAR_RAIL`). */
   shellCollapsed: {
-    gridTemplateColumns: "52px minmax(0, 1fr)",
+    gridTemplateColumns: "0 minmax(0, 1fr)",
   },
   noDrag: {
     WebkitAppRegion: "no-drag",
@@ -66,9 +65,9 @@ export const shellStyles = stylex.create({
     borderBottomColor: colors.line,
     WebkitAppRegion: "drag",
   },
-  // Clear of the traffic lights, which reach past the rail.
+  // Clear of the traffic lights.
   pageHeadCollapsed: {
-    paddingLeft: 40,
+    paddingLeft: 92,
   },
   pageHeadBare: {
     borderBottomColor: "transparent",
@@ -95,7 +94,7 @@ export const shellStyles = stylex.create({
     },
   },
   pageHeadAssistantCollapsed: {
-    gridTemplateColumns: "minmax(72px, 1fr) minmax(0, auto) minmax(72px, 1fr)",
+    gridTemplateColumns: "minmax(118px, 1fr) minmax(0, auto) minmax(118px, 1fr)",
     paddingLeft: 12,
   },
   pageHeadLeft: {
@@ -105,7 +104,7 @@ export const shellStyles = stylex.create({
     minWidth: 0,
   },
   pageHeadLeftCollapsed: {
-    paddingLeft: 28,
+    paddingLeft: 80,
   },
   pageHeadRight: {
     display: "flex",

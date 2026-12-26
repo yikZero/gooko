@@ -14,13 +14,11 @@ const sideFade = stylex.keyframes({
 // - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad; aligns with macOS traffic light x = 18px)
 // - Title rail: x = 42px (18px + 16px leading slot + 8px gap) for every nav row, project, task, and "N more"
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
-// Folded to the rail (52px) nothing moves but the pictures: an icon slot at x = 18px is centered in it already.
 export const styles = stylex.create({
   side: {
     position: "relative",
     zIndex: 3,
     display: "flex",
-    flexDirection: "column",
     minWidth: 0,
     minHeight: 0,
     // The one line between the sidebar and the page.
@@ -35,62 +33,15 @@ export const styles = stylex.create({
       pointerEvents: "none",
     },
   },
-  // The traffic lights reach past the rail: the page's own ground runs on under them, so no line crosses them.
-  railTop: {
-    position: "absolute",
-    zIndex: 1,
-    top: 0,
-    left: 0,
-    right: 0,
-    // Short of the header's height, so the first row has room above it.
-    height: 40,
-    backgroundColor: colors.panel,
-    opacity: 0,
-    pointerEvents: "none",
-    transitionProperty: "opacity",
-    transitionDuration: motion.panel,
-    transitionTimingFunction: layout.ease,
+  // Folding slides the page over the sidebar: what is in it keeps its width and its place.
+  clip: { flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  content: {
+    flex: "none",
+    display: "flex",
+    flexDirection: "column",
+    width: "var(--side-w, 268px)",
+    minHeight: 0,
   },
-  railTopOn: { opacity: 1 },
-  // What a row says, gone on the rail. It stays in the page as the row's name for a screen reader.
-  words: {
-    opacity: 1,
-    transitionProperty: "opacity",
-    transitionDuration: motion.base,
-    transitionTimingFunction: "ease",
-  },
-  wordsGone: {
-    opacity: 0,
-    transitionDuration: motion.fast,
-  },
-  /** A heading's words give way to a short line, at the same height. */
-  labelLine: {
-    position: "relative",
-    "::before": {
-      content: '""',
-      position: "absolute",
-      left: 6,
-      top: "50%",
-      width: 20,
-      height: 1,
-      backgroundColor: colors.lineStrong,
-      opacity: 0,
-      transitionProperty: "opacity",
-      transitionDuration: motion.base,
-    },
-  },
-  labelLineOn: { "::before": { opacity: 1 } },
-  // A picture shrinks around the icons' center line (x = 26px).
-  face: {
-    display: "inline-flex",
-    flexShrink: 0,
-    transformOrigin: "left center",
-    transitionProperty: "transform",
-    transitionDuration: motion.panel,
-    transitionTimingFunction: layout.ease,
-  },
-  faceRail: { transform: "translateX(-4px) scale(0.75)" },
-  railScroll: { scrollbarWidth: "none" },
   // In line with the traffic lights (center y = 24px) and the page's header.
   head: {
     display: "flex",
@@ -171,7 +122,7 @@ export const styles = stylex.create({
     paddingTop: 0,
     paddingRight: 8,
     paddingBottom: 0,
-    paddingLeft: 8,
+    paddingLeft: 6,
     borderRadius: radii.sm,
     fontSize: 13,
     fontWeight: 500,
@@ -251,8 +202,6 @@ export const styles = stylex.create({
     flexDirection: "column",
     gap: 2,
   },
-  footCards: { display: "contents" },
-  footCardsGone: { display: "none" },
   foot: {
     flexShrink: 0,
     display: "flex",
@@ -396,11 +345,6 @@ export const styles = stylex.create({
     backgroundColor: colors.navAssistantSelect,
     fontWeight: 500,
   },
-  // Square around the smaller picture, in the same place.
-  navAssistantRail: {
-    height: 32,
-    marginBlock: 8,
-  },
   navLines: {
     flex: 1,
     minWidth: 0,
@@ -536,9 +480,6 @@ export const styles = stylex.create({
     backgroundColor: colors.select,
     color: colors.strong,
   },
-  // On the rail the button is the whole row, for its focus ring and its menu.
-  folderRowRail: { paddingInline: 0 },
-  folderToggleRail: { paddingInline: 8 },
   folderToggle: {
     "--icon-stroke": 1.75,
     flex: 1,
@@ -741,8 +682,6 @@ export const styles = stylex.create({
       transitionTimingFunction: "ease",
     },
   },
-  // The header above the rail is the page's.
-  resizeRail: { top: 40 },
   resizeActive: {
     "::after": { opacity: 1, transitionDelay: "0ms" },
   },
