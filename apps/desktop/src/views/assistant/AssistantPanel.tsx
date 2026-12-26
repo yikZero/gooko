@@ -1,11 +1,9 @@
-// The panel beside an assistant's chat, the person's own Gooko as any other: its routines, what it remembers, and how it
-// is set up, each changed where it stands. What is hardly ever needed is in its menu.
+// The panel beside an assistant's chat, the person's own Gooko as any other. Who it is stays at the top: its look, name
+// and model, each changed where it stands. Under it, one at a time: its routines, what it remembers, its personality.
 import * as stylex from "@stylexjs/stylex";
 import { useQuery } from "@tanstack/react-query";
 import { addTransitionType, type ComponentProps, type ReactNode, startTransition, useEffect, useRef, useState, ViewTransition } from "react";
-import { Button } from "@/components/ui/Button";
 import { AlertDialog } from "@/components/ui/Dialog";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
@@ -13,7 +11,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconCrossMedium, IconDotGrid1x3Horizontal, IconPlusMedium, IconRobot2, IconTrashCan } from "@/icons/central";
+import { IconCrossMedium, IconDotGrid1x3Horizontal, IconPencil, IconPlusMedium, IconRobot2, IconTrashCan } from "@/icons/central";
 import type { AssistantProfile } from "../../../../../src/protocol.ts";
 import type { AssistantInfo, GookoClient, ProjectInfo } from "../../client.ts";
 import { type AvatarDraft, avatarForSave } from "../../components/AvatarPicker.tsx";
@@ -22,7 +20,6 @@ import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { assistantChoices, type ModelChoices } from "../../models.ts";
 import { AssistantLookPicker } from "../AssistantLookPicker.tsx";
-import { ASSISTANT_TAB_KEY } from "../conversation/detailsPanel.ts";
 import { useRoutineList } from "../routines/useRoutineList.tsx";
 import { sessionStyles } from "../session/session.styles.ts";
 import { snapshotQuery } from "../settings/queries.ts";
@@ -39,8 +36,6 @@ export interface AssistantPanelProps {
   assistant: string | undefined;
   name: string;
   running: boolean;
-  /** Goes up when someone wants to change it, from outside this page. */
-  asked: number;
   projects: readonly ProjectInfo[];
   assistants: readonly AssistantInfo[];
   models: ModelChoices;
@@ -53,7 +48,12 @@ export interface AssistantPanelProps {
   onClose?: () => void;
 }
 
-const TABS = ["routines", "memory", "setup"] as const;
+/** Personalities being written, by conversation: another assistant or a narrower window in between loses nothing. */
+const drafts = new Map<string, string>();
+
+/** The tab it was left on, whichever assistant that was. */
+const ASSISTANT_TAB_KEY = "gooko.assistantTab";
+const TABS = ["routines", "memory", "soul"] as const;
 type AssistantTab = (typeof TABS)[number];
 const readTab = (): AssistantTab => TABS.find((tab) => tab === localStorage.getItem(ASSISTANT_TAB_KEY)) ?? "routines";
 
@@ -63,7 +63,6 @@ export function AssistantPanel({
   assistant,
   name,
   running,
-  asked,
   projects,
   assistants,
   models,
@@ -79,13 +78,12 @@ export function AssistantPanel({
   const [tab, setTab] = useState(readTab);
   const [file, setFile] = useState<string>();
   const [deleting, setDeleting] = useState(false);
-  // "Edit" elsewhere is about how it is set up.
-  const [answered, setAnswered] = useState(asked);
-  if (answered !== asked) {
-    setAnswered(asked);
-    setTab("setup");
-    setFile(undefined);
-  }
+  const [draft, setHeld] = useState(() => drafts.get(conversationId));
+  const setDraft = (next: string | undefined) => {
+    if (next === undefined) drafts.delete(conversationId);
+    else drafts.set(conversationId, next);
+    setHeld(next);
+  };
   const allPaused = useQuery(snapshotQuery(client)).data?.routinesPaused === true;
   const routines = useRoutineList({ client, projects, assistants, models, allPaused, onOpenRun, of: assistant ?? "" });
   const chooseTab = (next: AssistantTab) =>
@@ -99,55 +97,34 @@ export function AssistantPanel({
   if (tab === "routines") shown = <AssistantRoutines client={client} name={name} list={routines} allPaused={allPaused} />;
   else if (tab === "memory") shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onOpenFile={setFile} />;
   else if (profile) {
-    shown = (
-      <div {...stylex.props(styles.setup)}>
-        <Identity client={client} profile={profile} save={save} />
-        <ModelRows models={models} profile={profile} save={save} />
-        <AssistantSoul client={client} soul={profile.soul} save={(soul) => save({ soul })} />
-      </div>
-    );
-  } else if (error) {
-    shown = (
-      <EmptyState
-        bare
-        title={t("settings.loadFailed")}
-        text={error}
-        xstyle={styles.empty}
-        action={
-          <Button size="sm" variant="secondary" onClick={() => void retry()}>
-            {t("settings.retry")}
-          </Button>
-        }
-      />
-    );
-  } else shown = <SetupSkeleton label={t("chat.loading")} />;
+    shown = <AssistantSoul client={client} soul={profile.soul} draft={draft} onDraft={setDraft} save={(soul) => save({ soul })} />;
+  }
 
   return (
     <aside {...stylex.props(sessionStyles.details, styles.panel)} aria-label={t("session.details")}>
       {file !== undefined && <MemoryFileView client={client} conversationId={conversationId} path={file} onBack={() => setFile(undefined)} />}
       {/* Kept under a file being read: its place in the list is where it was. */}
       <div {...stylex.props(styles.whole, file !== undefined && styles.behind)} inert={file !== undefined || undefined}>
-        <div {...stylex.props(sessionStyles.top)}>
-          <SegmentedControl<AssistantTab>
-            variant="underline"
-            kind="tabs"
-            size="sm"
-            aria-label={t("session.details")}
-            value={tab}
-            onChange={chooseTab}
-            options={[
-              { value: "routines", label: t("routines.title"), count: routines.active.length || undefined },
-              { value: "memory", label: t("settings.memorySection") },
-              { value: "setup", label: t("assistants.setup") },
-            ]}
-            xstyle={sessionStyles.topTabs}
-          />
-          <div {...stylex.props(sessionStyles.topActions)}>
-            {tab === "routines" && (
-              <Tooltip content={t("routines.add")} side="bottom">
-                <IconButton icon={IconPlusMedium} size="sm" label={t("routines.add")} title="" onClick={() => routines.setEditor({ assistant })} />
-              </Tooltip>
-            )}
+        <header {...stylex.props(styles.head)}>
+          {profile ? (
+            <Identity client={client} profile={profile} save={save} />
+          ) : error ? (
+            <p {...stylex.props(styles.quiet, styles.names)}>
+              {error}{" "}
+              <button type="button" {...stylex.props(styles.more)} onClick={() => void retry()}>
+                {t("settings.retry")}
+              </button>
+            </p>
+          ) : (
+            <Loading label={t("chat.loading")} xstyle={styles.identity}>
+              <Skeleton width={44} height={44} radius={11} />
+              <div {...stylex.props(styles.names)}>
+                <Skeleton width={96} height={14} line />
+                <Skeleton width="70%" height={12} line />
+              </div>
+            </Loading>
+          )}
+          <span {...stylex.props(styles.headActions)}>
             <DropdownMenu
               aria-label={t("session.more")}
               align="end"
@@ -166,6 +143,36 @@ export function AssistantPanel({
             {onClose && (
               <Tooltip content={t("common.close")} shortcut="Esc" side="left">
                 <IconButton icon={IconCrossMedium} size="sm" label={t("common.close")} title="" onClick={onClose} />
+              </Tooltip>
+            )}
+          </span>
+        </header>
+        {/* Its room is there from the start: nothing under it moves when the answer comes. */}
+        <div {...stylex.props(styles.facts)}>{profile && <ModelRows models={models} profile={profile} save={save} />}</div>
+        <div {...stylex.props(sessionStyles.top)}>
+          <SegmentedControl<AssistantTab>
+            variant="underline"
+            kind="tabs"
+            size="sm"
+            aria-label={t("session.details")}
+            value={tab}
+            onChange={chooseTab}
+            options={[
+              { value: "routines", label: t("routines.title"), count: routines.active.length || undefined },
+              { value: "memory", label: t("settings.memorySection") },
+              { value: "soul", label: t("assistants.personality") },
+            ]}
+            xstyle={sessionStyles.topTabs}
+          />
+          <div {...stylex.props(sessionStyles.topActions)}>
+            {tab === "routines" && (
+              <Tooltip content={t("routines.add")} side="bottom">
+                <IconButton icon={IconPlusMedium} size="sm" label={t("routines.add")} title="" onClick={() => routines.setEditor({ assistant })} />
+              </Tooltip>
+            )}
+            {tab === "soul" && profile && draft === undefined && (
+              <Tooltip content={t("common.edit")} side="bottom">
+                <IconButton icon={IconPencil} size="sm" label={t("common.edit")} title="" onClick={() => setDraft(profile.soul.trim())} />
               </Tooltip>
             )}
           </div>
@@ -225,6 +232,7 @@ function Identity({ client, profile, save }: { client: GookoClient; profile: Ass
         conversationId={profile.conversationId}
         color={undefined}
         {...look}
+        small
       />
       <div {...stylex.props(styles.names)}>
         <InlineField
@@ -361,21 +369,5 @@ function ModelRows({ models, profile, save }: { models: ModelChoices; profile: A
         </div>
       )}
     </div>
-  );
-}
-
-function SetupSkeleton({ label }: { label: string }) {
-  return (
-    <Loading label={label} xstyle={styles.setup}>
-      <div {...stylex.props(styles.identity)}>
-        <Skeleton width={56} height={56} radius={14} />
-        <div {...stylex.props(styles.names)}>
-          <Skeleton width={96} height={16} line />
-          <Skeleton width="70%" height={12} line />
-        </div>
-      </div>
-      <Skeleton width="100%" height={72} radius={8} />
-      <Skeleton width="100%" height={120} radius={8} />
-    </Loading>
   );
 }

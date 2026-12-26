@@ -44,7 +44,7 @@ export function AssistantMemory({
   if (!data) return null;
   if (notes.length === 0 && files.length === 0) return <EmptyState bare title={t("assistants.memoryEmpty", { name })} xstyle={styles.empty} />;
   return (
-    <div {...stylex.props(styles.setup)}>
+    <div {...stylex.props(styles.groups)}>
       {notes.length > 0 && (
         <PanelSection title={t("assistants.memoryRecent")}>
           <ul {...stylex.props(styles.list)}>

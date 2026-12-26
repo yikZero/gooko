@@ -394,7 +394,6 @@ export function ConversationPage({
             assistant={specialist?.id}
             name={assistantName ?? ""}
             running={running}
-            asked={detailsAsked}
             projects={projects}
             assistants={assistants}
             models={models}

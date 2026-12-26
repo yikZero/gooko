@@ -2029,7 +2029,8 @@
   "assistants.memoryEmpty": "{name} 从对话里记住的内容会出现在这里",
   "assistants.memoryRecent": "最近记下",
   "assistants.memoryFiles": "按主题",
-  "assistants.setup": "设定",
   "assistants.all": "所有助手",
-  "routines.allPaused": "定时任务已全部暂停，可在「设置 → 定时任务」里恢复"
+  "routines.allPaused": "定时任务已全部暂停，可在「设置 → 定时任务」里恢复",
+  "assistants.personality": "性格",
+  "assistants.soulEmpty": "还没有设定性格"
 }

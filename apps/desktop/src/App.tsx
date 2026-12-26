@@ -38,7 +38,7 @@ import { useT } from "./i18n.ts";
 import { isPrimaryModifier } from "./keys.ts";
 import { mentionTargets } from "./mentions.ts";
 import { resetModels, useModels } from "./models.ts";
-import { ASSISTANT_DETAILS_KEY, ASSISTANT_TAB_KEY } from "./views/conversation/detailsPanel.ts";
+import { ASSISTANT_DETAILS_KEY } from "./views/conversation/detailsPanel.ts";
 import "./theme.ts";
 import { homeIdOf } from "./navigation.ts";
 import { syncNotificationAvatars } from "./notificationAvatars.ts";
@@ -303,7 +303,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const onOpenEditAssistant = useCallback(
     (id: string) => {
       localStorage.setItem(ASSISTANT_DETAILS_KEY, "1");
-      localStorage.setItem(ASSISTANT_TAB_KEY, "setup");
       setDetailsAsked((n) => n + 1);
       setPage({ kind: "conversation", id });
     },

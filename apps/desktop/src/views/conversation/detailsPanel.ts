@@ -6,8 +6,6 @@ import type { ConversationInfo } from "../../client.ts";
 
 /** Where an assistant's panel is remembered as open, apart from the tasks'. */
 export const ASSISTANT_DETAILS_KEY = "gooko.assistantDetails";
-/** The tab it was left on. */
-export const ASSISTANT_TAB_KEY = "gooko.assistantTab";
 
 /** The session works in a git worktree of its own: its branch, or a worktree in one of its folders. */
 export function sessionHasWorktree(info: Pick<ConversationInfo, "branch" | "workspaces"> | undefined): boolean {

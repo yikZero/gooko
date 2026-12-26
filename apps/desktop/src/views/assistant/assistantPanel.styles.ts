@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -12,13 +12,15 @@ export const panelStyles = stylex.create({
   whole: { display: "flex", flexDirection: "column", height: "100%" },
   behind: { visibility: "hidden" },
   scroll: { flex: 1, minHeight: 0 },
-  inner: { paddingTop: 12, paddingBottom: 32, paddingInline: 16 },
-  setup: { display: "flex", flexDirection: "column", gap: 24, paddingTop: 4 },
+  inner: { paddingTop: 14, paddingBottom: 32, paddingInline: 16 },
+  groups: { display: "flex", flexDirection: "column", gap: 24 },
   empty: { paddingBlock: 48 },
   quiet: { margin: 0, color: colors.muted, lineHeight: "20px" },
 
-  identity: { display: "flex", alignItems: "center", gap: 14 },
-  names: { display: "grid", flex: 1, gap: 2, minWidth: 0 },
+  head: { display: "flex", flexShrink: 0, alignItems: "flex-start", gap: 8, paddingTop: 14, paddingInline: 16 },
+  headActions: { display: "flex", flexShrink: 0, gap: 2, marginInlineStart: "auto", marginInlineEnd: -6 },
+  identity: { display: "flex", flex: 1, alignItems: "flex-start", gap: 12, minWidth: 0 },
+  names: { display: "grid", flex: 1, alignContent: "center", gap: 2, minWidth: 0, minHeight: 48 },
   // Reads as text; the wash says it can be changed. Its words stay in line with what is around it.
   inlineField: {
     display: "block",
@@ -39,23 +41,30 @@ export const panelStyles = stylex.create({
     transitionDuration: "120ms",
     "::placeholder": { color: colors.muted, opacity: 1 },
   },
-  name: { fontSize: 16, fontWeight: 600, lineHeight: "22px", color: colors.strong },
+  name: { fontSize: 14, fontWeight: 600, lineHeight: "20px", color: colors.strong },
   description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
 
-  rows: { display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", alignItems: "center", rowGap: 8, columnGap: 16 },
+  facts: { flexShrink: 0, minHeight: 56, marginBlock: 12, paddingInline: 16 },
+  rows: { display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", alignItems: "center", columnGap: 20 },
   row: { display: "contents" },
-  rowLabel: { color: colors.muted },
-  select: { minWidth: 0 },
+  rowLabel: { color: colors.muted, lineHeight: "28px" },
+  // A fact that can be changed: words and an arrow, a field only under the pointer.
+  select: {
+    justifySelf: "start",
+    width: "fit-content",
+    maxWidth: "100%",
+    marginInlineStart: -8,
+    backgroundColor: { default: "transparent", ":hover": colors.hover },
+    boxShadow: { default: "none", ":focus-visible": shadows.fieldFocus },
+  },
 
-  section: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
-  sectionHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 28 },
-  sectionTitle: { margin: 0, fontSize: 13, fontWeight: 600, color: colors.strong },
-  sectionAction: { flexShrink: 0, marginInlineEnd: -6 },
+  section: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
+  sectionTitle: { margin: 0, fontSize: 12, fontWeight: 500, lineHeight: "20px", color: colors.muted },
   // Rows light up past the text's edge, so their words stay in line with the titles.
   // The switches at their end stand in line with the fields.
   routines: { marginInlineStart: -12, marginInlineEnd: -8 },
 
-  soulActions: { display: "flex", justifyContent: "flex-end", gap: 8 },
+  soulActions: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 },
   more: {
     alignSelf: "flex-start",
     marginTop: 4,

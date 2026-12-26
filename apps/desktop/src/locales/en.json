@@ -2029,7 +2029,8 @@
   "assistants.memoryEmpty": "What {name} learns from your conversations shows here",
   "assistants.memoryRecent": "Noted recently",
   "assistants.memoryFiles": "By topic",
-  "assistants.setup": "Profile",
   "assistants.all": "All assistants",
-  "routines.allPaused": "All scheduled tasks are paused. Resume them in Settings → Schedules."
+  "routines.allPaused": "All scheduled tasks are paused. Resume them in Settings → Schedules.",
+  "assistants.personality": "Personality",
+  "assistants.soulEmpty": "No personality yet"
 }

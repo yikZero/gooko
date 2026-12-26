@@ -16,18 +16,19 @@ import { AssistantColorPicker } from "./AssistantColorPicker.tsx";
 
 type AvatarProps = ComponentProps<typeof AvatarPicker>;
 
-const SIZE = 56;
-
 export function AssistantLookPicker({
   conversationId,
   color,
   onColorChange,
+  small = false,
   ...avatar
 }: AvatarProps & {
   conversationId: string | undefined;
   color: string | undefined;
   /** Left out for a person's own Gooko, whose chat has no color of its own. */
   onColorChange?: ComponentProps<typeof AssistantColorPicker>["onChange"];
+  /** Beside a name rather than in a form: the pencil comes under the pointer. */
+  small?: boolean;
 }) {
   const t = useT();
   const { name, owner, seed, value } = avatar;
@@ -35,9 +36,9 @@ export function AssistantLookPicker({
   const label = t(onColorChange ? "assistants.look" : "avatar.label");
   return (
     <Popover.Root>
-      <Popover.Trigger aria-label={label} title={label} className={() => sx(styles.trigger)}>
-        <Avatar name={name || "A"} seed={seed} shape="square" size={SIZE} src={src} aria-hidden="true" />
-        <span {...stylex.props(styles.badge)}>
+      <Popover.Trigger aria-label={label} title={label} className={() => sx(stylex.defaultMarker(), styles.trigger, small && styles.triggerSmall)}>
+        <Avatar name={name || "A"} seed={seed} shape="square" size={small ? 44 : 56} src={src} aria-hidden="true" />
+        <span {...stylex.props(styles.badge, small && styles.badgeSmall)}>
           <Icon icon={IconPencil} size={12} />
         </span>
       </Popover.Trigger>
@@ -61,15 +62,16 @@ const styles = stylex.create({
     position: "relative",
     flex: "none",
     display: "block",
-    width: SIZE,
-    height: SIZE,
+    width: 56,
+    height: 56,
     padding: 0,
     borderWidth: 0,
-    borderRadius: SIZE / 4,
+    borderRadius: 14,
     backgroundColor: "transparent",
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: 2,
   },
+  triggerSmall: { width: 44, height: 44, borderRadius: 11 },
   badge: {
     position: "absolute",
     right: -5,
@@ -84,6 +86,13 @@ const styles = stylex.create({
     borderColor: colors.lineStrong,
     backgroundColor: colors.popover,
     color: colors.ink,
+  },
+  badgeSmall: {
+    width: 20,
+    height: 20,
+    opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1, [stylex.when.ancestor(":focus-visible")]: 1, [stylex.when.ancestor("[data-popup-open]")]: 1 },
+    transitionProperty: "opacity",
+    transitionDuration: "120ms",
   },
   // Six avatars to a row.
   popup: { width: 352, maxWidth: "calc(100vw - 16px)", padding: 14, gap: 16, overflowY: "auto" },
