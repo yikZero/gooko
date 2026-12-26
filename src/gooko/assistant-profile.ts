@@ -1,0 +1,169 @@
+// What the panel beside an assistant's conversation shows and changes: its name, look, model and personality, and what
+// it remembers. A person's own Gooko and their other assistants are kept in different places; the apps ask here for
+// either by its conversation and need not know.
+
+import { readFileSync, statSync } from "node:fs";
+import { basename, join, relative, sep } from "node:path";
+import { assistantSlugFromId, memoryFiles, readAssistant, type SaveAssistantInput } from "../assistant.ts";
+import { withTint } from "../avatar-hue.ts";
+import { resolveAvatarInput } from "../avatar-store.ts";
+import { clientError } from "../client-errors.ts";
+import type { ConversationHost } from "../conversations.ts";
+import type { GookoHome } from "../home.ts";
+import { chunkMarkdown } from "../memory/search-index.ts";
+import type { AssistantInfo, AssistantMemory, AssistantMemoryFile, AssistantProfile, MemoryNote } from "../protocol.ts";
+import { settingsFor } from "../settings.ts";
+import { noteBlocks, notesPath, sourceSeqs, withoutSourceMarks } from "../shared/memory-notes.ts";
+import type { ConversationRow, Store } from "../store.ts";
+import { identitySaved } from "./dialog-access.ts";
+import { gookoIdentityRequest, readIdentity, readSoul } from "./identity.ts";
+
+interface ProfileContext {
+  readonly home: GookoHome;
+  readonly store: Store;
+  readonly host: Pick<ConversationHost, "listChanged" | "recycle">;
+  readonly saveAssistant: (input: SaveAssistantInput) => Promise<AssistantInfo>;
+  /** Saves what the person's own Gooko runs on, among their settings. */
+  readonly saveMainModel: (patch: Readonly<Record<string, string>>) => Promise<void>;
+}
+
+/** The most notes sent, the newest. */
+const NOTES_SHOWN = 50;
+
+/** The long-term conversation `id`, a person's own Gooko or one of their assistants. */
+function longTermRow(store: Store, id: string): ConversationRow {
+  const row = store.conversation(id);
+  if (!row || (row.kind !== "main" && row.kind !== "assistant")) throw clientError("This conversation has no assistant of its own", "这个对话没有对应的助手");
+  return row;
+}
+
+function specialistOf(home: GookoHome, row: ConversationRow): AssistantInfo {
+  const found = readAssistant(home, row.userId, assistantSlugFromId(row.id) ?? "");
+  if (!found) throw clientError("This assistant was deleted", "这个助手已被删除");
+  return found;
+}
+
+export function assistantProfile({ home, store }: Pick<ProfileContext, "home" | "store">, conversation: string): AssistantProfile {
+  const row = longTermRow(store, conversation);
+  if (row.kind === "main") {
+    const settings = settingsFor(home, row.userId);
+    return {
+      conversationId: row.id,
+      ...readIdentity(home, row.userId),
+      soul: readSoul(home, row.userId),
+      model: settings.mainModel ?? "",
+      thinking: settings.mainThinkingLevel ?? "",
+    };
+  }
+  const { id, name, description, soul, avatar, color, tint, model, thinking } = withTint(home, specialistOf(home, row));
+  return {
+    conversationId: row.id,
+    assistant: id,
+    name,
+    description,
+    soul,
+    ...(avatar ? { avatar } : {}),
+    ...(color ? { color } : {}),
+    ...(tint ? { tint } : {}),
+    model: model ?? "",
+    thinking: thinking ?? "",
+  };
+}
+
+/** Saves the fields given, leaves the others as they are, and answers with the whole. */
+export async function saveAssistantProfile(ctx: ProfileContext, conversation: string, params: Readonly<Record<string, unknown>>): Promise<AssistantProfile> {
+  const { home, store } = ctx;
+  const row = longTermRow(store, conversation);
+  const text = (key: string) => {
+    const value = params[key];
+    if (value !== undefined && typeof value !== "string") throw new Error(`${key} must be a string`);
+    return value;
+  };
+  const [name, soul, model, thinking] = [text("name"), text("soul"), text("model"), text("thinking")];
+  if (row.kind === "main") {
+    if (name !== undefined || soul !== undefined || params.avatar !== undefined) {
+      const change = { op: "save", name, soul, avatar: params.avatar };
+      await gookoIdentityRequest(home, store, row.userId, change, identitySaved(store, ctx.host, row.userId));
+    }
+    if (model !== undefined || thinking !== undefined) {
+      await ctx.saveMainModel({
+        ...(model !== undefined ? { mainModel: model } : {}),
+        ...(thinking !== undefined ? { mainThinkingLevel: thinking } : {}),
+      });
+    }
+  } else {
+    const current = specialistOf(home, row);
+    await ctx.saveAssistant({
+      id: current.id,
+      name: name ?? current.name,
+      description: text("description"),
+      soul,
+      avatar: await resolveAvatarInput(home, store, row.userId, params.avatar, "assistant", { allowHostPath: false }),
+      color: params.color === null ? null : text("color"),
+      model,
+      thinking,
+      userId: row.userId,
+    });
+  }
+  return assistantProfile(ctx, conversation);
+}
+
+/** The notes taken from conversations and not yet sorted into a file, newest first. */
+function recentNotes(dir: string): MemoryNote[] {
+  let lines: string[];
+  try {
+    lines = readFileSync(notesPath(dir), "utf8").split("\n");
+  } catch {
+    return [];
+  }
+  const dayAbove = (at: number) => {
+    for (let i = at; i >= 0; i--) {
+      const day = /^#+\s+(\d{4}-\d{2}-\d{2})\b/.exec(lines[i]!)?.[1];
+      if (day) return day;
+    }
+    return undefined;
+  };
+  const notes = noteBlocks(lines).map((note): MemoryNote => {
+    const [, own, words] = /^\s*(?:- )?(?:(\d{4}-\d{2}-\d{2})[\s:：]+)?([\s\S]*)$/.exec(withoutSourceMarks(note.text))!;
+    const day = own ?? dayAbove(note.lines[0]!);
+    const seq = sourceSeqs(note.text).at(-1);
+    return { text: words!.trim(), ...(day ? { day } : {}), ...(seq ? { seq } : {}) };
+  });
+  return notes.reverse().slice(0, NOTES_SHOWN);
+}
+
+const read = (file: string) => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+};
+
+/** What an assistant remembers: the newest notes, and the files they are sorted into, the last changed first. */
+export function assistantMemory({ store }: Pick<ProfileContext, "store">, conversation: string): AssistantMemory {
+  const dir = longTermRow(store, conversation).cwd;
+  const files = memoryFiles(dir)
+    .filter((file) => file !== notesPath(dir))
+    .flatMap((file) => {
+      const text = read(file);
+      if (text === undefined) return [];
+      const { title, chunks } = chunkMarkdown(text);
+      const path = relative(join(dir, "memory"), file).split(sep).join("/");
+      return [
+        { path, title: title || basename(file, ".md"), items: chunks.filter((chunk) => !chunk.history).length, updatedAt: Math.round(statSync(file).mtimeMs) },
+      ];
+    });
+  return { notes: recentNotes(dir), files: files.sort((a, b) => b.updatedAt - a.updatedAt || a.path.localeCompare(b.path)) };
+}
+
+/** One memory file as the person reads it: without its title, and without the numbers of the messages it rests on. */
+export function assistantMemoryFile({ store }: Pick<ProfileContext, "store">, conversation: string, path: string): AssistantMemoryFile {
+  const dir = longTermRow(store, conversation).cwd;
+  // Only a file that is listed: the path comes from an app.
+  const file = memoryFiles(dir).find((known) => relative(join(dir, "memory"), known).split(sep).join("/") === path);
+  const text = file && read(file);
+  if (!file || text === undefined) throw clientError("This memory was moved or merged. Refresh to see it.", "这条记忆已移动或合并，刷新后查看");
+  const { title } = chunkMarkdown(text);
+  return { path, title: title || basename(file, ".md"), text: withoutSourceMarks(title ? text.replace(/^#\s+.*\n?/m, "") : text).trim() };
+}

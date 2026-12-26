@@ -12,13 +12,12 @@ import { REFUSALS } from "./command-refusals.ts";
 import type { ConversationHost } from "./conversations.ts";
 import { handleFilesHttpRequest } from "./files/http.ts";
 import { MAX_MESSAGE_FILES, MAX_UPLOAD_BYTES } from "./files/types.ts";
-import { renewOtherGookos } from "./gooko/dialog-access.ts";
+import { identitySaved } from "./gooko/dialog-access.ts";
 import { gookoIdentityRequest } from "./gooko/identity.ts";
 import type { Gooko } from "./gooko.ts";
 import { hostDisplayName } from "./hostname.ts";
 import { handleMembers } from "./members.ts";
 import { isLocalConnection, isLoopbackBind, pairingUrls, reachableLanAddresses } from "./pairing.ts";
-import { mainOf } from "./people.ts";
 import type {
   ClientContext,
   ClientMessage,
@@ -607,12 +606,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
               gooko_identity: homeRoot
                 ? () => {
                     const userId = client.userId;
-                    return gookoIdentityRequest({ root: homeRoot }, options.store, userId, params, (saved) => {
-                      options.store.setTitle(mainOf(userId), saved.name);
-                      options.host.listChanged();
-                      if (saved.relaunch) void options.host.recycle(mainOf(userId)).catch(() => undefined);
-                      if (saved.renamed) renewOtherGookos(options.store, userId, (id) => options.host.recycle(id));
-                    });
+                    return gookoIdentityRequest({ root: homeRoot }, options.store, userId, params, identitySaved(options.store, options.host, userId));
                   }
                 : undefined,
               members: async () => {

@@ -53,9 +53,10 @@ import { handleTaskRequest } from "../tasks/requests.ts";
 import type { Tasks } from "../tasks/tasks.ts";
 import { handleSecretRequest } from "../vault/requests.ts";
 import type { SecretVault } from "../vault/secrets.ts";
+import { assistantMemory, assistantMemoryFile, assistantProfile, saveAssistantProfile } from "./assistant-profile.ts";
 import type { FirstModel } from "./first-model.ts";
 import { type CreateSession, makeParamHelpers, unknownRequest } from "./helpers.ts";
-import { handleSettingsRequest } from "./settings-requests.ts";
+import { handleSettingsRequest, saveSettingsRequest } from "./settings-requests.ts";
 import { handleSkillRequest } from "./skill-requests.ts";
 
 export interface GookoRequestContext {
@@ -169,6 +170,14 @@ async function handleCoreRequest(ctx: GookoRequestContext, method: MethodsIn<"co
         userId: client.userId,
       });
       return { assistant: withTint(ctx.home, assistant) };
+    }
+    case "assistant_profile":
+      return assistantProfile(ctx, need("conversation"));
+    case "save_assistant_profile":
+      return await saveAssistantProfile({ ...ctx, saveMainModel: (patch) => saveSettingsRequest(ctx, patch, client) }, need("conversation"), params);
+    case "assistant_memory": {
+      const file = str("file");
+      return file ? assistantMemoryFile(ctx, need("conversation"), file) : assistantMemory(ctx, need("conversation"));
     }
     case "delete_assistant": {
       await ctx.deleteAssistant(client.userId, need("id"));
