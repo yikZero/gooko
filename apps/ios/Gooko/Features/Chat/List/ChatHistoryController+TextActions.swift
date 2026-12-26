@@ -47,10 +47,6 @@ extension ChatHistoryController {
             let actions = textActions(
                 text, copying: { row.readableText ?? text }, quoting: row.quotableText ?? text, of: row, press?.target)
             children.append(UIMenu(options: .displayInline, preferredElementSize: .medium, children: actions))
-            // Only where it would differ: a reply written in Markdown.
-            if let markdown = row.markdownText, let drawn, drawn.wholeText != markdown {
-                children.append(copyAction(L10n.t("chat.context.copyMarkdown"), symbol: "number") { markdown })
-            }
         }
         let steps = row.stepsMenu(expanded: expanded) { [weak self] in self?.showSteps(of: row) }
         if let steps { children.append(steps) }
