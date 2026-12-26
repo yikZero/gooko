@@ -5,7 +5,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
-import { IconArrowUp, IconCheckCircle2, IconFolderAddRight, IconInbox, IconPencil } from "@/icons/central";
+import { IconArrowUp, IconBubble3, IconCheckCircle2, IconClock, IconFolderAddRight, IconInbox, IconMagnifyingGlass } from "@/icons/central";
 import { DEFAULT_GOOKO, type GookoIdentityValue } from "../../components/GookoIdentity.tsx";
 import { type PlainMessageKey, useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -34,24 +34,19 @@ export function WorkspacePreview({ state }: { state: SetupProgress }) {
   return (
     <div inert aria-hidden="true" {...stylex.props(styles.stage)}>
       <div {...stylex.props(styles.window)}>
+        <span {...stylex.props(styles.lights)}>
+          <span {...stylex.props(styles.light)} />
+          <span {...stylex.props(styles.light)} />
+          <span {...stylex.props(styles.light)} />
+        </span>
+        <span {...stylex.props(styles.rail)}>
+          {[IconBubble3, IconInbox, IconClock, IconMagnifyingGlass].map((icon, i) => (
+            <span key={icon.name} {...stylex.props(styles.railItem, i === 0 && styles.railCurrent)}>
+              <Icon icon={icon} />
+            </span>
+          ))}
+        </span>
         <div {...stylex.props(styles.sidebar)}>
-          <span {...stylex.props(styles.lights)}>
-            <span {...stylex.props(styles.light)} />
-            <span {...stylex.props(styles.light)} />
-            <span {...stylex.props(styles.light)} />
-          </span>
-          <span {...stylex.props(styles.navRow)}>
-            <span {...stylex.props(styles.slot)}>
-              <Icon icon={IconInbox} />
-            </span>
-            {t("nav.inbox")}
-          </span>
-          <span {...stylex.props(styles.navRow)}>
-            <span {...stylex.props(styles.slot)}>
-              <Icon icon={IconPencil} />
-            </span>
-            {t("tasks.new")}
-          </span>
           <span {...stylex.props(styles.navTitle)}>{t("nav.assistant")}</span>
           <span {...stylex.props(styles.assistant)}>
             <Avatar name={gooko.name} seed="gooko" shape="square" size={20} src={gooko.src} xstyle={[styles.avatar, !awake && styles.asleep]} />

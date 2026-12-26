@@ -317,6 +317,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   }, []);
   const onCollapseSidebar = useCallback(() => setSidebar(true), [setSidebar]);
   const onExpandSidebar = useCallback(() => setSidebar(false), [setSidebar]);
+  const onChats = useCallback(() => setPage(pageHistory.lastConversation() ?? { kind: "conversation", id: homeId }), [setPage, pageHistory, homeId]);
   const onOpenCommand = useCallback(() => setCommandOpen(true), []);
   const onCloseCommand = useCallback(() => setCommandOpen(false), []);
   const onOpenAddProject = useCallback(() => setAddProjectOpen(true), []);
@@ -342,7 +343,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     void stopConversation(client, id);
   }, []);
   const taskActions = useTaskActions(client);
-  // "New task": the one dialog a task starts from (⌘N, the sidebar's first row, a project's "+", selected text, ⌘K).
+  // "New task": the one dialog a task starts from (⌘N, a project's "+", selected text, ⌘K).
   const [newTask, setNewTask] = useState<NewTaskSeed | null>(null);
   const [newTaskMounted, setNewTaskMounted] = useState(false);
   if (newTask && !newTaskMounted) setNewTaskMounted(true);
@@ -508,6 +509,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         onPage={setPage}
         onBackFromSettings={backFromSettings}
         onCollapse={onCollapseSidebar}
+        onChats={onChats}
         onOpenCommand={onOpenCommand}
         onEditAssistant={onOpenEditAssistant}
         onAddProject={onOpenAddProject}

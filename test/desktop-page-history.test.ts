@@ -29,3 +29,15 @@ test("neither Settings nor back and forward go to a conversation that was delete
   assert.deepEqual(pages.leaveSettings(), HOME);
   assert.deepEqual([pages.step(-1), pages.step(-1), pages.step(-1)], [GENERAL, HOME, undefined]);
 });
+
+test("the conversations icon goes back to the one open last, not to a page between or to one that was deleted", () => {
+  const pages = new PageHistory({ kind: "conversation", id: "" });
+  assert.equal(pages.lastConversation(), undefined, "nothing was open yet: the page before the list arrived has no id");
+  pages.visit(HOME);
+  pages.visit(TASK);
+  pages.visit({ kind: "tasks" });
+  pages.visit(MODELS);
+  assert.deepEqual(pages.lastConversation(), TASK);
+  pages.forget("s1", "main");
+  assert.deepEqual(pages.lastConversation(), HOME);
+});

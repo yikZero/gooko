@@ -24,6 +24,7 @@ export const previewStyles = stylex.create({
   },
   // Wider than the stage: it runs off the right by 72 px, and `chat` keeps what it says inside.
   window: {
+    position: "relative",
     display: "flex",
     flexShrink: 0,
     height: "60%",
@@ -43,10 +44,27 @@ export const previewStyles = stylex.create({
     flexDirection: "column",
     flexShrink: 0,
     gap: 2,
-    width: 184,
-    padding: 12,
+    width: 172,
+    paddingTop: 26,
+    paddingBottom: 12,
+    paddingInline: 8,
   },
-  lights: { display: "flex", gap: 6, paddingTop: 4, paddingBottom: 14, paddingInline: 6 },
+  // The column of icons, its line starting under the title bar (SidebarRail).
+  rail: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    flexShrink: 0,
+    gap: 2,
+    width: 40,
+    marginTop: 40,
+    borderInlineEndWidth: 1,
+    borderInlineEndStyle: "solid",
+    borderInlineEndColor: colors.line,
+  },
+  railItem: { display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: radii.sm, color: colors.muted },
+  railCurrent: { backgroundColor: colors.select, color: colors.strong },
+  lights: { position: "absolute", top: 16, insetInlineStart: 14, display: "flex", gap: 6 },
   light: { width: 9, height: 9, borderRadius: "50%", backgroundColor: colors.chipHover },
   // Icons and the face stand in slots of one width, so every name starts at the same place.
   slot: { display: "grid", flexShrink: 0, placeItems: "center", width: 20, height: 20 },

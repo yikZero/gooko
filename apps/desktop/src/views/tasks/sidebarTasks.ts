@@ -6,7 +6,7 @@ import { waitsOnPerson } from "../../../../../src/shared/task-view.ts";
 
 /**
  * The mark before a task's title: a dot (it has stopped on the person; there is something to look at; done), a spinner,
- * or none. `waiting` is the one in color, so it is kept for the tasks the number beside "For you" counts (`taskCountsOf`).
+ * or none. `waiting` is the one in color, so it is kept for the tasks the dot on "For you" stands for (`taskCountsOf`).
  */
 export type TaskMarkKind = "waiting" | "running" | "news" | "none" | "done";
 

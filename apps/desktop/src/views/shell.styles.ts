@@ -7,7 +7,8 @@ const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 export const shellStyles = stylex.create({
   shell: {
     display: "grid",
-    gridTemplateColumns: "var(--side-w, 268px) minmax(0, 1fr)",
+    // --side-w is the list's; the icons beside it are always as wide.
+    gridTemplateColumns: `calc(${layout.railWidth} + var(--side-w, 268px)) minmax(0, 1fr)`,
     height: "100%",
     transitionProperty: {
       default: "grid-template-columns",

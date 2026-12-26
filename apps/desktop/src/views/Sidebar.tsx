@@ -1,5 +1,5 @@
-// The sidebar: compact titlebar, recessed search + new-task bar, pinned Linear-style Inbox row,
-// the assistants (SidebarAssistants.tsx), and a pure unbroken Projects tree (SidebarTasks.tsx).
+// The sidebar: under its title bar the column of icons (SidebarRail.tsx) and, beside it, the assistants
+// (SidebarAssistants.tsx) and the projects with their tasks (SidebarTasks.tsx), or the settings pages.
 
 import * as stylex from "@stylexjs/stylex";
 import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
@@ -9,14 +9,12 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
-import { searchHoverMarker } from "@/theme/markers.stylex";
+import { IconFolderAddRight, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
 import type { TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
 import type { AssistantInfo, ConnectionStatus, ConversationInfo, ProjectInfo } from "../client.ts";
 import { useDraftRevision } from "../drafts.ts";
 import { connectionStatusKey, connectionTone } from "../format.ts";
 import { useT } from "../i18n.ts";
-import { Icon } from "../icon.tsx";
 import type { Page, SettingsSection } from "../navigation.ts";
 import { projectSectionId } from "../navigation.ts";
 import type { ServerCompat } from "../protocolCompat.ts";
@@ -27,6 +25,7 @@ export { type Page, projectSectionId, type SettingsSection };
 
 import { styles } from "./Sidebar.styles.ts";
 import { SidebarAssistants } from "./SidebarAssistants.tsx";
+import { SidebarRail } from "./SidebarRail.tsx";
 import { SidebarTasks } from "./SidebarTasks.tsx";
 import { SettingsSidebarNav } from "./settings/SettingsSidebarNav.tsx";
 import { projectMenuItems, type TaskMenuHandlers, taskMenuItems } from "./tasks/sidebarMenus.ts";
@@ -78,6 +77,8 @@ export interface SidebarProps {
   onPage: (page: Page) => void;
   onBackFromSettings: () => void;
   onCollapse: () => void;
+  /** Back to the conversation that was open last. */
+  onChats: () => void;
   onOpenCommand: () => void;
   onEditAssistant: (id: string) => void;
   onAddProject: () => void;
@@ -90,7 +91,7 @@ export interface SidebarProps {
   onResizeStep: (delta: number) => void;
   /** The pointer (or focus) rests on a conversation: load it ahead of the click. */
   onPrefetch?: (id: string) => void;
-  /** The getting-started guide, at the foot above Settings. */
+  /** The getting-started guide, at the foot of the list. */
   guide?: ReactNode;
 }
 
@@ -118,6 +119,7 @@ export const Sidebar = memo(function Sidebar({
   onPage,
   onBackFromSettings,
   onCollapse,
+  onChats,
   onOpenCommand,
   onEditAssistant,
   onAddProject,
@@ -244,15 +246,6 @@ export const Sidebar = memo(function Sidebar({
     ],
   );
 
-  // "For you" has one number: what is stopped on the person. New replies have their dots below; the tooltip counts them.
-  const onInbox = page.kind === "tasks";
-  const inboxCounts = [
-    taskCounts.waiting > 0 && t("nav.inboxWaiting", { count: taskCounts.waiting }),
-    taskCounts.news > 0 && t("nav.inboxNews", { count: taskCounts.news }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
   const connectionLabel = t(connectionStatusKey(status));
   const connBadge =
     status === "connected" ? null : (
@@ -274,133 +267,87 @@ export const Sidebar = memo(function Sidebar({
       aria-hidden={sidebarCollapsed || undefined}
     >
       <div data-drag-region="" {...stylex.props(styles.head)}>
-        {!isSettings && (
-          <Tooltip content={t("nav.search")} shortcut="⌘K" side="bottom">
-            <IconButton icon={IconMagnifyingGlass} label={t("nav.search")} title="" xstyle={styles.noDrag} onClick={onOpenCommand} />
-          </Tooltip>
-        )}
         <Tooltip content={t("nav.collapse")} shortcut="⌘B" side="bottom">
           <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.collapse")} title="" xstyle={styles.noDrag} onClick={onCollapse} />
         </Tooltip>
       </div>
-      {!isSettings && (
-        <div {...stylex.props(styles.inboxWrap)}>
-          <Tooltip content={inboxCounts} side="right" disabled={!inboxCounts}>
-            <button
-              type="button"
-              data-shot="nav-inbox"
-              {...stylex.props(styles.navItem, onInbox && styles.navItemCurrent)}
-              aria-current={onInbox ? "page" : undefined}
-              aria-description={inboxCounts || undefined}
-              onClick={() => onPage({ kind: "tasks" })}
+      <div {...stylex.props(styles.body)}>
+        <SidebarRail page={page} taskCounts={taskCounts} onPage={onPage} onChats={onChats} onOpenCommand={onOpenCommand} />
+        <div {...stylex.props(styles.column)}>
+          {isSettings ? (
+            <ViewTransition
+              key="settings"
+              default="none"
+              enter={{ "settings-enter": "vt-fade", default: "none" }}
+              exit={{ "settings-exit": "vt-fade", default: "none" }}
             >
-              <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-                <Icon icon={IconInbox} className={stylex.props(styles.navItemIcon, onInbox && styles.navItemIconCurrent).className} />
-              </span>
-              <span {...stylex.props(styles.navTitle)}>{t("nav.inbox")}</span>
-              {taskCounts.waiting > 0 && (
-                <span aria-hidden="true" {...stylex.props(styles.inboxCount)}>
-                  {taskCounts.waiting}
-                </span>
-              )}
-            </button>
-          </Tooltip>
-          <button type="button" data-shot="nav-new" {...stylex.props(styles.navItem, searchHoverMarker)} onClick={() => onNewTask()}>
-            <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-              <Icon icon={IconPencil} className={stylex.props(styles.navItemIcon).className} />
-            </span>
-            <span {...stylex.props(styles.navTitle)}>{t("tasks.new")}</span>
-            <span {...stylex.props(styles.rowShortcut)} aria-hidden="true">
-              ⌘N
-            </span>
-          </button>
-        </div>
-      )}
-      {isSettings ? (
-        <ViewTransition
-          key="settings"
-          default="none"
-          enter={{ "settings-enter": "vt-fade", default: "none" }}
-          exit={{ "settings-exit": "vt-fade", default: "none" }}
-        >
-          <SettingsSidebarNav section={page.section} onBack={onBackFromSettings} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />
-        </ViewTransition>
-      ) : (
-        <ViewTransition
-          key="main"
-          default="none"
-          enter={{ "settings-exit": "vt-fade", default: "none" }}
-          exit={{ "settings-enter": "vt-fade", default: "none" }}
-        >
-          <ContextMenu aria-label="Gooko" items={buildContextItems}>
-            <nav
+              <SettingsSidebarNav section={page.section} onBack={onBackFromSettings} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />
+            </ViewTransition>
+          ) : (
+            <ViewTransition
               key="main"
-              {...stylex.props(styles.mainPane)}
-              aria-label="Gooko"
-              onPointerOver={(e) => prefetchFrom(e.target)}
-              onPointerLeave={() => prefetchFrom(null)}
-              onFocus={(e) => prefetchFrom(e.target)}
-              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
+              default="none"
+              enter={{ "settings-exit": "vt-fade", default: "none" }}
+              exit={{ "settings-enter": "vt-fade", default: "none" }}
             >
-              <ScrollArea fade xstyle={styles.listScroll}>
-                <div {...stylex.props(styles.list)}>
-                  <SidebarAssistants
-                    conversations={conversations}
-                    assistants={assistants}
-                    selected={selected}
-                    folded={collapsed}
-                    onFold={toggle}
-                    onPage={onPage}
-                  />
-                  <SidebarTasks
-                    page={page}
-                    tasks={tasks}
-                    conversations={conversations}
-                    projects={projects}
-                    assistants={assistants}
-                    homeId={homeId}
-                    menu={taskMenu}
-                    onPage={onPage}
-                    folded={collapsed}
-                    onFold={toggle}
-                    finishing={finishing}
-                    onNewTask={onNewTask}
-                    onAddProject={onAddProject}
-                    onEditProject={onEditProject}
-                  />
-                </div>
-              </ScrollArea>
-            </nav>
-          </ContextMenu>
-        </ViewTransition>
-      )}
-      {!isSettings && (
-        <div {...stylex.props(styles.foot)}>
-          <ServerCompatBanner compat={compat} owner={showMembers === true} />
-          <UpdateBanner onOpenNotes={() => onPage({ kind: "settings", section: "about" })} />
-          {guide}
-          <div {...stylex.props(styles.footRow)}>
-            <button
-              type="button"
-              data-shot="nav-settings"
-              {...stylex.props(styles.navItem, styles.footSettings)}
-              onClick={() => onPage({ kind: "settings", section: "general" })}
-            >
-              <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-                <Icon icon={IconSettingsGear2} className={stylex.props(styles.navItemIcon).className} />
-              </span>
-              <span {...stylex.props(styles.navTitle)}>{t("nav.settings")}</span>
-            </button>
-            {connBadge && (
-              <Tooltip content={connectionLabel} side="top">
-                <button type="button" {...stylex.props(styles.footStatus)} onClick={() => onPage({ kind: "settings", section: "devices" })}>
-                  {connBadge}
-                </button>
-              </Tooltip>
-            )}
-          </div>
+              <ContextMenu aria-label="Gooko" items={buildContextItems}>
+                <nav
+                  key="main"
+                  {...stylex.props(styles.mainPane)}
+                  aria-label="Gooko"
+                  onPointerOver={(e) => prefetchFrom(e.target)}
+                  onPointerLeave={() => prefetchFrom(null)}
+                  onFocus={(e) => prefetchFrom(e.target)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
+                >
+                  <ScrollArea fade xstyle={styles.listScroll}>
+                    <div {...stylex.props(styles.list)}>
+                      <SidebarAssistants
+                        conversations={conversations}
+                        assistants={assistants}
+                        selected={selected}
+                        folded={collapsed}
+                        onFold={toggle}
+                        onPage={onPage}
+                      />
+                      <SidebarTasks
+                        page={page}
+                        tasks={tasks}
+                        conversations={conversations}
+                        projects={projects}
+                        assistants={assistants}
+                        homeId={homeId}
+                        menu={taskMenu}
+                        onPage={onPage}
+                        folded={collapsed}
+                        onFold={toggle}
+                        finishing={finishing}
+                        onNewTask={onNewTask}
+                        onAddProject={onAddProject}
+                        onEditProject={onEditProject}
+                      />
+                    </div>
+                  </ScrollArea>
+                </nav>
+              </ContextMenu>
+            </ViewTransition>
+          )}
+          {!isSettings && (
+            <div {...stylex.props(styles.foot)}>
+              <ServerCompatBanner compat={compat} owner={showMembers === true} />
+              <UpdateBanner onOpenNotes={() => onPage({ kind: "settings", section: "about" })} />
+              {guide}
+              {connBadge && (
+                <Tooltip content={connectionLabel} side="top">
+                  <button type="button" {...stylex.props(styles.footStatus)} onClick={() => onPage({ kind: "settings", section: "devices" })}>
+                    {connBadge}
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
         </div>
-      )}
+      </div>
       <hr
         {...stylex.props(styles.resize, resizing && styles.resizeActive)}
         aria-orientation="vertical"

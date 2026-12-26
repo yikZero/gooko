@@ -109,6 +109,8 @@
   "onboarding.remoteHintDownload": "下载 Mac 版",
   "onboarding.remoteHintInstall": "安装 Linux 服务端",
   "onboarding.remoteCliTitle": "如何获取配对码",
+  "nav.main": "主导航",
+  "nav.chats": "对话",
   "nav.inbox": "待处理",
   "nav.assistant": "助手",
   "nav.projects": "项目",

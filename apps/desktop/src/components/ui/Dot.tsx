@@ -16,7 +16,7 @@ export function Dot({ tone, xstyle }: { tone: DotTone; xstyle?: XStyle }) {
 
 /**
  * A picture (an avatar, a folder) with a dot on its top right corner. The picture is cut away around the dot, so it stands
- * clear on any background without knowing its color. `icon`: a 16 px icon instead of an avatar.
+ * clear on any background without knowing its color. `icon`: an icon instead of an avatar.
  */
 export function WithDot({ tone, icon, children }: { tone?: DotTone; icon?: boolean; children: ReactNode }) {
   return (

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { folderHoverMarker, searchHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
+import { folderHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
 import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
@@ -9,9 +9,9 @@ const sideFade = stylex.keyframes({
   to: { opacity: 1 },
 });
 
-// Vertical rails across the entire sidebar:
+// Lines things stand on in the list, measured from its own left edge (the icons beside it are layout.railWidth more):
 // - Outer horizontal inset: 10px on both sides
-// - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad; aligns with macOS traffic light x = 18px)
+// - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad)
 // - Title rail: x = 42px (18px + 16px leading slot + 8px gap) for every nav row, project, task, and "N more"
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
 export const styles = stylex.create({
@@ -31,13 +31,12 @@ export const styles = stylex.create({
     opacity: 0,
     pointerEvents: "none",
   },
-  // As tall as the page's header, so its icons sit level with it and with the traffic lights (TRAFFIC_LIGHT_POS in
+  // As tall as the page's header, so its button sits level with it and with the traffic lights (TRAFFIC_LIGHT_POS in
   // electron/main-runtime.ts).
   head: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
-    gap: 2,
     height: layout.headHeight,
     paddingTop: 0,
     paddingRight: 12,
@@ -45,6 +44,19 @@ export const styles = stylex.create({
     paddingLeft: 78,
     flexShrink: 0,
     WebkitAppRegion: "drag",
+  },
+  body: {
+    flex: 1,
+    display: "flex",
+    minHeight: 0,
+  },
+  // Beside the icons: the list, or the settings pages.
+  column: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
   },
   noDrag: {
     WebkitAppRegion: "no-drag",
@@ -55,49 +67,6 @@ export const styles = stylex.create({
     height: 16,
     display: "grid",
     placeItems: "center",
-  },
-  // Whisper-quiet shortcut keycap revealed only on hover or keyboard focus.
-  rowShortcut: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    height: 18,
-    paddingInline: 5,
-    borderRadius: radii.xs,
-    backgroundColor: colors.kbdFill,
-    boxShadow: `inset 0 0 0 0.5px ${colors.kbdEdge}`,
-    fontSize: 11,
-    fontFamily: "var(--mono)",
-    color: colors.muted,
-    letterSpacing: "0.02em",
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover", searchHoverMarker)]: 1,
-      [stylex.when.ancestor(":focus-visible", searchHoverMarker)]: 1,
-    },
-    transitionProperty: "opacity",
-    transitionDuration: motion.fast,
-    transitionTimingFunction: "ease",
-  },
-  // Pinned top nav entries (Inbox + New task): borderless, quiet, zero competing boxes.
-  inboxWrap: {
-    flexShrink: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: 1,
-    paddingTop: 0,
-    paddingRight: 10,
-    paddingBottom: 10,
-    paddingLeft: 10,
-  },
-  inboxCount: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    fontSize: 12,
-    fontWeight: 400,
-    color: colors.muted,
-    fontVariantNumeric: "tabular-nums",
   },
   back: {
     flexShrink: 0,
@@ -178,9 +147,10 @@ export const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    paddingTop: 6,
+    // Often there is nothing to say here.
+    paddingTop: { default: 6, ":empty": 0 },
     paddingRight: 10,
-    paddingBottom: 10,
+    paddingBottom: { default: 10, ":empty": 0 },
     paddingLeft: 10,
   },
   label: {
@@ -513,21 +483,11 @@ export const styles = stylex.create({
     gap: 1,
     paddingTop: 1,
   },
-  // Flex footer row so the connection badge never overlaps the Settings label on narrow widths.
-  footRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    minWidth: 0,
-  },
-  footSettings: {
-    flex: 1,
-    minWidth: 0,
-  },
   footStatus: {
-    flexShrink: 0,
     display: "inline-flex",
-    maxWidth: "52%",
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    marginLeft: 8,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,

@@ -32,9 +32,9 @@ for theme in light dark; do
   for lang in zh-CN en; do
     run "localStorage.setItem('gooko.theme','$theme'); localStorage.setItem('gooko.language','$lang'); location.reload(); 'ok'" 3
     shot "gooko-$theme-$lang"
-    run "document.querySelector('[data-shot=\"nav-new\"]')?.click(); 'ok'"
+    run "window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', metaKey: true })); 'ok'"
     shot "new-$theme-$lang"
-    run "document.querySelector('[data-shot=\"nav-session\"]')?.click(); 'ok'"
+    run "document.querySelector('[data-shot=\"nav-task\"]')?.click(); 'ok'"
     shot "session-$theme-$lang"
     run "document.querySelector('[data-shot=\"nav-settings\"]')?.click(); 'ok'"
     shot "settings-$theme-$lang"

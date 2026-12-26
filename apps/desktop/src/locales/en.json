@@ -109,6 +109,8 @@
   "onboarding.remoteHintDownload": "Download for Mac",
   "onboarding.remoteHintInstall": "Install the Linux server",
   "onboarding.remoteCliTitle": "How do I get a pairing code?",
+  "nav.main": "Main navigation",
+  "nav.chats": "Conversations",
   "nav.inbox": "For you",
   "nav.assistant": "Assistant",
   "nav.projects": "Projects",

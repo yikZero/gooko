@@ -182,6 +182,8 @@ export const typography = stylex.defineConsts({
 
 export const layout = stylex.defineConsts({
   headHeight: "var(--head-height)",
+  /** The sidebar's column of icons (SidebarRail). */
+  railWidth: "52px",
   ease: "var(--ease)",
 });
 

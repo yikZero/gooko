@@ -8,11 +8,12 @@ yet: bring a screen in line when you work on it, and don't copy what doesn't.
 
 Black and white, quiet by default: information first, color only when something needs the person. Light and dark are
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
-is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
+is open (a session's details). The sidebar is a narrow column of icons and the list beside it; both fold away together
+(⌘B), so a small MacBook screen keeps room for the conversation.
 
 The three run from edge to edge, the sidebar in gray (`colors.page`) and the rest on `colors.panel`, with one hairline
-between neighbors, as tall as the window. Nothing floats in a frame of its own, and the sidebar has no lines inside: what
-scrolls there fades at its edges.
+between neighbors, as tall as the window. Nothing floats in a frame of its own, and the sidebar has one line inside,
+between its icons and its list; what scrolls there fades at its edges.
 
 - **A page's header** is `<PageHeader>` (`apps/desktop/src/views/PageHeader.tsx`), 48 px on every page. It lies over
   what scrolls and has no line: behind it are the page's color and a blur, both gone 20 px below it, so a line of text
@@ -20,12 +21,16 @@ scrolls there fades at its edges.
 - **The panel on the right** starts with `<PanelBar>`, as tall as that header, on a touch of the sidebar's gray: its tabs,
   the picked one a raised chip, its buttons, and the one horizontal hairline of the window under them. Search fields and
   filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **The sidebar's icons** (`SidebarRail`, 52 px) are the places one goes to: conversations, "For you", schedules, search,
+  and settings at the foot. 18 px icons in 34 px buttons, the current one on `colors.select`; the name is in the tooltip,
+  and a dot says that something waits there. The column and its line start under the title bar, since the traffic lights
+  are wider than it.
 - **The sidebar's list** keeps what is in play in sight and puts the rest behind one quiet line ("7 more"), which opens in
   place; nothing changes its order. Beside Gooko's own, three assistants show, and any that is unread, running, holds a
   draft or is on screen. More than three folders with tasks: each gives up its quiet tasks past the third. More than six
   projects: those without a task share one line. The headings ("Assistant", "Projects") fold their section, and folded show
   its count and most urgent mark. With little in it, the list hides nothing (`views/tasks/sidebarTasks.ts`).
-- **A row in the sidebar** is 30 px with one line: what leads it (an icon, a mark) is centered 26 px from the window's
+- **A row in the sidebar** is 30 px with one line: what leads it (an icon, a mark) is centered 26 px from the list's
   edge, and its title starts at 42 px. **An assistant's row** is 44 px with two: name and time, then one line of its last
   message (or of a draft). Its 28 px avatar starts where the icons do and has 8 px on every side, to the words too.
 - **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
@@ -123,9 +128,8 @@ What asks for the person, as a dot or a mark:
   repeats it. A pull request's icon in the sidebar is gray; its state has its color in the conversation.
 - Dots take `colors.dot*` (`components/ui/Dot.tsx`); amber is brighter there than `warn`, which is for text. One size in rows
   (6 px, 7 pt on iOS), also on a row's picture. The color never says it alone: the row, its label or its tooltip has the words.
-- A count is plain muted digits, one number a row: beside "For you", the tasks stopped on the person, the same ones that have
-  an amber dot. The badges the system draws (the
-  app icon, the iPhone's tab) keep the system's red.
+- "For you" has an amber dot while a task is stopped on the person; its tooltip says how many. A count is plain muted
+  digits, one number a row. The badges the system draws (the app icon, the iPhone's tab) keep the system's red.
 
 ## 4. Type, icons and numbers
 

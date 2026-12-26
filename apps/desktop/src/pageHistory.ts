@@ -37,6 +37,11 @@ export class PageHistory {
     return page;
   }
 
+  /** The conversation that was open last, up to the page shown; undefined when there was none. */
+  lastConversation(): Page | undefined {
+    return this.#pages.slice(0, this.#at + 1).findLast((page) => page.kind === "conversation" && page.id !== "");
+  }
+
   /** Settings was closed: the page it was opened from, which is now the one shown. */
   leaveSettings(): Page {
     this.visit(this.#beforeSettings);

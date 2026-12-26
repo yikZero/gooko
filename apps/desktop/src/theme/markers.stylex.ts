@@ -6,6 +6,5 @@ export const rowHoverMarker = stylex.defineMarker();
 export const messageHoverMarker = stylex.defineMarker();
 export const folderHoverMarker = stylex.defineMarker();
 export const sessionRowMarker = stylex.defineMarker();
-export const searchHoverMarker = stylex.defineMarker();
 export const sidebarSectionMarker = stylex.defineMarker();
 export const turnHeadMarker = stylex.defineMarker();
