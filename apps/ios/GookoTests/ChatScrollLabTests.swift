@@ -132,10 +132,6 @@ final class LabClock: ChatFrameClock {
         return { [weak self] in self?.ticks[id] = nil }
     }
 
-    func scroll(_ view: UIScrollView, toY y: CGFloat) {
-        view.setContentOffset(CGPoint(x: 0, y: y), animated: false)
-    }
-
     func advance() {
         now += 1.0 / 60
         for (_, tick) in ticks.sorted(by: { $0.key < $1.key }) { tick(now) }
@@ -664,8 +660,10 @@ struct ChatScrollLabTests {
         await lab.scroll(by: -1800)
         let rows = lab.controller.rows
         let candidates = rows.compactMap { row -> (String, String)? in
-            guard row.stepsAside, let top = lab.top(of: row.id), top > 120, top < 700 else { return nil }
-            return (row.id, row.asideKey)
+            guard let key = row.expansionKeys.first(where: { $0.hasPrefix("proc:") }), let top = lab.top(of: row.id),
+                top > 120, top < 700
+            else { return nil }
+            return (row.id, key)
         }
         let (rowId, key) = try #require(candidates.first, "a past turn with steps on screen")
         let before = try #require(lab.top(of: rowId))
@@ -679,28 +677,6 @@ struct ChatScrollLabTests {
         lab.stopRecording()
         lab.expectHeld(rowId, at: before, "toggling steps")
         lab.expectCleanFrames("toggling steps")
-    }
-
-    @Test("The steps of an earlier reply, opened from its menu, come on screen under it")
-    func stepsFromTheMenu() async throws {
-        let lab = try ChatLab("menu-steps", history: fixture.history)
-        defer { lab.close() }
-        await lab.pass(800)
-        await lab.scroll(by: -1800)
-        let bottom = lab.controller.collectionView.bounds.height
-        // Its end is below the screen: opened there, the steps would not be seen.
-        let cut = lab.controller.rows.last { row in
-            guard row.stepsAside, let top = lab.top(of: row.id), let layout = lab.controller.displayed[row.id] else {
-                return false
-            }
-            return top < bottom - 60 && top + layout.height > bottom
-        }
-        let row = try #require(cut, "an earlier reply that ends below the screen")
-        lab.controller.showSteps(of: row)
-        await lab.settle()
-        lab.shot("opened")
-        let top = try #require(lab.top(of: row.id)) + (lab.controller.displayed[row.id]?.asideTop ?? .infinity)
-        #expect(top > 100 && top < bottom - 100, "the steps start at \(top)")
     }
 
     @Test("Reading the latest reply when another turn begins: it stays, and so does the line of its steps")

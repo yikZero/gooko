@@ -3,9 +3,9 @@ import UIKit
 
 @testable import Gooko
 
-@Suite("What an earlier reply no longer says at rest")
+@Suite("What a reply and the results before it say at rest")
 @MainActor
-struct ChatAsideTests {
+struct ChatAnsweredTests {
     private let step = ProcessStep.tool(
         id: "t", name: "bash", summary: "Ran", isError: false, output: "ok", isRunning: false, detail: nil)
 
@@ -38,17 +38,17 @@ struct ChatAsideTests {
     }
     private var worked: String { L10n.t("process.processed", MessageParser.formatTurnDuration(52_000)) }
 
-    @Test("The line of the steps is over the latest reply only; an earlier one opens them under itself")
-    func earlierReply() throws {
+    @Test("The line of the steps is over every reply, and opens them there")
+    func everyReply() throws {
         let shown = rows([reply("a"), message("u"), reply("b")])
-        #expect(words(shown[2]).first == worked)
-        #expect(!words(shown[0]).contains(worked))
-        #expect(shown[0].stepsMenu {} != nil)
-        #expect(shown[2].stepsMenu {} == nil)
-        #expect(shown[0].stepsMenu(expanded: ["proc:p-a"]) {} == nil, "open over the reply already")
-        let opened = words(shown[0], expanded: [shown[0].asideKey])
-        let line = try #require(opened.firstIndex(of: worked))
-        #expect(line > 0, "under the reply, not over it")
+        for row in [shown[0], shown[2]] {
+            #expect(words(row).first == worked)
+            let key = try #require(row.expansionKeys.first { $0.hasPrefix("proc:") })
+            let opened = words(row, expanded: [key])
+            #expect(opened.first == worked)
+            #expect(opened.count > words(row).count, "its steps are open")
+            #expect(opened.last == words(row).last, "over the reply, not under it")
+        }
     }
 
     @Test("A turn that was stopped keeps its line, which says so")
@@ -63,17 +63,5 @@ struct ChatAsideTests {
         #expect(!words(rows([card("n"), reply("a")])[0]).contains("Four pictures."))
         #expect(words(rows([card("n"), reply("a", stop: .aborted())])[0]).contains("Four pictures."), "cut off")
         #expect(words(rows([card("n"), message("u"), reply("a")])[0]).contains("Four pictures."))
-    }
-
-    @Test("Scrolled up when a newer turn begins, the line stays; at the bottom it goes")
-    func heldWhileReading() {
-        for reading in [true, false] {
-            var held = ChatHeldLines()
-            var before = rows([reply("a")])
-            held.update(&before, reading: reading)
-            var after = rows([reply("a"), message("u"), reply("b")])
-            held.update(&after, reading: reading)
-            #expect(after[0].stepsAside == !reading)
-        }
     }
 }

@@ -87,8 +87,6 @@ export const turnProcessStyles = stylex.create({
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
   },
-  // Clear of the footer that opens it, which lies over its top: 26, and the 6 above.
-  underFooter: { marginTop: 32 },
   window: {
     maxHeight: 400,
     overflowY: "auto",

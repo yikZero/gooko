@@ -1,8 +1,8 @@
 import UIKit
 
 // Mirrors Desktop `RunResultCards.tsx` on iOS:
-// - A run that ended sits as a quiet, borderless single line (`title · snippet  HH:MM ›`), the pictures its report shows
-//   small under it, that expands into a 2pt left-rail Markdown quote with a link to open the original session.
+// - A run that ended sits as a quiet, borderless single line (`title › snippet`), the pictures its report shows small
+//   under it, that expands into a 2pt left-rail Markdown quote with a link to open the original session.
 // - One awaiting a decision (`asking` / `questions`) stands open as a 2pt left-rail card.
 // Which one a card is, and a closed one's line, are the server's (src/run-card-view.ts).
 
@@ -42,11 +42,9 @@ extension ChatRowLayoutEngine.Builder {
             x += 12
         }
 
-        // Measure fixed trailing elements (time, chevron, optional non-done state) before title so they never clip.
-        let timeStr = card.formattedClock
-        let timeW = Self.measureWidth(timeStr, font: palette.typography.caption)
-        let chevronW: CGFloat = hasDetail ? 14 : 0
-        let rightBound = contentRight - timeW - chevronW - 8
+        // The state and the chevron are measured before the title, so that a long one never clips them.
+        let chevronW: CGFloat = hasDetail ? 16 : 0
+        let rightBound = contentRight - chevronW
 
         let stateWord = Self.stateLabel(card.state)
         let stateW: CGFloat = stateWord.map { Self.measureWidth($0, font: palette.typography.footnote) } ?? 0
@@ -75,26 +73,13 @@ extension ChatRowLayoutEngine.Builder {
             x += stateBoxW
         }
 
-        if showSnippet {
-            let sep = " · "
-            let sepW = Self.measureWidth(sep, font: palette.typography.footnote)
-            if rightBound - x > sepW + 24 {
-                nodes.append(labelNode(CGRect(x: x, y: y, width: sepW, height: height), sep, .footnoteTertiary))
-                x += sepW
-                let snipW = max(1, rightBound - x)
-                nodes.append(labelNode(CGRect(x: x, y: y, width: snipW, height: height), snippet, .footnoteSecondary))
-            }
-        }
-
-        let timeX = contentRight - chevronW - timeW
-        nodes.append(
-            labelNode(CGRect(x: timeX, y: y, width: timeW, height: height), timeStr, .captionSecondary))
         if hasDetail {
             let chevronName = open ? "chevron.down" : "chevron.right"
             nodes.append(
                 .symbol(
-                    CGRect(x: contentRight - 11, y: y + (height - 11) / 2, width: 11, height: 11),
+                    CGRect(x: x + 4, y: y + (height - 12) / 2, width: 12, height: 12),
                     name: chevronName, size: 9.5, weight: .medium, color: .tertiaryLabel))
+            x += chevronW
             // Keep tap rects strictly inside this card's vertical band so stacked cards never steal each other's taps.
             let padV: CGFloat = open ? 2 : 3
             let tapTop = max(0, y - padV)
@@ -103,6 +88,11 @@ extension ChatRowLayoutEngine.Builder {
                 .tap(
                     CGRect(x: contentLeft, y: tapTop, width: contentRight - contentLeft, height: tapHeight),
                     .toggle(key)))
+        }
+        if showSnippet, contentRight - x > 30 {
+            nodes.append(
+                labelNode(
+                    CGRect(x: x + 6, y: y, width: contentRight - x - 6, height: height), snippet, .footnoteSecondary))
         }
         y += height
 

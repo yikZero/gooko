@@ -104,27 +104,6 @@ struct ChatTextSelectionTests {
         #expect(abs(try #require(lab.top(of: "long")) - was) <= ChatLab.pixel)
     }
 
-    @Test("At the bottom, an earlier reply's steps opened from its menu stay on screen once the menu has closed")
-    func stepsFromAMenuAtTheBottom() async throws {
-        let lab = try ChatLab("menu-steps-bottom", history: fixture.history)
-        defer { lab.close() }
-        await lab.pass(800)
-        #expect(lab.controller.reader.mode == .following)
-        let earlier = lab.controller.rows.last(where: \.stepsAside)
-        let row = try #require(earlier)
-        // As UIKit does it: the menu opens, its action runs, then it has closed.
-        lab.controller.holdStill(true)
-        lab.controller.showSteps(of: row)
-        await lab.settle()
-        let opened = try #require(lab.top(of: row.id))
-        lab.controller.holdStill(false, resume: true)
-        await lab.pass(800)
-        let after = try #require(lab.top(of: row.id))
-        #expect(abs(after - opened) <= ChatLab.pixel)
-        #expect(lab.controller.displayed[row.id]?.asideTop != nil)
-        #expect(lab.dist > 24, "the steps push the end of the page below the screen")
-    }
-
     private func reply(_ markdown: String, seq: Int) -> ProjectedEntry {
         .assistant(ProjectedAssistantEntry(seq: seq, id: "reply\(seq)", parts: [.text(text: markdown)]))
     }
