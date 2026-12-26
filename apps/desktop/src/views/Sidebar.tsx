@@ -1,8 +1,9 @@
-// The sidebar: under its title bar the column of icons (SidebarRail.tsx) and, beside it, the assistants
-// (SidebarAssistants.tsx) and the projects with their tasks (SidebarTasks.tsx), or the settings pages.
+// The sidebar: under its title bar the column of icons (SidebarRail.tsx) and, beside it, the list of the place picked there:
+// the assistants (SidebarAssistants.tsx) and the projects with their tasks (SidebarTasks.tsx), what waits on the person
+// (TaskInbox.tsx), the scheduled tasks (RoutineList.tsx) or the settings pages.
 
 import * as stylex from "@stylexjs/stylex";
-import { memo, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
+import { Activity, memo, type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { IconButton } from "@/components/ui/IconButton";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
@@ -10,25 +11,27 @@ import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconFolderAddRight, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
-import type { TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
-import type { AssistantInfo, ConnectionStatus, ConversationInfo, ProjectInfo } from "../client.ts";
+import type { SuggestionInfo, TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
+import type { AssistantInfo, ConnectionStatus, ConversationInfo, GookoClient, ProjectInfo } from "../client.ts";
 import { useDraftRevision } from "../drafts.ts";
 import { connectionStatusKey, connectionTone } from "../format.ts";
 import { useT } from "../i18n.ts";
-import type { Page, SettingsSection } from "../navigation.ts";
-import { projectSectionId } from "../navigation.ts";
+import type { Page, Place, SettingsSection } from "../navigation.ts";
+import { conversationOf, projectSectionId } from "../navigation.ts";
 import type { ServerCompat } from "../protocolCompat.ts";
 import { ServerCompatBanner } from "./ServerCompatBanner.tsx";
 import { UpdateBanner } from "./UpdateBanner.tsx";
 
 export { type Page, projectSectionId, type SettingsSection };
 
+import { RoutineList } from "./routines/RoutineList.tsx";
 import { styles } from "./Sidebar.styles.ts";
 import { SidebarAssistants } from "./SidebarAssistants.tsx";
 import { SidebarRail } from "./SidebarRail.tsx";
 import { SidebarTasks } from "./SidebarTasks.tsx";
 import { SettingsSidebarNav } from "./settings/SettingsSidebarNav.tsx";
 import { projectMenuItems, type TaskMenuHandlers, taskMenuItems } from "./tasks/sidebarMenus.ts";
+import { TaskInbox } from "./tasks/TaskInbox.tsx";
 
 const COLLAPSED_KEY = "gooko.collapsedFolders";
 
@@ -49,7 +52,14 @@ function writeStringList(key: string, items: string[]) {
   }
 }
 
+/** What each place's list is called. */
+const PLACE_LABEL = { conversation: "nav.chats", tasks: "nav.inbox", routines: "settings.routines", settings: "settings.title" } as const satisfies Record<
+  Place,
+  string
+>;
+
 export interface SidebarProps {
+  client: GookoClient;
   page: Page;
   conversations: readonly ConversationInfo[];
   projects: readonly ProjectInfo[];
@@ -68,6 +78,8 @@ export interface SidebarProps {
   /** The person's tasks: what the list shows. */
   tasks: readonly TaskInfo[];
   taskCounts: TaskCounts;
+  /** What waits to be started. */
+  suggestions: readonly SuggestionInfo[];
   homeId: string;
   onTaskDone: (task: TaskInfo) => Promise<unknown>;
   onTaskPark: (task: TaskInfo, until: number, note?: string) => void;
@@ -75,10 +87,8 @@ export interface SidebarProps {
   /** Opens "New task", with a project named when it is asked for from one. */
   onNewTask: (project?: string) => void;
   onPage: (page: Page) => void;
-  onBackFromSettings: () => void;
   onCollapse: () => void;
-  /** Back to the conversation that was open last. */
-  onChats: () => void;
+  onPlace: (place: Place) => void;
   onOpenCommand: () => void;
   onEditAssistant: (id: string) => void;
   onAddProject: () => void;
@@ -95,7 +105,14 @@ export interface SidebarProps {
   guide?: ReactNode;
 }
 
+/** A place's list, kept while another shows: it comes back scrolled as it was, and is not drawn again until then. */
+const KeptPane = memo(
+  ({ shown, children }: { shown: boolean; children: ReactNode }) => <Activity mode={shown ? "visible" : "hidden"}>{children}</Activity>,
+  (prev, next) => !prev.shown && !next.shown,
+);
+
 export const Sidebar = memo(function Sidebar({
+  client,
   page,
   conversations,
   projects,
@@ -111,15 +128,15 @@ export const Sidebar = memo(function Sidebar({
   collapsed: sidebarCollapsed = false,
   tasks,
   taskCounts,
+  suggestions,
   homeId,
   onTaskDone,
   onTaskPark,
   onTaskUnpark,
   onNewTask,
   onPage,
-  onBackFromSettings,
   onCollapse,
-  onChats,
+  onPlace,
   onOpenCommand,
   onEditAssistant,
   onAddProject,
@@ -146,7 +163,9 @@ export const Sidebar = memo(function Sidebar({
     [onPrefetch],
   );
   const t = useT();
-  const selected = page.kind === "conversation" ? page.id : undefined;
+  const place = page.kind;
+  const isSettings = place === "settings";
+  const selected = conversationOf(page)?.id;
   useDraftRevision(selected);
   const [collapsed, setCollapsed] = useState<string[]>(() => readStringList(COLLAPSED_KEY));
 
@@ -186,7 +205,6 @@ export const Sidebar = memo(function Sidebar({
     }),
     [isLocal, finishTask, onTaskPark, onTaskUnpark, onRename, onStopConversation, onRevealInFinder],
   );
-  const isSettings = page.kind === "settings";
   useEffect(() => {
     if (isSettings) prefetchFrom(null);
   }, [isSettings, prefetchFrom]);
@@ -222,12 +240,14 @@ export const Sidebar = memo(function Sidebar({
         if (!p) return [];
         return projectMenuItems(t, p, { isLocal, onEditProject, onRevealInFinder, onNewTask });
       }
+      if (place !== "conversation") return [];
       return [
         { label: t("tasks.new"), icon: IconPencil, shortcut: "⌘N", onSelect: () => onNewTask() },
         { label: t("nav.addProject"), icon: IconFolderAddRight, onSelect: onAddProject },
       ];
     },
     [
+      place,
       main,
       assistants,
       conversations,
@@ -272,34 +292,20 @@ export const Sidebar = memo(function Sidebar({
         </Tooltip>
       </div>
       <div {...stylex.props(styles.body)}>
-        <SidebarRail page={page} taskCounts={taskCounts} onPage={onPage} onChats={onChats} onOpenCommand={onOpenCommand} />
+        <SidebarRail place={place} taskCounts={taskCounts} onPlace={onPlace} onOpenCommand={onOpenCommand} />
         <div {...stylex.props(styles.column)}>
-          {isSettings ? (
-            <ViewTransition
-              key="settings"
-              default="none"
-              enter={{ "settings-enter": "vt-fade", default: "none" }}
-              exit={{ "settings-exit": "vt-fade", default: "none" }}
-            >
-              <SettingsSidebarNav section={page.section} onBack={onBackFromSettings} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />
-            </ViewTransition>
-          ) : (
-            <ViewTransition
-              key="main"
-              default="none"
-              enter={{ "settings-exit": "vt-fade", default: "none" }}
-              exit={{ "settings-enter": "vt-fade", default: "none" }}
-            >
-              <ContextMenu aria-label="Gooko" items={buildContextItems}>
-                <nav
-                  key="main"
-                  {...stylex.props(styles.mainPane)}
-                  aria-label="Gooko"
-                  onPointerOver={(e) => prefetchFrom(e.target)}
-                  onPointerLeave={() => prefetchFrom(null)}
-                  onFocus={(e) => prefetchFrom(e.target)}
-                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
-                >
+          {isSettings && <SettingsSidebarNav section={page.section} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />}
+          <KeptPane shown={!isSettings}>
+            <ContextMenu aria-label="Gooko" items={buildContextItems}>
+              <nav
+                {...stylex.props(styles.mainPane)}
+                aria-label={t(PLACE_LABEL[place])}
+                onPointerOver={(e) => prefetchFrom(e.target)}
+                onPointerLeave={() => prefetchFrom(null)}
+                onFocus={(e) => prefetchFrom(e.target)}
+                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
+              >
+                <KeptPane shown={place === "conversation"}>
                   <ScrollArea fade xstyle={styles.listScroll}>
                     <div {...stylex.props(styles.list)}>
                       <SidebarAssistants
@@ -328,10 +334,27 @@ export const Sidebar = memo(function Sidebar({
                       />
                     </div>
                   </ScrollArea>
-                </nav>
-              </ContextMenu>
-            </ViewTransition>
-          )}
+                </KeptPane>
+                <KeptPane shown={place === "tasks"}>
+                  <TaskInbox
+                    client={client}
+                    page={page}
+                    tasks={tasks}
+                    suggestions={suggestions}
+                    assistants={assistants}
+                    homeId={homeId}
+                    folded={collapsed}
+                    onFold={toggle}
+                    onPage={onPage}
+                    menu={taskMenu}
+                  />
+                </KeptPane>
+                <KeptPane shown={place === "routines"}>
+                  <RoutineList client={client} page={page} projects={projects} assistants={assistants} folded={collapsed} onFold={toggle} onPage={onPage} />
+                </KeptPane>
+              </nav>
+            </ContextMenu>
+          </KeptPane>
           {!isSettings && (
             <div {...stylex.props(styles.foot)}>
               <ServerCompatBanner compat={compat} owner={showMembers === true} />

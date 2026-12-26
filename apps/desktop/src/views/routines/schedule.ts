@@ -1,9 +1,23 @@
-// What the routine list, the timeline and the detail dialog show of a routine, apart from the server's ScheduleInfo.
+// What the routine list, the timeline and a routine's page show of a routine, apart from the server's ScheduleInfo.
 import * as stylex from "@stylexjs/stylex";
 import type { BadgeTone } from "@/components/ui/Badge";
 import { colors } from "@/theme/tokens.stylex";
+import type { ScheduleRunStatus } from "../../client.ts";
 
 export type RunOutcome = "done" | "needs" | "blocked" | "failed" | "skipped" | "running";
+
+export const runOutcome = (status: ScheduleRunStatus): RunOutcome =>
+  status === "running"
+    ? "running"
+    : status === "notified"
+      ? "needs"
+      : status === "blocked"
+        ? "blocked"
+        : status === "error"
+          ? "failed"
+          : status === "skipped"
+            ? "skipped"
+            : "done";
 
 /** One past run, newest first in a list. */
 export type RunEntry = {
@@ -34,7 +48,7 @@ export type ScheduleItem = {
 };
 
 export const outcomeTone: Record<RunOutcome, BadgeTone> = {
-  done: "success",
+  done: "neutral",
   needs: "warning",
   blocked: "warning",
   failed: "warning",
@@ -42,7 +56,7 @@ export const outcomeTone: Record<RunOutcome, BadgeTone> = {
   running: "neutral",
 };
 
-/** The small square before a routine says how its last run went (faint before any run). */
+/** A mark on the timeline says how the routine's last run went (faint before any run). */
 export const markTone = stylex.create({
   done: { backgroundColor: colors.ok },
   needs: { backgroundColor: colors.dotWait },

@@ -24,7 +24,7 @@ export function SidebarMore({
   );
 }
 
-/** Kept outside React: a visit to Settings takes the sidebar down. */
+/** Kept outside React: the lists that use it are not all drawn at one time. */
 let kept: readonly string[] = [];
 
 /** What was opened in the sidebar until the app is closed, by a key of the caller's. */

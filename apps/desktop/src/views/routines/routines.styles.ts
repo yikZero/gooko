@@ -8,26 +8,6 @@ export const routineStyles = stylex.create({
     gap: 20,
     marginTop: 12,
   },
-  skelRows: {
-    display: "grid",
-    gap: 2,
-  },
-  skelRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 44,
-    paddingTop: 4,
-    paddingRight: 10,
-    paddingBottom: 4,
-    paddingLeft: 2,
-  },
-  skelRowEnd: {
-    display: "flex",
-    alignItems: "center",
-    gap: 16,
-    marginLeft: "auto",
-  },
   formRow: {
     display: "flex",
     alignItems: "flex-start",
@@ -174,30 +154,6 @@ export const routineStyles = stylex.create({
     borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
-  },
-  // Ended one-time routines, folded under the list.
-  endedWrap: {
-    marginTop: 12,
-  },
-  endedToggle: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 32,
-    paddingInline: 2,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontFamily: "inherit",
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-    fontSize: 12,
-    fontWeight: 500,
-  },
-  endedCount: {
-    color: colors.muted,
-    fontVariantNumeric: "tabular-nums",
   },
   detailActions: {
     display: "flex",

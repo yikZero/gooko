@@ -12,7 +12,7 @@ The look and the rules are in `docs/design-system.md`; this is how to write the 
 
 - `apps/desktop/src/components/ui/`: shared controls (Button, TextField, Select, Menu, Dialog, Tooltip, Toaster…).
   One file each, named after the component, no suffixes.
-- A component for one feature lives beside the screen that uses it (`views/routines/ScheduleRow.tsx`,
+- A component for one feature lives beside the screen that uses it (`views/routines/RoutineList.tsx`,
   `views/settings/SkillGrid.tsx`), not in `components/ui`.
 - Interface words go through `useT()` in React components (so they re-render on language switch and `{param}` names are
   type-checked via `pnpm i18n gen`) with matching keys in `apps/desktop/src/locales/en.json` and `zh-CN.json`; inside

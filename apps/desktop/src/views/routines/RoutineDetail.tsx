@@ -11,28 +11,16 @@ import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconArrowsRepeat, IconDotGrid1x3Horizontal, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
 import { colors } from "@/theme/tokens.stylex";
-import type { GookoClient, ScheduleInfo, ScheduleRunInfo, ScheduleRunStatus } from "../../client.ts";
+import type { GookoClient, ScheduleInfo, ScheduleRunInfo } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
 import { language } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { formatTurnDuration } from "../../turnFolding.ts";
+import { SettingsPageHeader } from "../settings/SettingsHeader.tsx";
 import { RoutineSecretWarning } from "./RoutineSecretWarning.tsx";
 import { routineStyles } from "./routines.styles.ts";
-import { markOf, markTone, outcomeTone, type RunEntry, type RunOutcome, type ScheduleItem } from "./schedule.ts";
+import { outcomeTone, type RunEntry, runOutcome, type ScheduleItem } from "./schedule.ts";
 import { useRoutineText } from "./useRoutineText.ts";
-
-export const runOutcome = (status: ScheduleRunStatus): RunOutcome =>
-  status === "running"
-    ? "running"
-    : status === "notified"
-      ? "needs"
-      : status === "blocked"
-        ? "blocked"
-        : status === "error"
-          ? "failed"
-          : status === "skipped"
-            ? "skipped"
-            : "done";
 
 function duration(run: ScheduleRunInfo): string | undefined {
   if (!run.finishedAt) return undefined;
@@ -45,7 +33,6 @@ export function RoutineDetail({
   schedule,
   runs,
   runsLoading,
-  running,
   targetName,
   onRunNow,
   onToggle,
@@ -53,14 +40,12 @@ export function RoutineDetail({
   onDelete,
   onOpenRun,
   onChanged,
-  onClose,
 }: {
   client: GookoClient;
   item: ScheduleItem;
   schedule: ScheduleInfo;
   runs?: readonly ScheduleRunInfo[];
   runsLoading: boolean;
-  running: boolean;
   targetName: string;
   onRunNow: () => void;
   onToggle: (enabled: boolean) => void;
@@ -68,7 +53,6 @@ export function RoutineDetail({
   onDelete: () => void;
   onOpenRun: (conversationId: string) => void;
   onChanged: () => unknown;
-  onClose: () => void;
 }) {
   const { t, when, rel, outcome } = useRoutineText();
   const now = Date.now();
@@ -132,6 +116,7 @@ export function RoutineDetail({
     scriptOnly ? t("routines.metaScript") : undefined,
     t("routines.metaTimeout", { minutes: schedule.timeoutMinutes }),
     schedule.secrets?.length ? t("routines.secretsCount", { count: schedule.secrets.length }) : undefined,
+    item.builtin ? t("routines.builtin") : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -153,80 +138,78 @@ export function RoutineDetail({
           {result.text === undefined ? <p>{t("chat.loading")}</p> : <Markdown client={client}>{`\`\`\`\n${result.text}\n\`\`\``}</Markdown>}
         </Dialog>
       )}
-      <Dialog open onOpenChange={(open) => !open && onClose()} title={schedule.name} size="md" closeLabel={t("common.close")}>
-        {schedule.missingSecrets?.length ? (
-          <RoutineSecretWarning client={client} routine={schedule.id} secrets={schedule.missingSecrets} spaced onAllowed={onChanged} />
-        ) : null}
-        <div {...stylex.props(styles.head)}>
-          <span dir="auto" {...stylex.props(styles.sub)}>
-            <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(item)])} />
-            <Icon icon={IconArrowsRepeat} />
-            {[item.cadence, item.owner].filter(Boolean).join(" · ")}
+      <SettingsPageHeader title={schedule.name} />
+      {schedule.missingSecrets?.length ? (
+        <RoutineSecretWarning client={client} routine={schedule.id} secrets={schedule.missingSecrets} spaced onAllowed={onChanged} />
+      ) : null}
+      <div {...stylex.props(styles.head)}>
+        <span dir="auto" {...stylex.props(styles.sub)}>
+          <Icon icon={IconArrowsRepeat} />
+          {[item.cadence, item.owner].filter(Boolean).join(" · ")}
+        </span>
+        {schedule.description && (
+          <span dir="auto" {...stylex.props(styles.desc)}>
+            {schedule.description}
           </span>
-          {schedule.description && (
-            <span dir="auto" {...stylex.props(styles.desc)}>
-              {schedule.description}
-            </span>
-          )}
-          <span {...stylex.props(styles.meta)}>{meta}</span>
-        </div>
-        <div {...stylex.props(routineStyles.detailActions)}>
-          <Button size="sm" variant="primary" icon={<Icon icon={IconPlay} />} loading={running} onClick={onRunNow}>
-            {running ? t("routines.runningNow") : t("routines.runNow")}
-          </Button>
-          <Button size="sm" variant="secondary" icon={<Icon icon={IconPencil} />} onClick={onEdit}>
-            {t("routines.edit")}
-          </Button>
-          <div {...stylex.props(routineStyles.detailEnd)}>
-            {schedule.kind !== "manual" && (
-              <Switch size="sm" placement="end" label={t("routines.enabled")} checked={schedule.enabled} onCheckedChange={(next) => onToggle(next)} />
-            )}
-            <DropdownMenu
-              align="end"
-              aria-label={t("routines.more")}
-              items={[{ label: t("routines.delete"), icon: IconTrashCan, danger: true, onSelect: onDelete }]}
-              trigger={({ triggerProps }) => (
-                <Tooltip content={t("routines.more")}>
-                  <IconButton icon={IconDotGrid1x3Horizontal} label={t("routines.more")} title="" {...triggerProps} />
-                </Tooltip>
-              )}
-            />
-          </div>
-        </div>
-        <Section title={scriptOnly ? t("routines.script") : t("routines.whatItDoes")}>
-          <PromptFold>{promptContent}</PromptFold>
-        </Section>
-        {schedule.kind !== "manual" && upcoming.length > 0 && (
-          <Section title={t("routines.nextRuns")} note={schedule.enabled ? undefined : t("routines.pausedNext")}>
-            <ul {...stylex.props(styles.list)}>
-              {upcoming.map((at) => (
-                <li key={at} {...stylex.props(styles.item, styles.upcoming)}>
-                  <span {...stylex.props(styles.when)}>{when(at, now)}</span>
-                  <span {...stylex.props(styles.faint)}>{rel(at, now)}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
         )}
-        <Section title={t("routines.lastRuns")}>
-          {history.length === 0 ? (
-            <p {...stylex.props(styles.empty)}>{runsLoading ? t("chat.loading") : t("routines.historyEmpty")}</p>
-          ) : (
-            <ul {...stylex.props(styles.list)}>
-              {history.map((run) => (
-                <li key={run.key} {...stylex.props(styles.item)}>
-                  <RunLine run={run} label={outcome(run.outcome)}>
-                    <span dir="auto" {...stylex.props(styles.summary)}>
-                      {run.summary || outcome(run.outcome)}
-                    </span>
-                    <span {...stylex.props(styles.faint)}>{[when(run.at, now), run.duration, run.note].filter(Boolean).join(" · ")}</span>
-                  </RunLine>
-                </li>
-              ))}
-            </ul>
+        <span {...stylex.props(styles.meta)}>{meta}</span>
+      </div>
+      <div {...stylex.props(routineStyles.detailActions)}>
+        <Button size="sm" variant="primary" icon={<Icon icon={IconPlay} />} loading={item.running} onClick={onRunNow}>
+          {item.running ? t("routines.runningNow") : t("routines.runNow")}
+        </Button>
+        <Button size="sm" variant="secondary" icon={<Icon icon={IconPencil} />} onClick={onEdit}>
+          {t("routines.edit")}
+        </Button>
+        <div {...stylex.props(routineStyles.detailEnd)}>
+          {schedule.kind !== "manual" && (
+            <Switch size="sm" placement="end" label={t("routines.enabled")} checked={schedule.enabled} onCheckedChange={(next) => onToggle(next)} />
           )}
+          <DropdownMenu
+            align="end"
+            aria-label={t("routines.more")}
+            items={[{ label: t("routines.delete"), icon: IconTrashCan, danger: true, onSelect: onDelete }]}
+            trigger={({ triggerProps }) => (
+              <Tooltip content={t("routines.more")}>
+                <IconButton icon={IconDotGrid1x3Horizontal} label={t("routines.more")} title="" {...triggerProps} />
+              </Tooltip>
+            )}
+          />
+        </div>
+      </div>
+      <Section title={scriptOnly ? t("routines.script") : t("routines.whatItDoes")}>
+        <PromptFold>{promptContent}</PromptFold>
+      </Section>
+      {schedule.kind !== "manual" && upcoming.length > 0 && (
+        <Section title={t("routines.nextRuns")} note={schedule.enabled ? undefined : t("routines.pausedNext")}>
+          <ul {...stylex.props(styles.list)}>
+            {upcoming.map((at) => (
+              <li key={at} {...stylex.props(styles.item, styles.upcoming)}>
+                <span {...stylex.props(styles.when)}>{when(at, now)}</span>
+                <span {...stylex.props(styles.faint)}>{rel(at, now)}</span>
+              </li>
+            ))}
+          </ul>
         </Section>
-      </Dialog>
+      )}
+      <Section title={t("routines.lastRuns")}>
+        {history.length === 0 ? (
+          <p {...stylex.props(styles.empty)}>{runsLoading ? t("chat.loading") : t("routines.historyEmpty")}</p>
+        ) : (
+          <ul {...stylex.props(styles.list)}>
+            {history.map((run) => (
+              <li key={run.key} {...stylex.props(styles.item)}>
+                <RunLine run={run} label={outcome(run.outcome)}>
+                  <span dir="auto" {...stylex.props(styles.summary)}>
+                    {run.summary || outcome(run.outcome)}
+                  </span>
+                  <span {...stylex.props(styles.faint)}>{[when(run.at, now), run.duration, run.note].filter(Boolean).join(" · ")}</span>
+                </RunLine>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
     </>
   );
 }
@@ -294,9 +277,8 @@ function PromptFold({ children }: { children: ReactNode }) {
 }
 
 const styles = stylex.create({
-  head: { display: "grid", gap: 4, marginBottom: 16 },
+  head: { display: "grid", gap: 4, marginTop: 4, marginBottom: 16 },
   sub: { display: "flex", alignItems: "center", gap: 6, minWidth: 0, color: colors.muted, fontSize: 13, lineHeight: "18px" },
-  mark: { flex: "none", width: 8, height: 8, marginRight: 2, borderRadius: 2 },
   desc: { color: colors.text, fontSize: 13, lineHeight: "20px" },
   meta: { color: colors.muted, fontSize: 13, lineHeight: "18px" },
   section: { display: "grid", gap: 8, marginTop: 20 },

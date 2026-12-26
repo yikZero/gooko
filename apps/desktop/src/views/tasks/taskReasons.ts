@@ -1,5 +1,5 @@
 // The words for where a task stands. The server decides what a row says (`row`, `word`: src/shared/task-view.ts); this
-// words its keys and puts the line together, for the sidebar and the "For you" page. No React: tested from Node
+// words its keys and puts the line together, for the sidebar and the "For you" list. No React: tested from Node
 // (test/desktop-tasks.test.ts).
 import type { TaskInfo, TaskWord } from "../../../../../src/protocol.ts";
 import type { PlainMessageKey, Translate } from "../../i18n.ts";

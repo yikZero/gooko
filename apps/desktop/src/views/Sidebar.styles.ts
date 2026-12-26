@@ -4,11 +4,6 @@ import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
-const sideFade = stylex.keyframes({
-  from: { opacity: 0 },
-  to: { opacity: 1 },
-});
-
 // Lines things stand on in the list, measured from its own left edge (the icons beside it are layout.railWidth more):
 // - Outer horizontal inset: 10px on both sides
 // - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad)
@@ -50,7 +45,7 @@ export const styles = stylex.create({
     display: "flex",
     minHeight: 0,
   },
-  // Beside the icons: the list, or the settings pages.
+  // Beside the icons: the list of the place picked there.
   column: {
     flex: 1,
     minWidth: 0,
@@ -68,38 +63,6 @@ export const styles = stylex.create({
     display: "grid",
     placeItems: "center",
   },
-  back: {
-    flexShrink: 0,
-    alignSelf: "flex-start",
-    height: 30,
-    marginBottom: 10,
-    paddingTop: 0,
-    paddingRight: 8,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    borderRadius: radii.sm,
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.strong,
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    "--btn-icon": colors.muted,
-  },
-  // The arrow steps back a little on hover.
-  backIcon: {
-    translate: { default: "0 0", [stylex.when.ancestor(":hover")]: "-2px 0" },
-    transitionProperty: "translate",
-    transitionDuration: { default: "200ms", "@media (prefers-reduced-motion: reduce)": "0s" },
-    transitionTimingFunction: layout.ease,
-  },
-  paneAnim: {
-    animationName: {
-      default: sideFade,
-      [REDUCED_MOTION]: "none",
-    },
-    animationDuration: "120ms",
-    animationTimingFunction: "ease",
-    animationFillMode: "both",
-  },
   group: {
     display: "flex",
     flexDirection: "column",
@@ -112,7 +75,7 @@ export const styles = stylex.create({
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
-    paddingTop: 0,
+    paddingTop: 6,
     paddingRight: 10,
     paddingBottom: 12,
     paddingLeft: 10,

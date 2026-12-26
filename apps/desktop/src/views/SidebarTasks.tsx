@@ -1,6 +1,6 @@
 // The sidebar is a map: every project holds its open tasks, each in
 // its place by zone (waits on you, new reply, running, quiet); only its mark changes with where it stands.
-// What is set aside is on the "For you" page, as what is done is: it comes back here by itself.
+// What is set aside is under "For you", as what is done is: it comes back here by itself.
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { WithDot } from "@/components/ui/Dot";

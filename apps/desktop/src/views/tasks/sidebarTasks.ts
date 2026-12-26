@@ -85,6 +85,8 @@ export const folderMark = (tasks: readonly TaskInfo[]): TaskMarkKind => (tasks[0
 /** Tasks a folder shows before "N more", and how many when more than `FOLDERS_ROOMY` folders share the list. */
 const TASKS_SHOWN = { roomy: 5, crowded: 3 };
 const FOLDERS_ROOMY = 3;
+/** A task that nothing has happened in for this long, and that asks for nothing, waits behind "N more". */
+const QUIET_FOR = 7 * 86_400_000;
 /** Projects the list holds one by one; past this, those without a task (from the third on) share one line. */
 const PROJECTS_ROOMY = 6;
 const EMPTY_WORTH_FOLDING = 3;
@@ -93,13 +95,14 @@ const EMPTY_WORTH_FOLDING = 3;
 const orAll = (count: number, of: number): number => (of <= count + 1 ? of : count);
 
 /**
- * How many tasks of a folder show (they come the most urgent first). In a crowded list a folder gives up its quiet ones:
- * what waits, is new or runs still shows, up to what a roomy list shows.
+ * How many tasks of a folder show (they come the most urgent first, then the latest). Those long quiet do not; and in a
+ * crowded list a folder gives up more of its quiet ones: what waits, is new or runs still shows, up to what a roomy list shows.
  */
-export function tasksShown(tasks: readonly TaskInfo[], foldersWithTasks: number): number {
-  if (foldersWithTasks <= FOLDERS_ROOMY) return orAll(TASKS_SHOWN.roomy, tasks.length);
+export function tasksShown(tasks: readonly TaskInfo[], foldersWithTasks: number, now = Date.now()): number {
   const marked = tasks.filter((task) => markOf(task) !== "none").length;
-  return orAll(Math.min(Math.max(TASKS_SHOWN.crowded, marked), TASKS_SHOWN.roomy), tasks.length);
+  const fresh = tasks.filter((task) => markOf(task) !== "none" || task.updatedAt > now - QUIET_FOR).length;
+  const room = foldersWithTasks <= FOLDERS_ROOMY ? TASKS_SHOWN.roomy : Math.min(Math.max(TASKS_SHOWN.crowded, marked), TASKS_SHOWN.roomy);
+  return orAll(Math.min(room, fresh), tasks.length);
 }
 
 /** In a long list of projects, the ones that hold no open task (nor the one on screen) go behind one line. */

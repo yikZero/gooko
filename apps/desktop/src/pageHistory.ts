@@ -1,5 +1,5 @@
 // The pages a person went through (⌘[ and ⌘]), and the one Settings goes back to. No React: App.tsx shows what it says.
-import type { Page } from "./navigation.ts";
+import type { Page, Place } from "./navigation.ts";
 
 /** How many pages back it remembers. */
 const KEPT = 40;
@@ -7,7 +7,9 @@ const KEPT = 40;
 const samePage = (a: Page, b: Page): boolean => {
   if (a.kind === "conversation" && b.kind === "conversation") return a.id === b.id && (a.jumpSeq ?? 0) === (b.jumpSeq ?? 0);
   if (a.kind === "settings" && b.kind === "settings") return a.section === b.section;
-  return a.kind === b.kind;
+  if (a.kind === "tasks" && b.kind === "tasks") return a.id === b.id && a.suggestion === b.suggestion;
+  if (a.kind === "routines" && b.kind === "routines") return a.id === b.id && a.run === b.run;
+  return false;
 };
 
 export class PageHistory {
@@ -37,9 +39,9 @@ export class PageHistory {
     return page;
   }
 
-  /** The conversation that was open last, up to the page shown; undefined when there was none. */
-  lastConversation(): Page | undefined {
-    return this.#pages.slice(0, this.#at + 1).findLast((page) => page.kind === "conversation" && page.id !== "");
+  /** The page that was open last in a place, up to the one shown; undefined when there was none. */
+  lastIn(place: Place): Page | undefined {
+    return this.#pages.slice(0, this.#at + 1).findLast((page) => page.kind === place && !(page.kind === "conversation" && !page.id));
   }
 
   /** Settings was closed: the page it was opened from, which is now the one shown. */

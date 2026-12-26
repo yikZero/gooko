@@ -289,6 +289,16 @@ test("what is done, by when: older pages and the last days' live list as one, wi
   );
 });
 
+test("the row picked in the inbox stays where it was when opening it reads the reply, until it is done", () => {
+  const ids = (tasks: TaskInfo[]) => waitingSections(tasks, { id: "b", zone: "news", index: 1 }).map((section) => section.tasks.map((x) => x.id));
+  const news = [task("news", { id: "a", updatedAt: 3 }), task("news", { id: "c", updatedAt: 1 })];
+  assert.deepEqual(ids([...news, task("quiet", { id: "b" })]), [["a", "b", "c"]]);
+  // It now waits on the person: still one row, where it was.
+  assert.deepEqual(ids([task("blocked", { id: "b" }), ...news]), [["a", "b", "c"]]);
+  assert.deepEqual(ids([task("quiet", { id: "b" })]), [["b"]]);
+  assert.deepEqual(ids([...news, task("done", { id: "b" })]), [["a", "c"]]);
+});
+
 test("a finished task can be written in; a routine's run and a removed assistant are only looked at", () => {
   assert.equal(isReadOnly("t1", { kind: "session", setup: "archived" }), false);
   assert.equal(isReadOnly("t1", undefined), false);
@@ -308,13 +318,25 @@ test("search marks a session as the sidebar marks its task, even while its turn 
 });
 
 test("a crowded list hides a folder's quiet tasks, never one that has a mark and shows in a roomy list", () => {
-  const quiet = Array.from({ length: 6 }, () => task("quiet"));
+  const now = Date.now();
+  const quiet = Array.from({ length: 6 }, () => task("quiet", { updatedAt: now }));
   assert.equal(tasksShown(quiet, 4), 3);
   assert.equal(tasksShown(sent(task("blocked"), task("news"), task("running"), task("news"), ...quiet), 4), 4);
   // Few folders: there is room.
-  assert.equal(tasksShown([...quiet, task("quiet")], 3), 5);
+  assert.equal(tasksShown([...quiet, task("quiet", { updatedAt: now })], 3), 5);
   // "1 more" would take the room of the task itself.
   assert.equal(tasksShown(quiet.slice(0, 4), 4), 4);
+});
+
+test("a task quiet for a week makes room, however few there are; one that waits on you never does", () => {
+  const now = Date.now();
+  const at = (days: number) => ({ updatedAt: now - days * 86_400_000 });
+  const old = [task("quiet", at(8)), task("quiet", at(9)), task("quiet", at(30))];
+  assert.equal(tasksShown(sent(task("quiet", at(6)), ...old), 1), 1);
+  assert.equal(tasksShown(sent(task("yours", at(30)), task("blocked", at(30)), ...old), 1), 2);
+  assert.equal(tasksShown(old, 1), 0);
+  // "1 more" would take the room of the task itself.
+  assert.equal(tasksShown(old.slice(0, 1), 1), 1);
 });
 
 test("a long list folds away the projects without a task, but not the one whose set aside task is on screen", () => {

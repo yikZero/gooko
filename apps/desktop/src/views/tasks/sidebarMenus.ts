@@ -64,7 +64,7 @@ export function projectMenuItems(
   ];
 }
 
-/** "Later", with the usual times. A note or a time of one's own is on the "For you" page's rows (ParkMenu). */
+/** "Later", with the usual times. A note or a time of one's own is on the rows of the "For you" list (ParkMenu). */
 function parkItem(t: ReturnType<typeof useT>, task: TaskInfo, onPark: TaskMenuHandlers["onPark"]): MenuItem {
   const { later, tomorrow, nextWeek } = parkTimes(undefined, workWeekStart(regionLocale()));
   const choice = (label: string, until: number): MenuItem => ({ label, description: formatMessageTime(until), onSelect: () => onPark(task, until) });

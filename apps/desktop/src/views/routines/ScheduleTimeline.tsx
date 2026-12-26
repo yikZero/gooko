@@ -45,7 +45,8 @@ export function ScheduleTimeline({ schedules, now, onOpen }: { schedules: Schedu
   const hour = new Date(start);
   hour.setMinutes(0, 0, 0);
   for (; hour.getTime() <= end; hour.setHours(hour.getHours() + 1)) {
-    if (hour.getTime() > start && hour.getHours() % 3 === 0) ticks.push(hour.getTime());
+    // Not at the very edges: half of its words would hang over them.
+    if (hour.getHours() % 3 === 0 && x(hour.getTime()) > 3 && x(hour.getTime()) < 97) ticks.push(hour.getTime());
   }
 
   const running = schedules.filter((item) => item.running);
@@ -196,6 +197,7 @@ const styles = stylex.create({
     fontSize: 11,
     lineHeight: "14px",
     fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
     transform: "translateX(-50%)",
     pointerEvents: "none",
   },

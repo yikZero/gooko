@@ -1,5 +1,5 @@
-// The column of icons at the window's left edge: the places one goes to, whatever the list beside it shows. What waits on
-// the person is a dot on its icon; the words are in the tooltip.
+// The column of icons at the window's left edge: the places one goes to, each with its own list beside it. What waits on the
+// person is a dot on its icon; the words are in the tooltip.
 
 import * as stylex from "@stylexjs/stylex";
 import { memo } from "react";
@@ -11,36 +11,34 @@ import { colors, layout, radii } from "@/theme/tokens.stylex";
 import type { TaskCounts } from "../../../../src/protocol.ts";
 import { useT } from "../i18n.ts";
 import { Icon, type IconComponent } from "../icon.tsx";
-import type { Page } from "../navigation.ts";
+import type { Place } from "../navigation.ts";
 
 interface SidebarRailProps {
-  page: Page;
+  /** The one on screen, with its list beside the icons. */
+  place: Place;
   taskCounts: TaskCounts;
-  onPage: (page: Page) => void;
-  /** Back to the conversation that was open last. */
-  onChats: () => void;
+  onPlace: (place: Place) => void;
   onOpenCommand: () => void;
 }
 
-export const SidebarRail = memo(function SidebarRail({ page, taskCounts, onPage, onChats, onOpenCommand }: SidebarRailProps) {
+export const SidebarRail = memo(function SidebarRail({ place, taskCounts, onPlace, onOpenCommand }: SidebarRailProps) {
   const t = useT();
-  const onRoutines = page.kind === "settings" && page.section === "routines";
   const inboxNotes = [
     taskCounts.waiting > 0 && t("nav.inboxWaiting", { count: taskCounts.waiting }),
     taskCounts.news > 0 && t("nav.inboxNews", { count: taskCounts.news }),
   ].filter((line) => line !== false);
   return (
     <nav {...stylex.props(styles.rail)} aria-label={t("nav.main")}>
-      <RailItem icon={IconBubble3} label={t("nav.chats")} current={page.kind === "conversation"} onClick={onChats} />
+      <RailItem icon={IconBubble3} label={t("nav.chats")} current={place === "conversation"} onClick={() => onPlace("conversation")} />
       <RailItem
         icon={IconInbox}
         label={t("nav.inbox")}
         notes={inboxNotes}
         tone={taskCounts.waiting > 0 ? "wait" : undefined}
-        current={page.kind === "tasks"}
-        onClick={() => onPage({ kind: "tasks" })}
+        current={place === "tasks"}
+        onClick={() => onPlace("tasks")}
       />
-      <RailItem icon={IconClock} label={t("settings.routines")} current={onRoutines} onClick={() => onPage({ kind: "settings", section: "routines" })} />
+      <RailItem icon={IconClock} label={t("settings.routines")} current={place === "routines"} onClick={() => onPlace("routines")} />
       <RailItem icon={IconMagnifyingGlass} label={t("nav.search")} shortcut="⌘K" onClick={onOpenCommand} />
       <span {...stylex.props(styles.space)} />
       <RailItem
@@ -48,8 +46,8 @@ export const SidebarRail = memo(function SidebarRail({ page, taskCounts, onPage,
         icon={IconSettingsGear2}
         label={t("nav.settings")}
         shortcut="⌘,"
-        current={page.kind === "settings" && !onRoutines}
-        onClick={() => onPage({ kind: "settings", section: "general" })}
+        current={place === "settings"}
+        onClick={() => onPlace("settings")}
       />
     </nav>
   );

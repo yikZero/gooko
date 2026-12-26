@@ -30,14 +30,24 @@ test("neither Settings nor back and forward go to a conversation that was delete
   assert.deepEqual([pages.step(-1), pages.step(-1), pages.step(-1)], [GENERAL, HOME, undefined]);
 });
 
-test("the conversations icon goes back to the one open last, not to a page between or to one that was deleted", () => {
+test("an icon goes back to the page open last in its place, not to one between or to a conversation that was deleted", () => {
   const pages = new PageHistory({ kind: "conversation", id: "" });
-  assert.equal(pages.lastConversation(), undefined, "nothing was open yet: the page before the list arrived has no id");
+  assert.equal(pages.lastIn("conversation"), undefined, "nothing was open yet: the page before the list arrived has no id");
   pages.visit(HOME);
   pages.visit(TASK);
-  pages.visit({ kind: "tasks" });
+  pages.visit({ kind: "tasks", id: "s2" });
+  pages.visit({ kind: "routines", id: "r1" });
   pages.visit(MODELS);
-  assert.deepEqual(pages.lastConversation(), TASK);
+  assert.deepEqual(pages.lastIn("conversation"), TASK);
+  assert.deepEqual(pages.lastIn("tasks"), { kind: "tasks", id: "s2" });
+  assert.deepEqual(pages.lastIn("routines"), { kind: "routines", id: "r1" });
   pages.forget("s1", "main");
-  assert.deepEqual(pages.lastConversation(), HOME);
+  assert.deepEqual(pages.lastIn("conversation"), HOME);
+});
+
+test("back goes through the tasks opened in the inbox one by one", () => {
+  const pages = new PageHistory(HOME);
+  pages.visit({ kind: "tasks", id: "s1" });
+  pages.visit({ kind: "tasks", id: "s2" });
+  assert.deepEqual(pages.step(-1), { kind: "tasks", id: "s1" });
 });
