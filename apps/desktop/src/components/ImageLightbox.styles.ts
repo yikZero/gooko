@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { overlay, radii, zIndex } from "../theme/tokens.stylex.ts";
+import { fontSize, lineHeight, motion, overlay, radii, zIndex } from "../theme/tokens.stylex.ts";
 
 export const lightboxStyles = stylex.create({
   backdrop: {
@@ -47,15 +47,15 @@ export const lightboxStyles = stylex.create({
     opacity: 1,
     visibility: "visible",
     transitionProperty: "opacity, visibility",
-    transitionDuration: "180ms, 0s",
+    transitionDuration: `${motion.base}, 0s`,
     transitionDelay: "0s, 0s",
     transitionTimingFunction: "ease",
   },
   chromeHidden: {
     opacity: 0,
     visibility: "hidden",
-    transitionDuration: "320ms, 0s",
-    transitionDelay: "0s, 320ms",
+    transitionDuration: `${motion.slow}, 0s`,
+    transitionDelay: `0s, ${motion.slow}`,
   },
   caption: {
     position: "fixed",
@@ -68,11 +68,12 @@ export const lightboxStyles = stylex.create({
     alignItems: "center",
     gap: 8,
     maxWidth: "calc(100vw - 84px)",
-    paddingInline: 13,
+    paddingInline: 12,
     borderRadius: radii.pill,
     backgroundColor: "rgba(24, 24, 27, 0.72)",
     boxShadow: "inset 0 0 0 0.5px rgba(255, 255, 255, 0.14)",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: "rgba(255, 255, 255, 0.88)",
     pointerEvents: "none",
   },
@@ -109,7 +110,7 @@ export const lightboxStyles = stylex.create({
     opacity: 1,
     WebkitAppRegion: "no-drag",
     transitionProperty: "background-color, opacity",
-    transitionDuration: "160ms",
+    transitionDuration: motion.base,
     transitionTimingFunction: "ease",
   },
   closeQuiet: {
@@ -154,7 +155,7 @@ export const lightboxStyles = stylex.create({
       ":disabled": "default",
     },
     transitionProperty: "background-color, opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   navPrev: {
@@ -169,10 +170,11 @@ export const lightboxStyles = stylex.create({
     placeItems: "center",
     width: "100%",
     height: "100%",
+    // Room for what lies around the picture; `img` takes the same off its height.
     paddingTop: 54,
-    paddingRight: 28,
+    paddingRight: 24,
     paddingBottom: 78,
-    paddingLeft: 28,
+    paddingLeft: 24,
     overflow: "hidden",
     WebkitAppRegion: "no-drag",
   },
@@ -183,6 +185,7 @@ export const lightboxStyles = stylex.create({
     // No will-change: Chromium would then keep the picture as it was drawn when fitted, and zoomed in it is a blur.
   },
   stageWithNav: {
+    // Room for the arrows; `imgWithNav` takes the same off the width.
     paddingRight: 72,
     paddingLeft: 72,
   },
@@ -202,7 +205,7 @@ export const lightboxStyles = stylex.create({
     // Light: on the dark backdrop it barely shows, and flying to or from a thumbnail it lies on the conversation
     boxShadow: "0 6px 24px rgba(0, 0, 0, 0.16)",
     transitionProperty: "transform",
-    transitionDuration: "240ms",
+    transitionDuration: motion.panel,
     transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
     cursor: "zoom-in",
   },
@@ -270,7 +273,7 @@ export const lightboxStyles = stylex.create({
       ":disabled": "default",
     },
     transitionProperty: "background-color, opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
 });

@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { rowHoverMarker } from "@/theme/markers.stylex";
-import { colors, overlay, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, overlay, radii } from "@/theme/tokens.stylex";
 
 export const historyStyles = stylex.create({
   panel: {
@@ -36,21 +36,33 @@ export const historyStyles = stylex.create({
     marginLeft: 12,
     paddingBlock: 0,
     paddingLeft: 8,
-    paddingRight: 5,
+    paddingRight: 4,
     borderWidth: 0,
     borderRadius: radii.sm,
     backgroundColor: { default: colors.chip, ":hover": colors.chipHover },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   tabs: { flexShrink: 0, paddingInline: 12, borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: colors.line },
   // The hairline is the whole panel's (`tabs`), not only as long as the tabs.
   tabList: { marginBottom: -1, boxShadow: "none" },
-  note: { flexShrink: 0, margin: 0, paddingTop: 8, paddingInline: 14, fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
+  note: {
+    flexShrink: 0,
+    margin: 0,
+    paddingTop: 8,
+    // In line with the words of the tabs above it (12 + 2) and of the rows under it (6 + 8).
+    paddingInline: 14,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    color: colors.muted,
+    fontVariantNumeric: "tabular-nums",
+  },
   scroll: { flex: 1, minHeight: 0 },
   list: { display: "flex", flexDirection: "column", paddingBlock: 6, paddingInline: 6 },
   listByDay: { paddingTop: 0 },
   stale: { opacity: 0.6 },
+  // An empty list in the middle of nothing: more air than the scale has.
   empty: { paddingBlock: 48, paddingInline: 24 },
   end: { height: 1 },
 
@@ -61,18 +73,19 @@ export const historyStyles = stylex.create({
     alignItems: "center",
     gap: 10,
     width: "100%",
-    paddingBlock: 7,
+    paddingBlock: 8,
     paddingInline: 8,
     borderWidth: 0,
     borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     textAlign: "start",
+    outlineOffset: focusRing.inside,
     color: colors.ink,
   },
   rowActive: { backgroundColor: { default: colors.select, ":hover": colors.select } },
   // Stepping up through the rows stops below the day that stays at the top.
   message: { flexDirection: "column", alignItems: "stretch", gap: 2, scrollMarginTop: 36 },
-  messageHead: { display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, fontSize: 12, color: colors.muted },
+  messageHead: { display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   who: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   // What the person asked is what one looks for: their name stands out from the answers.
   whoAsked: { fontWeight: 500, color: colors.ink },
@@ -83,8 +96,8 @@ export const historyStyles = stylex.create({
     WebkitLineClamp: 2,
     overflow: "hidden",
     overflowWrap: "anywhere",
-    fontSize: 13,
-    lineHeight: 1.5,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
 
   dayName: {
@@ -96,7 +109,8 @@ export const historyStyles = stylex.create({
     paddingBottom: 4,
     paddingInline: 8,
     backgroundColor: colors.panel,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 600,
     color: colors.strong,
   },
@@ -129,14 +143,14 @@ export const historyStyles = stylex.create({
     filter: "grayscale(1)",
   },
   tileMark: { display: "block", width: 16, height: 16 },
-  lines: { display: "flex", flex: 1, flexDirection: "column", gap: 1, minWidth: 0 },
-  name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13, lineHeight: 1.45 },
+  lines: { display: "flex", flex: 1, flexDirection: "column", gap: 2, minWidth: 0 },
+  name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: fontSize.body, lineHeight: lineHeight.body },
   meta: {
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 12,
-    lineHeight: 1.45,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -152,7 +166,7 @@ export const historyStyles = stylex.create({
   locate: { position: "relative", zIndex: 1 },
 
   month: { display: "flex", flexDirection: "column", gap: 6, paddingInline: 6, paddingBottom: 10 },
-  monthName: { margin: 0, paddingTop: 6, fontSize: 12, fontWeight: 500, color: colors.muted },
+  monthName: { margin: 0, paddingTop: 6, fontSize: fontSize.small, lineHeight: lineHeight.small, fontWeight: 500, color: colors.muted },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))", gap: 4 },
   cell: { position: "relative", aspectRatio: "1", minWidth: 0 },
   cellOpen: {
@@ -182,12 +196,13 @@ export const historyStyles = stylex.create({
     bottom: 4,
     display: "inline-flex",
     alignItems: "center",
-    gap: 3,
-    paddingBlock: 1,
-    paddingInline: 5,
+    gap: 4,
+    paddingBlock: 2,
+    paddingInline: 4,
     borderRadius: radii.xs,
     backgroundColor: overlay.scrim,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontVariantNumeric: "tabular-nums",
     color: overlay.ink,
     pointerEvents: "none",

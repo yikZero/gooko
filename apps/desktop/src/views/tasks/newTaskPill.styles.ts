@@ -1,6 +1,6 @@
 // Shared pill and dropdown-header styles for NewTaskDialog and NewTaskBranchControls.
 import * as stylex from "@stylexjs/stylex";
-import { colors, motion, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 
 export const newTaskPillStyles = stylex.create({
   menuHead: {
@@ -16,7 +16,7 @@ export const newTaskPillStyles = stylex.create({
   pill: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
     minWidth: 0,
     maxWidth: 200,
     height: 26,
@@ -26,7 +26,8 @@ export const newTaskPillStyles = stylex.create({
     borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     color: { default: colors.muted, ":hover": colors.strong },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     whiteSpace: "nowrap",
     transitionProperty: "background-color, color",
     transitionDuration: motion.fast,

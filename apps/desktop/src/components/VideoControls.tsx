@@ -6,7 +6,7 @@ import type { MenuItem } from "@/components/ui/Menu";
 import { sx } from "@/components/ui/sx";
 import { IconExpand45, IconMinimize45, IconPause, IconPlay, IconVolume, IconVolumeOff } from "@/icons/central";
 import { useT } from "../i18n.ts";
-import { overlay, radii } from "../theme/tokens.stylex.ts";
+import { focusRing, fontSize, lineHeight, overlay, radii } from "../theme/tokens.stylex.ts";
 import { lightboxStyles } from "./ImageLightbox.styles.ts";
 import { BarButton, BarMore } from "./ViewerBar.tsx";
 import { clockAt, holdStill, PLAYBACK_RATES, togglePlay, useVideoTime, type VideoState } from "./videoPlayback.ts";
@@ -135,7 +135,8 @@ const styles = stylex.create({
   time: {
     flexShrink: 0,
     paddingInline: 6,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontVariantNumeric: "tabular-nums",
     color: overlay.inkMuted,
   },
@@ -156,18 +157,19 @@ const styles = stylex.create({
     height: 12,
     borderRadius: radii.pill,
     backgroundColor: overlay.ink,
-    outline: { default: "none", ":has(:focus-visible)": `2px solid ${overlay.ink}` },
-    outlineOffset: 2,
+    outline: { default: "none", ":has(:focus-visible)": focusRing.line },
+    outlineOffset: focusRing.outside,
   },
   pointed: {
     position: "absolute",
     bottom: "calc(100% + 8px)",
     transform: "translateX(-50%)",
     paddingBlock: 2,
-    paddingInline: 7,
+    paddingInline: 8,
     borderRadius: radii.xs,
     backgroundColor: overlay.buttonHover,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontVariantNumeric: "tabular-nums",
     color: overlay.ink,
     pointerEvents: "none",

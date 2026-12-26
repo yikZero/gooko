@@ -13,7 +13,7 @@ import { DropdownMenu, type DropdownMenuItem, onMenuSearchKeyDown } from "@/comp
 import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconArrowUpWall, IconChevronDownMedium, IconFolder1, IconHome, IconPaperclip1 } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import { reportsProgress, sortIncoming } from "../../attachments.ts";
 import { type FileObject, type GookoClient, useClient } from "../../client.ts";
 import { shortHome } from "../../format.ts";
@@ -475,7 +475,8 @@ const styles = stylex.create({
     display: "block",
     width: "100%",
     fieldSizing: "content",
-    minHeight: "3.2lh",
+    // Three lines and its own padding.
+    minHeight: "calc(3lh + 4px)",
     maxHeight: "10lh",
     paddingBlock: 2,
     paddingInline: 0,
@@ -484,8 +485,8 @@ const styles = stylex.create({
     outline: "none",
     color: colors.strong,
     fontFamily: "inherit",
-    fontSize: 14,
-    lineHeight: 1.55,
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
     resize: "none",
     overflowY: "auto",
     scrollbarWidth: "thin",
@@ -507,7 +508,7 @@ const styles = stylex.create({
     paddingBottom: 12,
     // The dialog's own space over its footer, taken back: as much under the line as over it.
     marginBottom: -8,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -527,7 +528,8 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   ctaKbd: {
     marginInlineStart: 2,

@@ -17,7 +17,7 @@ import { useFileActions } from "../files/useFileActions.tsx";
 import { formatBytes } from "../format.ts";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { layout, motion, overlay, radii } from "../theme/tokens.stylex.ts";
+import { fontSize, layout, lineHeight, motion, overlay, radii } from "../theme/tokens.stylex.ts";
 import { lightboxStyles } from "./ImageLightbox.styles.ts";
 import { isPlatformCloseChord, useMediaOverlay } from "./mediaOverlay.ts";
 import { chromeProps, onChrome, useIdleChrome } from "./useIdleChrome.ts";
@@ -233,7 +233,8 @@ const styles = stylex.create({
     animationFillMode: "backwards",
   },
   failed: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: overlay.inkMuted,
   },
 });
