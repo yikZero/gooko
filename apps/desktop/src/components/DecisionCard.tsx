@@ -302,7 +302,7 @@ const styles = stylex.create({
     transitionTimingFunction: layout.ease,
   },
   pulse: { backgroundColor: `color-mix(in srgb, ${colors.composerCard}, ${colors.ink} 7%)`, transitionDuration: "0s" },
-  folded: { paddingBlock: 6, paddingInline: 12, borderRadius: radii.lg },
+  folded: { paddingTop: 6, paddingBottom: 6, borderRadius: radii.lg },
   foldedButton: {
     display: "flex",
     alignItems: "center",

@@ -156,7 +156,7 @@ function MemoryFileDialog({
   onClose: () => void;
 }) {
   const t = useT();
-  const { data, error } = useMemoryFile(client, conversationId, file.path);
+  const { data, error } = useMemoryFile(client, conversationId, file.path, open);
   // Opened with its text, which takes a moment, it does not grow under the eyes.
   const [late, setLate] = useState(false);
   useEffect(() => {

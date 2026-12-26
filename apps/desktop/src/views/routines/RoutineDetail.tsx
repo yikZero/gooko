@@ -50,6 +50,8 @@ export function RoutineDetail({
   schedule,
   runs,
   runsLoading,
+  runsError,
+  allPaused,
   running,
   targetName,
   onRunNow,
@@ -65,6 +67,10 @@ export function RoutineDetail({
   schedule: ScheduleInfo;
   runs?: readonly ScheduleRunInfo[];
   runsLoading: boolean;
+  /** Why its runs could not be read; empty when they were. */
+  runsError: string;
+  /** Every routine is paused, whatever this one says. */
+  allPaused: boolean;
   running: boolean;
   targetName: string;
   onRunNow: () => void;
@@ -144,7 +150,8 @@ export function RoutineDetail({
     .join(" · ");
 
   const nextAt = schedule.kind === "manual" ? undefined : schedule.upcoming?.[0];
-  const nextRun = nextAt !== undefined && `${t(schedule.enabled ? "routines.nextLabel" : "routines.pausedNext")} ${when(nextAt, now)} · ${rel(nextAt, now)}`;
+  const nextRun =
+    nextAt !== undefined && `${t(schedule.enabled && !allPaused ? "routines.nextLabel" : "routines.pausedNext")} ${when(nextAt, now)} · ${rel(nextAt, now)}`;
 
   const promptContent = (
     <div {...stylex.props(routineStyles.promptProse)}>
@@ -253,6 +260,8 @@ export function RoutineDetail({
                   <Skeleton width="65%" line />
                   <Skeleton width="72%" line />
                 </Loading>
+              ) : runsError ? (
+                <EmptyState bare title={runsError} xstyle={styles.empty} />
               ) : (
                 <EmptyState bare title={t("routines.historyEmpty")} xstyle={styles.empty} />
               )}

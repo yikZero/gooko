@@ -64,4 +64,29 @@ struct ChatAnsweredTests {
         #expect(words(rows([card("n"), reply("a", stop: .aborted())])[0]).contains("Four pictures."), "cut off")
         #expect(words(rows([card("n"), message("u"), reply("a")])[0]).contains("Four pictures."))
     }
+
+    @Test("A result with a long title keeps what became of it, its chevron and its preview on the line")
+    func longResultTitle() throws {
+        let card = RunResultCardItem(
+            conversationId: "c", title: String(repeating: "Offline maps for the hiking trip ", count: 4), state: .error,
+            reply: "The download stopped.", at: 1, preview: "The download stopped.")
+        let row = try #require(rows([.runResultCards(id: "n", cards: [card], rest: nil, time: "10:00")]).first)
+        let palette = ChatPalette.resolve(UITraitCollection(userInterfaceStyle: .light))
+        for expanded: Set<String> in [[], ["card:n:0"]] {
+            let context = ChatLayoutContext(width: 393, palette: palette, expanded: expanded, collapsed: [])
+            let nodes = ChatRowLayoutEngine.layout(row, context: context).nodes
+            let tap = nodes.compactMap { if case .tap(let frame, _) = $0 { frame } else { nil } }.first
+            let line = try #require(tap)
+            let onLine = nodes.compactMap { node -> CGRect? in
+                switch node {
+                case .text(let frame, _), .symbol(let frame, _, _, _, _): frame.midY < line.maxY ? frame : nil
+                default: nil
+                }
+            }
+            // Title, state and chevron; closed, the preview too.
+            #expect(onLine.count == (expanded.isEmpty ? 4 : 3))
+            for (left, right) in zip(onLine, onLine.dropFirst()) { #expect(left.maxX <= right.minX) }
+            #expect(onLine.allSatisfy { $0.maxX <= line.maxX })
+        }
+    }
 }

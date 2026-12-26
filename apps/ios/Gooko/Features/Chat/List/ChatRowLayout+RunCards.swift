@@ -83,7 +83,7 @@ extension ChatRowLayoutEngine.Builder {
             // Keep tap rects strictly inside this card's vertical band so stacked cards never steal each other's taps.
             let padV: CGFloat = open ? 2 : 3
             let tapTop = max(0, y - padV)
-            let tapHeight = height + padV * 2
+            let tapHeight = y + height + padV - tapTop
             nodes.append(
                 .tap(
                     CGRect(x: contentLeft, y: tapTop, width: contentRight - contentLeft, height: tapHeight),

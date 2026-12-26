@@ -115,6 +115,8 @@ export const turnProcessStyles = stylex.create({
     color: colors.muted,
   },
   row: {
+    // The window clips what is outside it: the focus ring goes inside.
+    outlineOffset: focusRing.inside,
     display: "flex",
     // The smaller tag sits on the text's baseline; one line as tall as the row keeps the text where centring put it.
     alignItems: "baseline",
@@ -303,6 +305,8 @@ export const turnProcessStyles = stylex.create({
     color: colors.text,
   },
   narrationThought: {
+    // The window clips what is outside it: the focus ring goes inside.
+    outlineOffset: focusRing.inside,
     float: "right",
     display: "inline-flex",
     alignItems: "center",

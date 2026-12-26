@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import type { Root } from "react-dom/client";
 import type { GookoClient } from "../client.ts";
 import { Markdown } from "../components/Markdown.tsx";
+import { TurnProcess } from "../components/TurnProcess.tsx";
 import { Select } from "../components/ui/Select.tsx";
 import { Composer } from "../views/Composer.tsx";
 
@@ -39,6 +40,26 @@ export const controlScenarios = ({ root, client, sleep, truthy, atMost }: Lab): 
     document.removeEventListener("scroll", onScroll, true);
     truthy("the list opened", document.querySelectorAll("[role=option]").length === options.length, "");
     atMost("the window did not scroll", moved, 0);
+  },
+
+  /** Many steps show in a window that scrolls: closing it, the page never grows to the height of them all. */
+  async manyStepsClose() {
+    const steps = Array.from({ length: 40 }, (_, i) => ({ kind: "narration" as const, key: `n${i}`, text: `Step ${i}` }));
+    flushSync(() => root.render(<TurnProcess client={client} steps={steps} durationMs={52_000} />));
+    await sleep(100);
+    const head = document.querySelector<HTMLElement>("button[aria-expanded]")!;
+    const height = () => head.parentElement!.getBoundingClientRect().height;
+    head.click();
+    await sleep(400);
+    const open = height();
+    head.click();
+    let most = 0;
+    for (const end = performance.now() + 400; performance.now() < end; ) {
+      await new Promise(requestAnimationFrame);
+      most = Math.max(most, height());
+    }
+    truthy("the steps were open, and closed", open > 300 && height() < 60, `${open}, then ${height()}`);
+    atMost("no higher than when they were open", most - open, 0.5);
   },
 
   /** A diagram taller than a message gives it is made to fit: its last step is not cut off. */

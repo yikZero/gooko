@@ -233,7 +233,7 @@ export const styles = stylex.create({
   // The main action first, then the others beside it as text; they wrap in a language that needs the room.
   actions: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 },
   // First-run setup has one thing to press a page: its buttons are the largest, as high as its fields.
-  cta: { height: controlHeight.lg, minWidth: 88, paddingInline: 16 },
+  cta: { height: controlHeight.lg, minWidth: 88, paddingInlineStart: 16, paddingInlineEnd: 16 },
   // The way out of a step, not one of its answers.
   leave: { minWidth: 0, color: colors.muted },
   // Where the code is: a quiet disclosure under the form (the chevron trails).

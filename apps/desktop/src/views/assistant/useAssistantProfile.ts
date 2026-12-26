@@ -60,8 +60,9 @@ export const useAssistantMemory = (client: GookoClient, conversation: string) =>
     refetchOnMount: "always",
   });
 
-export const useMemoryFile = (client: GookoClient, conversation: string, file: string) =>
+export const useMemoryFile = (client: GookoClient, conversation: string, file: string, enabled: boolean) =>
   useQuery({
     queryKey: keys.file(conversation, file),
     queryFn: () => client.request<AssistantMemoryFile>("assistant_memory", { conversation, file }),
+    enabled,
   });

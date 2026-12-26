@@ -122,9 +122,15 @@ export const TurnProcess = memo(function TurnProcess({
   // Live and not pinned open by the user: the steps grow up to a fixed height, then scroll inside it with faded edges.
   // A turn that stopped half-way opens the same way, on its last steps.
   const windowed = open && liveAutoExpanded;
+  const windowRef = useRef<HTMLDivElement>(null);
   // Every open timeline stays within the window's height and scrolls inside it; only the live (or just stopped) one
   // follows its end.
   const capped = open;
+  // It keeps that height while it folds, and with it its place; opened again by hand it begins at the top.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when it opens
+  useLayoutEffect(() => {
+    if (open && !windowed && windowRef.current) windowRef.current.scrollTop = 0;
+  }, [open]);
   const runs = useMemo(() => {
     const folded = attachThoughtsToNarration(foldThoughts(steps)) as ProcessStep[];
     const shown = visibleSteps(
@@ -133,7 +139,6 @@ export const TurnProcess = memo(function TurnProcess({
     );
     return groupStepRuns(shown, (step) => (step.kind === "tool" && step.status === "success" ? step.label.group : undefined));
   }, [steps]);
-  const windowRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const [fade, setFade] = useState({ top: false, bottom: false });
   const measure = () => {
@@ -262,11 +267,7 @@ export const TurnProcess = memo(function TurnProcess({
       </button>
       <Fold open={open}>
         {everOpened && (
-          <div
-            ref={windowRef}
-            onScroll={onWindowScroll}
-            {...stylex.props(styles.timeline, capped && styles.window, capped && styles.windowFade(fade.top, fade.bottom))}
-          >
+          <div ref={windowRef} onScroll={onWindowScroll} {...stylex.props(styles.timeline, styles.window, styles.windowFade(fade.top, fade.bottom))}>
             {runs.map((run, index) => {
               const step = run.items[0]!;
               if (step.kind === "trigger") {

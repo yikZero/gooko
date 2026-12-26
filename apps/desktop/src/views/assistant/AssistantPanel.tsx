@@ -11,6 +11,7 @@ import { DropdownMenu } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
+import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconDotGrid1x3Horizontal, IconRobot2, IconTrashCan } from "@/icons/central";
 import type { AssistantProfile } from "../../../../../src/protocol.ts";
@@ -23,7 +24,7 @@ import type { ModelChoices } from "../../models.ts";
 import { AssistantLookPicker } from "../AssistantLookPicker.tsx";
 import { useRoutineList } from "../routines/useRoutineList.tsx";
 import { sessionStyles } from "../session/session.styles.ts";
-import { snapshotQuery } from "../settings/queries.ts";
+import { errorText, snapshotQuery } from "../settings/queries.ts";
 import { AssistantMemory } from "./AssistantMemory.tsx";
 import { AssistantRoutines } from "./AssistantRoutines.tsx";
 import { AssistantSoul } from "./AssistantSoul.tsx";
@@ -203,7 +204,10 @@ function Identity({ client, profile, save }: { client: GookoClient; profile: Ass
     setPicked({ draft });
     const done = await avatarForSave(client, profile.conversationId, draft)
       .then((avatar) => save({ avatar }))
-      .catch(() => false);
+      .catch((reason) => {
+        toast.error(errorText(reason));
+        return false;
+      });
     // An uploaded picture's own file is shown until the panel closes: the kept one may be a moment behind.
     if (!done || draft?.kind !== "upload") setPicked((now) => (now?.draft === draft ? undefined : now));
   };
