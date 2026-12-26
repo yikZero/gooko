@@ -5,11 +5,12 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { TextArea } from "@/components/ui/TextArea";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { GookoClient, McpImportPreview, McpServerConfig } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { errorText } from "../settings/queries.ts";
@@ -211,7 +212,7 @@ export function McpAddDialog({
                   {found.map((item) => {
                     const same = item.alreadyConfigured ? undefined : servers.find((server) => server.url && server.summary === item.summary);
                     return (
-                      <div key={item.name} {...stylex.props(styles.previewRow)}>
+                      <Card key={item.name} quiet xstyle={styles.previewRow}>
                         <span {...stylex.props(styles.previewHead)}>
                           <b>{item.name}</b>
                           {item.alreadyConfigured && <Badge>{t("mcp.alreadyAdded")}</Badge>}
@@ -221,7 +222,7 @@ export function McpAddDialog({
                         {item.secretKeys.length > 0 && (
                           <small {...stylex.props(mcpStyles.fieldHint)}>{t("mcp.importSecrets", { keys: item.secretKeys.join(", ") })}</small>
                         )}
-                      </div>
+                      </Card>
                     );
                   })}
                 </div>
@@ -263,17 +264,18 @@ const styles = stylex.create({
     display: "grid",
     flex: 1,
     minWidth: 0,
-    gap: 1,
+    gap: 2,
   },
   title: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
   },
   desc: {
     overflow: "hidden",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -281,28 +283,26 @@ const styles = stylex.create({
   added: {
     flexShrink: 0,
     paddingInline: 8,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   previewRow: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 3,
-    paddingBlock: 8,
-    paddingInline: 10,
-    borderRadius: radii.sm,
-    backgroundColor: colors.tray,
+    gap: 4,
+    paddingBlock: 10,
+    paddingInline: 12,
   },
   previewHead: {
     display: "flex",
     alignItems: "center",
     gap: 8,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.strong,
   },
   previewSummary: {
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
     overflowWrap: "anywhere",
   },

@@ -13,7 +13,7 @@ import { Progress } from "@/components/ui/Progress";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCheckCircle2, IconChevronRightMedium, IconCrossMedium } from "@/icons/central";
 import { rowHoverMarker } from "@/theme/markers.stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { type GookoClient, useClient } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
 import { type PlainMessageKey, useT } from "../../i18n.ts";
@@ -58,7 +58,14 @@ const styles = stylex.create({
   },
   chevron: { color: colors.hint },
   doneIcon: { flexShrink: 0, color: colors.ok },
-  count: { fontSize: 12, fontWeight: 400, color: colors.muted, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
+  count: {
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    fontWeight: 400,
+    color: colors.muted,
+    fontVariantNumeric: "tabular-nums",
+    whiteSpace: "nowrap",
+  },
   // Closed, it takes no room: not even the card's gap before it.
   foldClosed: { marginTop: -8 },
   foldInner: {
@@ -66,21 +73,22 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: 8,
   },
-  list: { display: "flex", flexDirection: "column", gap: 1, margin: 0, padding: 0, listStyleType: "none" },
+  list: { display: "flex", flexDirection: "column", gap: 2, margin: 0, padding: 0, listStyleType: "none" },
   row: {
     display: "flex",
     alignItems: "center",
     gap: 8,
     width: "100%",
     minHeight: 26,
-    paddingBlock: 3,
+    paddingBlock: 2,
     paddingInline: 6,
     borderWidth: 0,
     borderRadius: radii.sm,
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     color: colors.text,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "start",
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
@@ -119,11 +127,12 @@ const styles = stylex.create({
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
   },
-  nextMark: { marginTop: 2 },
+  // Both in the middle of the title's line, 20 px high: (20 − 14) / 2 for the circle, (20 − 12) / 2 for the chevron.
+  nextMark: { marginTop: 3 },
   nextText: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 },
-  nextTitle: { fontSize: 13, fontWeight: 500, color: colors.strong },
-  nextWhy: { fontSize: 12, lineHeight: 1.4, color: colors.muted },
-  nextChevron: { marginTop: 3 },
+  nextTitle: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.strong },
+  nextWhy: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
+  nextChevron: { marginTop: 4 },
   mark: {
     position: "relative",
     display: "grid",
@@ -152,7 +161,7 @@ const styles = stylex.create({
     borderTopStyle: "solid",
     borderTopColor: colors.line,
   },
-  optionalHead: { paddingInline: 6, paddingBottom: 2, fontSize: 12, color: colors.muted },
+  optionalHead: { paddingInline: 6, paddingBottom: 2, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
 });
 
 interface Props {

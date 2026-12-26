@@ -1,9 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 
 export const projectSettingsStyles = stylex.create({
   scriptCard: {
-    paddingBlock: 14,
+    paddingBlock: 16,
     paddingInline: 16,
     display: "flex",
     flexDirection: "column",
@@ -13,17 +13,17 @@ export const projectSettingsStyles = stylex.create({
     display: "flex",
     alignItems: "flex-start",
     gap: 8,
-    paddingBlock: 9,
+    paddingBlock: 10,
     paddingInline: 12,
     borderRadius: radii.sm,
     backgroundColor: colors.warnSoft,
     color: colors.warn,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   warnBannerIcon: {
     flexShrink: 0,
-    marginTop: 1.5,
+    marginTop: 2,
   },
   scriptFoot: {
     display: "flex",
@@ -32,7 +32,8 @@ export const projectSettingsStyles = stylex.create({
     gap: 12,
   },
   footStatus: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     minWidth: 0,
     overflowWrap: "anywhere",

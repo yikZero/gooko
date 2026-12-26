@@ -11,10 +11,10 @@ import type { ServerCompat } from "../protocolCompat.ts";
 
 const styles = stylex.create({
   card: {
-    paddingBlock: 11,
+    paddingBlock: 12,
     paddingInline: 12,
-    gap: "8px",
-    marginBottom: "6px",
+    gap: 8,
+    marginBottom: 6,
   },
 });
 

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -18,7 +18,8 @@ export const sessionStyles = stylex.create({
   details: {
     display: "flex",
     flexDirection: "column",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     width: "100%",
     height: "100%",
     overflow: "hidden",
@@ -26,9 +27,9 @@ export const sessionStyles = stylex.create({
   wsBar: {
     flexShrink: 0,
     paddingTop: 8,
-    paddingRight: 12,
+    paddingRight: 16,
     paddingBottom: 2,
-    paddingLeft: 12,
+    paddingLeft: 16,
     overflowX: "auto",
     scrollbarWidth: "none",
   },
@@ -42,14 +43,16 @@ export const sessionStyles = stylex.create({
     justifyContent: "space-between",
     gap: 8,
     paddingTop: 6,
+    // The icon in the last button ends 16 px in, as what is below does.
     paddingRight: 12,
     paddingBottom: 0,
-    paddingLeft: 12,
+    paddingLeft: 16,
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
   topTabs: {
+    // Over the 1 px line below.
     marginBottom: -1,
     boxShadow: "none",
   },
@@ -59,28 +62,6 @@ export const sessionStyles = stylex.create({
     alignItems: "center",
     gap: 4,
     paddingBottom: 4,
-  },
-  runnerToggle: {
-    width: 26,
-    height: 26,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: "transparent",
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.hover,
-    },
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    transitionProperty: "background-color, color, border-color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
   },
   runnerToggleExpanded: {
     backgroundColor: colors.hover,
@@ -99,13 +80,13 @@ export const sessionStyles = stylex.create({
   scrollInner: {
     flex: 1,
     minHeight: "100%",
-    paddingTop: 14,
-    paddingRight: 14,
+    paddingTop: 16,
+    paddingRight: 16,
     paddingBottom: 20,
-    paddingLeft: 14,
+    paddingLeft: 16,
     display: "flex",
     flexDirection: "column",
-    gap: 14,
+    gap: 16,
   },
   skeleton: {
     display: "flex",
@@ -128,9 +109,9 @@ export const sessionStyles = stylex.create({
     flexDirection: "column",
     gap: 8,
     paddingTop: 10,
-    paddingRight: 14,
+    paddingRight: 16,
     paddingBottom: 12,
-    paddingLeft: 14,
+    paddingLeft: 16,
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
@@ -143,7 +124,8 @@ export const sessionStyles = stylex.create({
     minWidth: 0,
   },
   runnerDrawerTitle: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.ink,
   },
@@ -168,10 +150,9 @@ export const sessionStyles = stylex.create({
     paddingBlock: 0,
     paddingInline: 8,
     borderRadius: radii.xs,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.line,
-    fontSize: 12,
+    boxShadow: shadows.hairlineInset,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.accent,
     textDecoration: "none",
     backgroundColor: {
@@ -208,8 +189,9 @@ export const sessionStyles = stylex.create({
   prCardId: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
-    fontSize: 12,
+    gap: 6,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -242,7 +224,7 @@ export const sessionStyles = stylex.create({
     },
     textDecoration: "none",
     transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   prCardTitle: {
@@ -251,9 +233,9 @@ export const sessionStyles = stylex.create({
     WebkitBoxOrient: "vertical",
     overflow: "hidden",
     overflowWrap: "anywhere",
-    fontSize: 13,
+    fontSize: fontSize.body,
     fontWeight: 500,
-    lineHeight: 1.42,
+    lineHeight: lineHeight.body,
     color: colors.strong,
     textDecorationLine: {
       default: "none",
@@ -268,16 +250,16 @@ export const sessionStyles = stylex.create({
   },
   prFollowRow: {
     paddingTop: 8,
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    borderTopColor: colors.lineStrong,
   },
   prCardFoot: {
     gap: 6,
     paddingTop: 8,
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    borderTopColor: colors.lineStrong,
   },
   prCardEmptyHead: {
     alignItems: "center",
@@ -291,13 +273,14 @@ export const sessionStyles = stylex.create({
     flexWrap: "wrap",
     alignItems: "center",
     rowGap: 4,
-    columnGap: 10,
+    columnGap: 8,
   },
   prSignal: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
-    fontSize: 12,
+    gap: 6,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -312,7 +295,7 @@ export const sessionStyles = stylex.create({
       ":hover": colors.hover,
     },
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   prSignalDot: {
@@ -343,8 +326,9 @@ export const sessionStyles = stylex.create({
     backgroundColor: colors.hover,
     display: "flex",
     flexDirection: "column",
-    gap: 4,
-    fontSize: 12,
+    gap: 8,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   prChecksItem: {
     display: "flex",
@@ -387,13 +371,13 @@ export const sessionStyles = stylex.create({
       ":focus-visible": "color-mix(in srgb, currentColor 60%, transparent)",
     },
     transitionProperty: "color, text-decoration-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   inspectorSection: {
     display: "flex",
     flexDirection: "column",
-    gap: 6,
+    gap: 8,
   },
   inspectorLabel: {
     "--gooko-icon-stroke": 1.75,
@@ -402,13 +386,15 @@ export const sessionStyles = stylex.create({
     gap: 6,
     paddingBlock: 0,
     paddingInline: 2,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
   },
   inspectorCount: {
     marginLeft: "auto",
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -427,10 +413,11 @@ export const sessionStyles = stylex.create({
     flex: 1,
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
   },
   inspectorRepoBase: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -443,11 +430,14 @@ export const sessionStyles = stylex.create({
   inspectorKey: {
     flexShrink: 0,
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    // As high as the value's.
+    lineHeight: lineHeight.body,
   },
   inspectorMuted: {
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   inspectorVal: {
     minWidth: 0,
@@ -461,7 +451,7 @@ export const sessionStyles = stylex.create({
   inspectorValCommit: {
     flexDirection: "column",
     alignItems: "flex-end",
-    gap: 3,
+    gap: 4,
     textAlign: "left",
   },
   inspectorValText: {
@@ -478,9 +468,10 @@ export const sessionStyles = stylex.create({
   },
   commitHashChip: {
     fontFamily: typography.mono,
-    fontSize: 11,
-    paddingBlock: 1,
-    paddingInline: 5,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
+    paddingBlock: 2,
+    paddingInline: 4,
     borderRadius: radii.xs,
     backgroundColor: colors.hover,
     color: colors.muted,
@@ -497,7 +488,8 @@ export const sessionStyles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: 4,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
@@ -559,8 +551,9 @@ export const sessionStyles = stylex.create({
   diffTotals: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
-    fontSize: 12,
+    gap: 6,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   diffTotalsAdd: {
     color: colors.ok,
@@ -581,6 +574,7 @@ export const sessionStyles = stylex.create({
   diffInlineErrorNote: {
     margin: 0,
     minWidth: 0,
+    lineHeight: lineHeight.small,
     overflowWrap: "anywhere",
   },
   diffTreeBox: { gap: 0, padding: 4 },
@@ -592,8 +586,9 @@ export const sessionStyles = stylex.create({
     height: 15,
     borderRadius: radii.xs,
     fontFamily: typography.mono,
-    fontSize: 11,
+    fontSize: fontSize.caption,
     fontWeight: 500,
+    // A letter in the middle of its square.
     lineHeight: 1,
   },
   fileStat: {
@@ -601,7 +596,8 @@ export const sessionStyles = stylex.create({
     flexShrink: 0,
     display: "inline-flex",
     gap: 4,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
   },
   diffSection: {
     display: "flex",
@@ -613,7 +609,8 @@ export const sessionStyles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   diffSectionPath: {

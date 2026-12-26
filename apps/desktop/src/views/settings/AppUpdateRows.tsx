@@ -5,8 +5,9 @@ import { useId, useMemo, useState } from "react";
 import { ReleaseNotesView } from "@/components/ReleaseNotes";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconArrowInbox, IconArrowRotateClockwise } from "@/icons/central";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import type { DesktopUpdateState } from "../../clientTypes.ts";
 import { cancelDesktopUpdate, checkForDesktopUpdate, installDesktopUpdate, openDesktopUpdateDmg, releaseNotes } from "../../desktopUpdate.ts";
 import { useT } from "../../i18n.ts";
@@ -18,7 +19,8 @@ import { versionLabel, versionTooltip } from "./settingsRules.ts";
 const styles = stylex.create({
   mono: {
     fontFamily: typography.mono,
-    fontSize: "12px",
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.text,
     fontVariantNumeric: "tabular-nums",
   },
@@ -26,19 +28,19 @@ const styles = stylex.create({
     flexWrap: "wrap",
   },
   progressWrap: {
-    paddingBlock: "10px",
-    paddingInline: "16px",
+    paddingBlock: 10,
+    paddingInline: 16,
     display: "flex",
     flexDirection: "column",
-    gap: "6px",
+    gap: 6,
   },
   notesBox: {
-    paddingBlock: "10px",
-    paddingInline: "16px",
+    paddingBlock: 10,
+    paddingInline: 16,
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    gap: "6px",
+    gap: 6,
   },
 });
 
@@ -140,15 +142,13 @@ export function AppUpdateRows({ update }: { update: DesktopUpdateState }) {
         <div {...stylex.props(styles.notesBox, settingsStyles.rowDivider)}>
           <ReleaseNotesView id={notesId} blocks={foldable && !notesOpen ? foldReleaseNotes(blocks, FOLDED_LINES) : blocks} />
           {foldable && (
-            <Button
-              size="sm"
-              variant="ghost"
+            <TextButton
               aria-expanded={notesOpen}
               aria-controls={notesId}
               onClick={() => setExpandedReleaseKey((cur) => (cur === releaseKey ? undefined : releaseKey))}
             >
               {notesOpen ? t("update.notesShowLess") : t("update.notesShowAll")}
-            </Button>
+            </TextButton>
           )}
         </div>
       )}

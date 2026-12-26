@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconDotGrid1x3Horizontal, IconFolder1, IconFolderAddRight, IconFolderOpen, IconPlusLarge } from "@/icons/central";
 import { folderHoverMarker, projectsSectionMarker, sessionRowMarker } from "@/theme/markers.stylex";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion } from "@/theme/tokens.stylex";
 import type { TaskInfo } from "../../../../src/protocol.ts";
 import type { AssistantInfo, ConversationInfo, ProjectInfo } from "../client.ts";
 import { modalIsOpen } from "../components/focusTrap.ts";
@@ -344,7 +344,7 @@ const local = stylex.create({
   tree: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
     minWidth: 0,
   },
   heading: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -364,13 +364,13 @@ const local = stylex.create({
       [stylex.when.ancestor(":has(:focus-visible)", projectsSectionMarker)]: "auto",
     },
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   actionsOpen: { opacity: 1, pointerEvents: "auto" },
   spin: { display: "grid", placeItems: "center", width: 24, height: 24 },
   mark: { flexShrink: 0, display: "grid", placeItems: "center", width: 16, height: 16 },
   // An open project without tasks: a word, not a row to press, in line with the task titles.
-  emptyRow: { display: "flex", alignItems: "center", height: 26, paddingLeft: 32, fontSize: 12, color: colors.muted },
+  emptyRow: { display: "flex", alignItems: "center", height: 26, paddingLeft: 32, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   addFirst: { color: colors.muted },
 });

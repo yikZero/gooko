@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useId, useState } from "react";
 import { Fold, FoldChevron } from "@/components/ui/Fold";
 import { rowHoverMarker } from "@/theme/markers.stylex";
-import { colors, focusRing } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { settingsStyles } from "./settings.styles.ts";
 
 interface DrawerRowProps {
@@ -110,8 +110,8 @@ const styles = stylex.create({
     flexShrink: 0,
     minWidth: 76,
     textAlign: "right",
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
     whiteSpace: "nowrap",
@@ -133,7 +133,8 @@ const styles = stylex.create({
     gap: 8,
   },
   settingLabel: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
 });

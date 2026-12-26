@@ -1,7 +1,7 @@
 // The logo of the service an integration belongs to (assets/brands), in its own colors on a white tile, like an app
 // icon, in light and dark; one of a service we have no logo for gets the first letter of its name on the same tile.
 import * as stylex from "@stylexjs/stylex";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, shadows } from "@/theme/tokens.stylex";
 import { integrationBrand } from "../../../../../src/shared/integration-brand.ts";
 import type { McpServerConfig } from "../../client.ts";
 import { settingsStyles } from "../settings/settings.styles.ts";
@@ -21,9 +21,10 @@ export function IntegrationLogo({ server, off = false }: { server: Pick<McpServe
 const styles = stylex.create({
   tile: {
     backgroundColor: colors.brandPaper,
-    boxShadow: `inset 0 0 0 0.5px ${colors.lineStrong}`,
+    boxShadow: shadows.hairlineInsetStrong,
     color: colors.brandInk,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
   },
   image: { display: "block", width: 18, height: 18, objectFit: "contain" },

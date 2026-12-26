@@ -175,7 +175,7 @@ export function GeneralSettingsSection({ client, controller, loadError }: Genera
 
 const styles = stylex.create({
   themeRow: {
-    paddingTop: 14,
-    paddingBottom: 14,
+    paddingTop: 16,
+    paddingBottom: 16,
   },
 });

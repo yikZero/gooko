@@ -11,7 +11,7 @@ import { Tick } from "@/components/ui/floating";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { TextButton } from "@/components/ui/TextButton";
 import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import { shortAddress, spacedCode } from "../../../../src/shared/pairing-text.ts";
 import { type GookoClient, useClient } from "../client.ts";
 import { useT } from "../i18n.ts";
@@ -275,8 +275,8 @@ const styles = stylex.create({
   // Plain figures, to be read out or off: tiles are what they are typed into (ui/CodeField.tsx).
   code: {
     fontFamily: typography.sans,
-    fontSize: 20,
-    lineHeight: "28px",
+    fontSize: fontSize.page,
+    lineHeight: lineHeight.page,
     fontWeight: 500,
     letterSpacing: "0.04em",
     fontVariantNumeric: "tabular-nums",

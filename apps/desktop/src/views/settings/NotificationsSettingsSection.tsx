@@ -8,7 +8,7 @@ import { Fold } from "@/components/ui/Fold";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { PersonPushSettings, QuietHoursSettings } from "../../../../../src/protocol.ts";
 import { type GookoClient, useClient } from "../../client.ts";
 import { useClock } from "../../clock.ts";
@@ -251,7 +251,8 @@ const styles = stylex.create({
     width: 112,
   },
   timeDash: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.faint,
     userSelect: "none",
   },

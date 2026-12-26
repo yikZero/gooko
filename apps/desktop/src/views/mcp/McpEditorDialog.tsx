@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/Select";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, controlHeight, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, focusRing, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import type { GookoClient, McpExposure, McpRoleScope, McpServerConfig, McpTransport } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { errorText } from "../settings/queries.ts";
@@ -388,7 +388,7 @@ const styles = stylex.create({
   oauthWrap: {
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     overflow: "hidden",
   },
   oauthToggle: {
@@ -408,13 +408,11 @@ const styles = stylex.create({
       default: colors.muted,
       ":hover": colors.ink,
     },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     textAlign: "left",
-    outlineOffset: {
-      default: null,
-      ":focus-visible": -2,
-    },
+    outlineOffset: focusRing.inside,
   },
   oauthBody: {
     display: "flex",

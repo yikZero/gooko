@@ -2,7 +2,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useMemo } from "react";
 import { encode } from "uqr";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, radii, shadows } from "@/theme/tokens.stylex";
 
 export function QrCode({ value, size = 188, label, expired = false }: { value: string; size?: number; label: string; expired?: boolean }) {
   const encoded = useMemo(() => {
@@ -42,7 +42,7 @@ const styles = stylex.create({
     borderRadius: radii.md,
     overflow: "hidden",
     backgroundColor: colors.qrPaper,
-    boxShadow: `0 0 0 0.5px ${colors.lineStrong}`,
+    boxShadow: shadows.hairlineStrong,
   },
   qrSize: (size: number) => ({
     width: size,

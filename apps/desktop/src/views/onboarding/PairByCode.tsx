@@ -10,7 +10,7 @@ import { CodeInput } from "@/components/ui/CodeField";
 import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { IconCheckmark1 } from "@/icons/central";
-import { colors, focusRing, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import type { FoundServer } from "../../../../../src/pairing-beacon.ts";
 import { addressUrl, SHORT_CODE_DIGITS } from "../../../../../src/shared/pairing-text.ts";
 import type { GookoClient, SafePairLink, PairByCode as Target } from "../../client.ts";
@@ -252,8 +252,8 @@ const styles = stylex.create({
     rowGap: 8,
     // About the code just above it.
     marginTop: -4,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   only: { display: "flex", alignItems: "center", gap: 6, minWidth: 0, color: colors.ink },
@@ -270,6 +270,7 @@ const styles = stylex.create({
     borderRadius: radii.md,
     color: { default: colors.text, ":hover": colors.ink },
     outline: { default: null, ":has(:focus-visible)": focusRing.line },
+    outlineOffset: focusRing.inside,
   },
   serverOn: { backgroundColor: colors.card, color: colors.strong },
   radio: { position: "absolute", inset: 0, margin: 0, opacity: 0 },

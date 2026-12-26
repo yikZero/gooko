@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, controlHeight, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, focusRing, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 
 export const routineStyles = stylex.create({
   proStack: {
@@ -51,7 +51,7 @@ export const routineStyles = stylex.create({
     display: "flex",
     flexDirection: "column",
     borderRadius: radii.md,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     backgroundColor: colors.tray,
   },
   row: {
@@ -59,17 +59,14 @@ export const routineStyles = stylex.create({
     alignItems: "flex-start",
     gap: 12,
     paddingBlock: 10,
-    paddingInline: 14,
-    borderTopWidth: { default: 0.5, ":first-child": 0 },
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    paddingInline: 12,
   },
   // Level with the first line of controls, also when they wrap.
   rowLabel: {
     flexShrink: 0,
     width: 72,
     lineHeight: controlHeight.md,
-    fontSize: 13,
+    fontSize: fontSize.body,
     color: colors.muted,
   },
   rowControl: {
@@ -98,9 +95,10 @@ export const routineStyles = stylex.create({
       default: "transparent",
       ":hover": colors.hover,
     },
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     color: colors.muted,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   dayOn: {
     backgroundColor: {
@@ -127,7 +125,8 @@ export const routineStyles = stylex.create({
     width: 148,
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
   },
@@ -139,7 +138,7 @@ export const routineStyles = stylex.create({
   foldWrap: {
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     overflow: "hidden",
   },
   foldToggle: {
@@ -148,7 +147,7 @@ export const routineStyles = stylex.create({
     justifyContent: "space-between",
     width: "100%",
     paddingBlock: 12,
-    paddingInline: 14,
+    paddingInline: 12,
     borderWidth: 0,
     borderRadius: {
       default: null,
@@ -159,21 +158,16 @@ export const routineStyles = stylex.create({
       default: colors.muted,
       ":hover": colors.ink,
     },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     textAlign: "left",
-    outlineOffset: {
-      default: null,
-      ":focus-visible": -2,
-    },
+    outlineOffset: focusRing.inside,
   },
-  // Rows like the card above, under a hairline from the toggle.
+  // Rows like the card above.
   foldBody: {
     display: "flex",
     flexDirection: "column",
-    borderTopWidth: 0.5,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
   },
   // Ended one-time routines, folded under the list.
   endedWrap: {
@@ -192,8 +186,8 @@ export const routineStyles = stylex.create({
       default: colors.muted,
       ":hover": colors.ink,
     },
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
   },
   endedCount: {
@@ -213,7 +207,7 @@ export const routineStyles = stylex.create({
     marginLeft: "auto",
   },
   promptProse: {
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
 });

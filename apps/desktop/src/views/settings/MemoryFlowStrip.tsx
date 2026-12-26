@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 import { sx } from "@/components/ui/sx";
 import { IconChevronRightMedium } from "@/icons/central";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import type { MemorySwitchKey } from "./settingsRules.ts";
@@ -58,8 +58,8 @@ const styles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: 6,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     transitionProperty: "color",
     transitionDuration: motion.fast,

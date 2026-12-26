@@ -33,6 +33,6 @@ export function MachineAccessRow({ client }: { client: GookoClient }) {
 }
 
 const styles = stylex.create({
-  // Part of the device's own row: no line between them, and its text starts where the device's name does.
+  // Part of the device's own row: no line between them, and its text starts where the device's name does (16 + 28 + 12).
   ofDevice: { paddingTop: 0, paddingLeft: 56 },
 });

@@ -10,11 +10,10 @@ import { settingsStyles } from "./settings.styles.ts";
 const styles = stylex.create({
   headText: {
     display: "grid",
-    gap: 10,
-    paddingBlock: 4,
+    gap: 4,
   },
   crumb: {
-    marginBottom: 14,
+    marginBottom: 8,
   },
 });
 
@@ -23,10 +22,10 @@ function HeadSkeleton({ button = true, desc = true }: { readonly button?: boolea
   return (
     <header {...stylex.props(settingsStyles.headRow)}>
       <span {...stylex.props(styles.headText)}>
-        <Skeleton width={136} height={24} radius={6} />
-        {desc && <Skeleton width={260} height={12} line />}
+        <Skeleton width={136} height={24} radius={6} line={32} />
+        {desc && <Skeleton width={260} height={12} line={20} />}
       </span>
-      {button && <Skeleton width={96} height={28} radius={7} />}
+      {button && <Skeleton width={96} height={24} radius={6} />}
     </header>
   );
 }
@@ -77,12 +76,12 @@ export function AssistantsSkeleton({ label }: { readonly label: string }) {
     <Loading label={label}>
       <HeadSkeleton button={false} />
       <header {...stylex.props(settingsStyles.head, settingsStyles.headFirst)}>
-        <Skeleton width={88} height={13} line />
+        <Skeleton width={88} height={13} line={20} />
       </header>
       <CardSkeleton rows={2} variant="list" label={label} bare />
       <header {...stylex.props(settingsStyles.head, settingsStyles.headRow)}>
-        <Skeleton width={104} height={13} line />
-        <Skeleton width={72} height={28} radius={7} />
+        <Skeleton width={104} height={13} line={20} />
+        <Skeleton width={72} height={24} radius={6} />
       </header>
       <CardSkeleton rows={2} variant="list" label={label} bare />
     </Loading>
@@ -94,15 +93,15 @@ export function ProjectDetailSkeleton({ label }: { readonly label: string }) {
   return (
     <Loading label={label}>
       <div {...stylex.props(styles.crumb)}>
-        <Skeleton width={140} height={12} line />
+        <Skeleton width={140} height={12} line={20} />
       </div>
       <HeadSkeleton button={false} />
       <header {...stylex.props(settingsStyles.head, settingsStyles.headFirst)}>
-        <Skeleton width={72} height={13} line />
+        <Skeleton width={72} height={13} line={20} />
       </header>
       <CardSkeleton rows={1} label={label} bare />
       <header {...stylex.props(settingsStyles.head)}>
-        <Skeleton width={104} height={13} line />
+        <Skeleton width={104} height={13} line={20} />
       </header>
       <CardSkeleton rows={1} variant="list" label={label} bare />
     </Loading>

@@ -4,23 +4,24 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, typography } from "@/theme/tokens.stylex";
 import type { ReleaseBlock, ReleaseInline } from "../releaseNotesText.ts";
 
 const styles = stylex.create({
   root: {
     display: "flex",
     flexDirection: "column",
-    gap: "6px",
-    fontSize: "13px",
-    lineHeight: "19px",
+    gap: 6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
     overflowWrap: "anywhere",
   },
   heading: {
     margin: 0,
-    marginTop: "4px",
-    fontSize: "13px",
+    marginTop: 4,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 600,
     color: colors.strong,
   },
@@ -32,10 +33,10 @@ const styles = stylex.create({
   },
   list: {
     margin: 0,
-    paddingInlineStart: "18px",
+    paddingInlineStart: 16,
     display: "flex",
     flexDirection: "column",
-    gap: "3px",
+    gap: 4,
   },
   strong: {
     fontWeight: 600,
@@ -44,8 +45,8 @@ const styles = stylex.create({
   code: {
     fontFamily: typography.mono,
     fontSize: "0.92em",
-    paddingInline: "4px",
-    paddingBlock: "1px",
+    paddingInline: 4,
+    paddingBlock: 2,
     borderRadius: radii.xs,
     backgroundColor: colors.chip,
     // CJK–Latin spacing is for prose: a command is spaced as typed.

@@ -10,7 +10,7 @@ import { DropdownMenu } from "@/components/ui/Menu";
 import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconKey1, IconTrashCan } from "@/icons/central";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import { SettingsSectionHeader } from "@/views/settings/SettingsHeader";
 import { settingsStyles } from "@/views/settings/settings.styles";
 import type { GookoClient, SecretsSnapshot } from "../../client.ts";
@@ -109,12 +109,14 @@ export function ProjectSecretsSection({ client, projectId }: { client: GookoClie
 const styles = stylex.create({
   codeName: {
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     fontWeight: 500,
     color: colors.strong,
   },
   itemLabel: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 400,
     color: colors.text,
   },

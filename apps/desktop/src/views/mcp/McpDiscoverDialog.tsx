@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { IconPlugin1 } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
+import { fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { DiscoveredMcpServer, GookoClient, McpServerConfig } from "../../client.ts";
 import { useHostPlace } from "../../hostPlace.ts";
 import { useT } from "../../i18n.ts";
@@ -158,7 +159,8 @@ export function McpDiscoverDialog({ client, onClose, onImported }: { client: Goo
 
 const styles = stylex.create({
   errorMsg: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   secretKeys: {
     display: "block",

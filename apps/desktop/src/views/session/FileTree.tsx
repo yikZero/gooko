@@ -4,7 +4,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { FoldChevron } from "@/components/ui/Fold";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 
 export type TreeNode = {
   /** Unique in the whole tree. */
@@ -214,8 +214,8 @@ function index(items: TreeNode[]) {
 
 const styles = stylex.create({
   tree: {
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   row: {
@@ -227,10 +227,9 @@ const styles = stylex.create({
     paddingInlineEnd: PAD,
     borderRadius: radii.sm,
     userSelect: "none",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
-    transitionDuration: "90ms",
+    transitionDuration: motion.fast,
   },
   rowIdle: { backgroundColor: { default: "transparent", ":hover": colors.wash } },
   rowSelected: { backgroundColor: colors.select },
@@ -254,7 +253,8 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
   },
   meta: {
     flex: "none",
@@ -263,8 +263,8 @@ const styles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },

@@ -11,7 +11,7 @@ import type { MenuItem } from "@/components/ui/Menu";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TextButton } from "@/components/ui/TextButton";
 import { IconArrowCornerUpLeft, IconCheckCircle2, IconCheckmark1, IconExclamationTriangle, IconEyeOpen, IconTextEdit } from "@/icons/central";
-import { colors, focusRing, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import type { SuggestionInfo, TaskInfo } from "../../../../../src/protocol.ts";
 import type { AssistantInfo, GookoClient } from "../../client.ts";
 import { modalIsOpen } from "../../components/focusTrap.ts";
@@ -356,10 +356,11 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: 10,
   },
+  // An empty page: more air than the scale has.
   empty: { marginTop: 48 },
   olderDone: { marginTop: 8, marginInlineStart: -8 },
-  section: { marginTop: 22 },
-  sectionPlain: { marginTop: 14 },
+  section: { marginTop: 24 },
+  sectionPlain: { marginTop: 16 },
   heading: {
     display: "flex",
     alignItems: "baseline",
@@ -369,12 +370,12 @@ const styles = stylex.create({
     marginInline: 0,
     paddingInline: 0,
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
-    lineHeight: "20px",
   },
-  count: { color: colors.muted, fontSize: 12, fontWeight: 400, fontVariantNumeric: "tabular-nums" },
-  running: { marginTop: 14 },
+  count: { color: colors.muted, fontWeight: 400, fontVariantNumeric: "tabular-nums" },
+  running: { marginTop: 16 },
   // One quiet line: how many run and which; the rows only once it is opened.
   runningLine: {
     display: "flex",
@@ -390,7 +391,8 @@ const styles = stylex.create({
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     color: colors.muted,
     font: "inherit",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     textAlign: "start",
     outlineOffset: focusRing.inside,
     transitionProperty: "background-color",

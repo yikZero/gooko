@@ -21,6 +21,7 @@ export const settingsStyles = stylex.create({
     overflowY: "auto",
     scrollbarGutter: "stable both-edges",
     paddingTop: 4,
+    // The frame around a whole page, wider than the steps go.
     paddingBottom: { default: 64, [MOBILE]: 48 },
     paddingInline: { default: 36, [MOBILE]: 20 },
     scrollbarWidth: "thin",
@@ -32,7 +33,8 @@ export const settingsStyles = stylex.create({
   },
   pageHeadTitle: {
     margin: 0,
-    fontSize: 20,
+    fontSize: fontSize.page,
+    // With room for the button beside it.
     lineHeight: "32px",
     fontWeight: 500,
     letterSpacing: "-0.015em",
@@ -119,7 +121,7 @@ export const settingsStyles = stylex.create({
   },
   label: {
     display: "grid",
-    gap: 1,
+    gap: 2,
     minWidth: 0,
   },
   labelTitle: {
@@ -144,8 +146,8 @@ export const settingsStyles = stylex.create({
     fontVariantNumeric: "tabular-nums",
   },
   labelDesc: {
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
@@ -276,7 +278,8 @@ export const settingsStyles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
   },
   providerChevron: { color: colors.faint },
@@ -290,7 +293,8 @@ export const settingsStyles = stylex.create({
     paddingInline: 16,
     borderWidth: 0,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     textAlign: "start",
     color: { default: colors.muted, ":hover": colors.ink },
     outlineOffset: focusRing.inside,
@@ -309,7 +313,8 @@ export const settingsStyles = stylex.create({
     minWidth: 0,
   },
   usageNum: {
-    fontSize: 20,
+    fontSize: fontSize.page,
+    lineHeight: lineHeight.page,
     fontWeight: 500,
     color: colors.strong,
     fontVariantNumeric: "tabular-nums",
@@ -317,28 +322,31 @@ export const settingsStyles = stylex.create({
   usageHero: {
     paddingTop: 16,
     paddingRight: 16,
-    paddingBottom: 14,
+    paddingBottom: 16,
     paddingLeft: 16,
   },
   usageCost: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 400,
     color: colors.muted,
   },
   usageDays: {
-    paddingTop: 14,
+    paddingTop: 16,
     paddingRight: 16,
     paddingBottom: 16,
     paddingLeft: 16,
   },
   usageDaysHead: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
     marginBottom: 12,
   },
   usageEmpty: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     paddingTop: 4,
     paddingBottom: 2,
@@ -346,7 +354,8 @@ export const settingsStyles = stylex.create({
   },
   monoVal: {
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.text,
     overflowWrap: "anywhere",
     textAlign: { default: "right", [MOBILE]: "left" },
@@ -356,7 +365,7 @@ export const settingsStyles = stylex.create({
     display: "flex",
     alignItems: "flex-start",
     gap: 8,
-    marginTop: 14,
+    marginTop: 12,
     marginBottom: 0,
     marginInline: 0,
     paddingBlock: 10,
@@ -364,13 +373,12 @@ export const settingsStyles = stylex.create({
     borderRadius: radii.md,
     backgroundColor: colors.tray,
     boxShadow: shadows.hairlineInset,
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   noteBoxIcon: {
     flexShrink: 0,
-    marginTop: 1.5,
     color: colors.faint,
   },
   errorText: {
@@ -380,7 +388,8 @@ export const settingsStyles = stylex.create({
     marginTop: 12,
   },
   mutedVal: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   rowBtn: {
@@ -407,7 +416,7 @@ export const settingsStyles = stylex.create({
     animationIterationCount: "infinite",
   },
   capBar: {
-    marginBottom: 14,
+    marginBottom: 16,
     flexWrap: "wrap",
   },
   capToggleRow: {

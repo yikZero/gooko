@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { cardLine } from "@/components/ui/card.styles";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { Switch } from "@/components/ui/Switch";
-import { colors, focusRing, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { markOf, markTone, outcomeTone, type ScheduleItem } from "./schedule.ts";
 import { useRoutineText } from "./useRoutineText.ts";
 
@@ -120,7 +120,7 @@ const styles = stylex.create({
     borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   main: {
     display: "flex",
@@ -131,6 +131,7 @@ const styles = stylex.create({
     minHeight: { default: 46, [NARROWEST]: 54 },
     paddingBlock: { default: 4, [NARROWEST]: 8 },
     paddingInlineStart: 12,
+    // Room for the switch, which lies over it.
     paddingInlineEnd: 56,
     borderWidth: 0,
     borderRadius: radii.sm,
@@ -142,6 +143,7 @@ const styles = stylex.create({
   },
   briefList: { gap: 0 },
   briefRow: { borderRadius: 0 },
+  // The same for the small switch.
   brief: { minHeight: 56, paddingBlock: 10, paddingInlineStart: 12, paddingInlineEnd: 50, borderRadius: 0 },
   menuOpen: { backgroundColor: colors.hover },
   amiss: { color: colors.warn },
@@ -167,9 +169,9 @@ const styles = stylex.create({
     maxWidth: { default: "60%", [NARROWEST]: "100%" },
     overflow: "hidden",
     color: colors.ink,
-    fontSize: 13,
+    fontSize: fontSize.body,
     fontWeight: 500,
-    lineHeight: "20px",
+    lineHeight: lineHeight.body,
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
@@ -178,20 +180,20 @@ const styles = stylex.create({
     minWidth: 0,
     overflow: "hidden",
     color: colors.muted,
-    fontSize: { default: 13, [NARROWEST]: 12 },
-    lineHeight: { default: "20px", [NARROWEST]: "16px" },
+    fontSize: { default: fontSize.body, [NARROWEST]: fontSize.small },
+    lineHeight: { default: lineHeight.body, [NARROWEST]: lineHeight.small },
     fontVariantNumeric: "tabular-nums",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
   briefText: { flexDirection: "column", alignItems: "stretch", gap: 0 },
   briefName: { maxWidth: "100%" },
-  briefCadence: { fontSize: 12, lineHeight: "16px" },
+  briefCadence: { fontSize: fontSize.small, lineHeight: lineHeight.small },
   nextLine: {
     display: { default: "none", [NARROWEST]: "block" },
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontVariantNumeric: "tabular-nums",
   },
   wide: { display: { default: "inline-flex", [NARROW]: "none" } },
@@ -202,12 +204,13 @@ const styles = stylex.create({
     gap: 6,
     minWidth: { default: null, [NARROW]: 0 },
     color: colors.text,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontVariantNumeric: "tabular-nums",
     whiteSpace: "nowrap",
   },
   faint: { color: colors.muted },
-  rel: { display: { default: null, [NARROW]: "none" }, color: colors.muted, fontSize: 12 },
+  rel: { display: { default: null, [NARROW]: "none" }, color: colors.muted, fontSize: fontSize.small, lineHeight: lineHeight.small },
   last: { display: { default: "flex", [NARROW]: "none" }, flex: "none", justifyContent: "flex-end", minWidth: 52 },
   switch: { position: "absolute", top: "50%", insetInlineEnd: 12, transform: "translateY(-50%)" },
 });

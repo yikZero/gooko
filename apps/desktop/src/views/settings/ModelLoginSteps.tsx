@@ -11,7 +11,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { IconCheckCircle2, IconChevronRightMedium, IconExclamationTriangle } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import { ProviderMark } from "../../components/ProviderMark.tsx";
 import { type PlainMessageKey, useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -282,9 +282,9 @@ const styles = stylex.create({
     boxShadow: shadows.card,
     color: colors.ink,
   },
-  accountText: { display: "flex", flexDirection: "column", gap: 1, flex: 1, minWidth: 0 },
-  accountName: { fontSize: 13, lineHeight: "18px", fontWeight: 500, color: colors.strong, overflowWrap: "anywhere" },
-  accountStatus: { fontSize: 12, lineHeight: "16px", color: colors.muted, overflowWrap: "anywhere" },
+  accountText: { display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 },
+  accountName: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.strong, overflowWrap: "anywhere" },
+  accountStatus: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, overflowWrap: "anywhere" },
   ok: { flexShrink: 0, color: colors.ok },
   alert: {
     display: "flex",
@@ -294,14 +294,14 @@ const styles = stylex.create({
     paddingInline: 12,
     borderRadius: radii.md,
     backgroundColor: colors.chip,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   alertIcon: { flexShrink: 0, marginTop: 2, color: colors.warn },
   alertText: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0, overflowWrap: "anywhere" },
-  detail: { fontSize: 12, lineHeight: "18px", opacity: 0.85 },
-  note: { margin: 0, fontSize: 12, lineHeight: "18px", color: colors.muted, overflowWrap: "anywhere" },
+  detail: { fontSize: fontSize.small, lineHeight: lineHeight.small, opacity: 0.85 },
+  note: { margin: 0, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, overflowWrap: "anywhere" },
   bad: { color: colors.ink },
   ways: { display: "flex", flexDirection: "column", gap: 8 },
   way: {
@@ -310,7 +310,7 @@ const styles = stylex.create({
     gap: 12,
     width: "100%",
     paddingBlock: 12,
-    paddingInline: 14,
+    paddingInline: 12,
     borderWidth: 0,
     borderRadius: radii.md,
     backgroundColor: colors.card,
@@ -318,7 +318,7 @@ const styles = stylex.create({
     textAlign: "start",
     opacity: { default: 1, ":disabled": 0.5 },
   },
-  code: { fontSize: 16, letterSpacing: "0.08em" },
+  code: { fontSize: fontSize.heading, lineHeight: lineHeight.heading, letterSpacing: "0.08em" },
   link: {
     padding: 0,
     borderWidth: 0,

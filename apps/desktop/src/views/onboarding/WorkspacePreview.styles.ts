@@ -8,6 +8,7 @@ const pop = stylex.keyframes({
   to: { opacity: 1, transform: "none" },
 });
 
+// A picture drawn to measure: its spacings fit each other, not the app's scale.
 export const previewStyles = stylex.create({
   stage: {
     display: "flex",

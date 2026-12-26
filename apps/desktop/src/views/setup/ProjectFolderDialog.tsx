@@ -12,7 +12,7 @@ import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { TextField } from "@/components/ui/TextField";
 import { IconFolderOpen, IconMagnifyingGlass } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { GookoClient } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
 import { shortHome } from "../../format.ts";
@@ -30,9 +30,17 @@ interface HostFolder {
 const styles = stylex.create({
   list: { overflowX: "hidden", overflowY: "hidden", padding: 0 },
   listInner: { display: "flex", flexDirection: "column", padding: 4 },
-  path: { fontSize: 12, color: colors.muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 },
+  path: {
+    minWidth: 0,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
+    color: colors.muted,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
   picked: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
-  pickedPath: { fontSize: 13, color: colors.strong, overflowWrap: "anywhere" },
+  pickedPath: { fontSize: fontSize.code, lineHeight: lineHeight.code, color: colors.strong, overflowWrap: "anywhere" },
 });
 
 export function ProjectFolderDialog({ client, onClose, onChoose }: { client: GookoClient; onClose: () => void; onChoose: (path: string) => void }) {

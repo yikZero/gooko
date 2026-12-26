@@ -13,7 +13,7 @@ const skelStyles = stylex.create({
   pageHeader: {
     display: "flex",
     flexDirection: "column",
-    gap: 6,
+    gap: 4,
   },
 });
 
@@ -32,8 +32,8 @@ export function CardSkeleton({ rows = 2, variant = "input", label, bare = false,
     const descW = DESC_WIDTHS[i % DESC_WIDTHS.length];
     const textBlock = (
       <span {...stylex.props(settingsStyles.label)}>
-        <Skeleton width={titleW} height={12} line />
-        <Skeleton width={descW} height={10} line />
+        <Skeleton width={titleW} height={12} line={20} />
+        <Skeleton width={descW} height={10} line={16} />
       </span>
     );
     return (
@@ -81,11 +81,11 @@ export function PageSkeleton({ label, rows = 2, variant = "input", showSubtitle 
   return (
     <Loading label={label}>
       <header {...stylex.props(skelStyles.pageHeader)}>
-        <Skeleton width={136} height={24} radius={6} />
-        {showSubtitle && <Skeleton width={240} height={12} line />}
+        <Skeleton width={136} height={24} radius={6} line={32} />
+        {showSubtitle && <Skeleton width={240} height={12} line={20} />}
       </header>
       <header {...stylex.props(settingsStyles.head, settingsStyles.headFirst)}>
-        <Skeleton width={88} height={13} line />
+        <Skeleton width={88} height={13} line={20} />
       </header>
       <CardSkeleton rows={rows} variant={variant} label={label} bare />
     </Loading>
@@ -98,10 +98,12 @@ const shapeStyles = stylex.create({
     alignContent: "start",
     gap: 10,
     boxSizing: "border-box",
-    height: 128,
-    paddingBlock: 12,
-    paddingInline: 12,
+    height: 114,
+    paddingBlock: 6,
+    paddingInline: 10,
   },
+  // Its foot stands as near as that of a TextArea.
+  textField: { gap: 6 },
   foot: {
     display: "flex",
     justifyContent: "space-between",
@@ -111,8 +113,11 @@ const shapeStyles = stylex.create({
     alignItems: "flex-end",
     justifyContent: "space-between",
     gap: 12,
-    height: 124,
+    height: 149,
+    // The dates under the bars.
+    paddingBottom: 24,
   },
+  bar: { flex: 1 },
   splitControls: {
     display: "flex",
     gap: 8,
@@ -128,13 +133,13 @@ const shapeStyles = stylex.create({
 /** A multi-line text field (minRows 5) with its hint line under it. */
 export function TextAreaSkeleton({ label }: { readonly label: string }) {
   return (
-    <Loading label={label} xstyle={settingsStyles.standaloneField}>
+    <Loading label={label} xstyle={[settingsStyles.standaloneField, shapeStyles.textField]}>
       <div {...stylex.props(settingsStyles.card, shapeStyles.textArea, shapeStyles.flush)}>
-        <Skeleton width="58%" height={12} line />
+        <Skeleton width="58%" height={12} line={20} />
       </div>
       <div {...stylex.props(shapeStyles.foot)}>
-        <Skeleton width={96} height={10} line />
-        <Skeleton width={64} height={10} line />
+        <Skeleton width={96} height={10} line={16} />
+        <Skeleton width={64} height={10} line={16} />
       </div>
     </Loading>
   );
@@ -148,13 +153,13 @@ export function UsageSkeleton({ label }: { readonly label: string }) {
     <Loading label={label}>
       <section {...stylex.props(settingsStyles.card)}>
         <div {...stylex.props(settingsStyles.usageHero)}>
-          <Skeleton width={120} height={22} radius={6} />
+          <Skeleton width={120} height={22} radius={6} line={28} />
         </div>
         <div {...stylex.props(settingsStyles.usageDays, settingsStyles.rowDivider)}>
-          <Skeleton width={84} height={10} line />
+          <Skeleton width={84} height={10} line={16} />
           <div {...stylex.props(shapeStyles.bars, shapeStyles.below)}>
             {BAR_HEIGHTS.map((h, i) => (
-              <Skeleton key={i} width="100%" height={h} radius={4} />
+              <Skeleton key={i} height={h} radius={4} xstyle={shapeStyles.bar} />
             ))}
           </div>
         </div>
@@ -170,8 +175,8 @@ export function ModelDefaultsSkeleton({ label, rows = 2 }: { readonly label: str
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} {...stylex.props(settingsStyles.row, i > 0 && settingsStyles.rowDivider)}>
           <span {...stylex.props(settingsStyles.label)}>
-            <Skeleton width={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} height={12} line />
-            <Skeleton width={DESC_WIDTHS[i % DESC_WIDTHS.length]} height={10} line />
+            <Skeleton width={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} height={12} line={20} />
+            <Skeleton width={DESC_WIDTHS[i % DESC_WIDTHS.length]} height={10} line={16} />
           </span>
           <span {...stylex.props(shapeStyles.splitControls)}>
             <Skeleton width={248} height={28} radius={6} />
@@ -186,14 +191,14 @@ export function ModelDefaultsSkeleton({ label, rows = 2 }: { readonly label: str
 /** People: a round picture, their name and a line under it, an action on the right. */
 export function AvatarListSkeleton({ label, rows = 2 }: { readonly label: string; readonly rows?: number }) {
   return (
-    <Loading label={label} xstyle={settingsStyles.card}>
+    <Loading label={label} xstyle={[settingsStyles.card, settingsStyles.headFirst]}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} {...stylex.props(settingsStyles.row, i > 0 && settingsStyles.rowDivider)}>
           <span {...stylex.props(settingsStyles.rowMain)}>
             <Skeleton width={24} height={24} radius={12} />
             <span {...stylex.props(settingsStyles.label)}>
-              <Skeleton width={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} height={12} line />
-              <Skeleton width={DESC_WIDTHS[i % DESC_WIDTHS.length]} height={10} line />
+              <Skeleton width={TITLE_WIDTHS[i % TITLE_WIDTHS.length]} height={12} line={20} />
+              <Skeleton width={DESC_WIDTHS[i % DESC_WIDTHS.length]} height={10} line={16} />
             </span>
           </span>
           <Skeleton width={24} height={24} radius={6} />

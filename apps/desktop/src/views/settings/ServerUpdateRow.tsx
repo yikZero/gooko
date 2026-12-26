@@ -208,8 +208,8 @@ export function ServerUpdateRow({
       <Loading label={t("chat.loading")} xstyle={divided && settingsStyles.rowDivider}>
         <div {...stylex.props(settingsStyles.row)}>
           <span {...stylex.props(settingsStyles.label)}>
-            <Skeleton width={136} height={12} line />
-            <Skeleton width={176} height={10} line />
+            <Skeleton width={136} height={12} line={20} />
+            <Skeleton width={176} height={10} line={16} />
           </span>
           <Skeleton width={72} height={24} radius={6} />
         </div>
@@ -284,7 +284,7 @@ const styles = stylex.create({
   actions: {
     display: "flex",
     alignItems: "center",
-    gap: "8px",
+    gap: 8,
     flexShrink: 0,
   },
 });

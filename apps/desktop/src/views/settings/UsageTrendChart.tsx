@@ -3,7 +3,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion } from "@/theme/tokens.stylex";
 
 export type UsageDay = { /** Under the bar. */ short: string /** In its tooltip. */; full: string; value: number };
 
@@ -61,9 +61,8 @@ const styles = stylex.create({
     borderRadius: 4,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
   },
   bar: {
     width: "min(26px, 60%)",
@@ -75,8 +74,8 @@ const styles = stylex.create({
       [stylex.when.ancestor(":focus-visible")]: 0.78,
     },
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
-  tick: { height: 16, fontSize: 12, lineHeight: "16px", color: colors.muted, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" },
+  tick: { height: 16, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" },
 });

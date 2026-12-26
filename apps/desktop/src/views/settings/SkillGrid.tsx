@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconFileText } from "@/icons/central";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 import type { SkillInfo } from "../../client.ts";
 import type { PlainMessageKey } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -85,7 +85,7 @@ export function SkillTileSkeleton({ width }: { width: number }) {
   return (
     <li aria-hidden="true" {...stylex.props(styles.card, styles.skeleton)}>
       <span {...stylex.props(styles.head)}>
-        <Skeleton width={width} height={12} radius={4} />
+        <Skeleton width={width} height={12} radius={4} line={20} />
       </span>
       <span {...stylex.props(styles.skeletonDesc)}>
         <Skeleton width="94%" height={10} radius={4} />
@@ -188,12 +188,12 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: 8,
     minWidth: 0,
-    padding: 14,
+    padding: 16,
     borderRadius: radii.md,
     backgroundColor: { default: colors.card, ":hover": colors.wash },
     boxShadow: shadows.card,
-    outline: { default: "none", [stylex.when.descendant(":focus-visible")]: `2px solid ${colors.focus}` },
-    outlineOffset: 2,
+    outline: { default: "none", [stylex.when.descendant(":focus-visible")]: focusRing.line },
+    outlineOffset: focusRing.outside,
     transitionProperty: "background-color",
     transitionDuration: "600ms",
   },
@@ -212,6 +212,7 @@ const styles = stylex.create({
     outline: "none",
     "::after": { content: '""', position: "absolute", inset: 0, borderRadius: radii.md },
   },
+  // Room at the end for the switch in the corner (26) and a gap.
   head: { display: "flex", alignItems: "center", gap: 10, minWidth: 0, paddingInlineEnd: 34 },
   name: {
     minWidth: 0,
@@ -219,19 +220,20 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
     fontFamily: typography.mono,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
   },
   nameOff: { color: colors.muted },
   desc: {
     display: "-webkit-box",
-    minHeight: 36,
+    minHeight: 40,
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   problem: { color: colors.ink },
@@ -241,24 +243,25 @@ const styles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     height: 20,
-    paddingInline: 7,
+    paddingInline: 8,
     borderRadius: radii.xs,
     backgroundColor: colors.tray,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     whiteSpace: "nowrap",
   },
   tagHover: { pointerEvents: "auto" },
-  corner: { position: "absolute", top: 15, right: 14 },
+  corner: { position: "absolute", top: 18, right: 16 },
   skeleton: { pointerEvents: "none", backgroundColor: colors.card },
-  skeletonDesc: { display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, minHeight: 36 },
+  skeletonDesc: { display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, minHeight: 40 },
   drop: {
     display: "flex",
     alignItems: "center",
     gap: 12,
     width: "100%",
     paddingBlock: 12,
-    paddingInline: 14,
+    paddingInline: 12,
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: colors.lineStrong,
@@ -266,14 +269,14 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: colors.muted,
     font: "inherit",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     textAlign: "start",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     transitionProperty: "background-color, border-color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     ":hover": { backgroundColor: colors.wash },
   },
   dropOver: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   dropText: { display: "grid", gap: 2 },
-  dropTitle: { fontSize: 13, fontWeight: 500, color: colors.ink },
+  dropTitle: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.ink },
 });

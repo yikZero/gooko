@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -34,7 +34,7 @@ export const shellStyles = stylex.create({
     left: 0,
     transform: "translateX(calc(var(--gooko-side-w, 268px) - 38px))",
     transitionProperty: { default: "transform, background-color, color", [REDUCED_MOTION]: "none" },
-    transitionDuration: `${motion.panel}, 140ms, 140ms`,
+    transitionDuration: `${motion.panel}, ${motion.fast}, ${motion.fast}`,
     transitionTimingFunction: `${layout.ease}, ease, ease`,
     WebkitAppRegion: "no-drag",
   },
@@ -52,7 +52,6 @@ export const shellStyles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: "transparent",
-    ":focus-visible": { outline: `2px solid ${colors.focus}`, outlineOffset: 2 },
   },
   main: {
     display: "flex",
@@ -99,7 +98,8 @@ export const shellStyles = stylex.create({
   },
   pageTitleHeading: {
     margin: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
     overflow: "hidden",
@@ -136,7 +136,8 @@ export const shellStyles = stylex.create({
     borderRadius: radii.md,
     backgroundColor: colors.chip,
     color: colors.ink,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   bannerDismiss: { flexShrink: 0 },
 });

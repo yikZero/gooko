@@ -12,7 +12,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconBranch, IconChevronDownMedium, IconFolder1, IconFolderAddRight, IconImac } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import type { GookoClient, ProjectInfo, SessionFolderWorktreeInput } from "../../client.ts";
 import { shortHome } from "../../format.ts";
 import { useT } from "../../i18n.ts";
@@ -424,7 +424,8 @@ const styles = stylex.create({
     borderRadius: radii.xs,
     backgroundColor: colors.wash,
     color: colors.muted,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
   },
   pillWarm: { display: "inline-flex", flex: "none", color: colors.warn },
   configureList: { display: "flex", flexDirection: "column", gap: 12 },
@@ -433,13 +434,13 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: 10,
     paddingBottom: 12,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
   configureRowLast: { paddingBottom: 0, borderBottomWidth: 0 },
   configureTop: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   configureRepo: { display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 },
-  configureRepoName: { fontSize: 13, fontWeight: 500, color: colors.strong },
+  configureRepoName: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.strong },
   configureControls: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 },
 });

@@ -12,7 +12,7 @@ import { TextField } from "@/components/ui/TextField";
 import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconKey1, IconMagnifyingGlass, IconPencil, IconPlusLarge, IconTrashCan } from "@/icons/central";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import { type GookoClient, type PermanentSecretInfo, type SecretsSnapshot, type TemporarySecretInfo, useClient } from "../client.ts";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
@@ -309,12 +309,14 @@ const styles = stylex.create({
   },
   codeName: {
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     fontWeight: 500,
     color: colors.strong,
   },
   itemLabel: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 400,
     color: colors.text,
   },

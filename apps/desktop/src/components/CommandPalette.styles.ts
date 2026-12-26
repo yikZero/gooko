@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows, typography, zIndex } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows, typography, zIndex } from "@/theme/tokens.stylex";
 
 const fadeIn = stylex.keyframes({ from: { opacity: 0 } });
 const cardIn = stylex.keyframes({ from: { opacity: 0, transform: "scale(0.98)" } });
@@ -34,10 +34,8 @@ export const styles = stylex.create({
     flexDirection: "column",
     borderRadius: radii.lg,
     backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.lineStrong,
-    boxShadow: shadows.pop,
+    // The stronger edge: in the dark it has the page's own ground, not the lighter one of a menu.
+    boxShadow: `${shadows.hairlineStrong}, ${shadows.pop}`,
     overflow: "hidden",
     outline: "none",
     // Short, and the field takes what is typed from the first frame: it is opened often, and in a hurry.
@@ -52,6 +50,7 @@ export const styles = stylex.create({
     alignItems: "center",
     gap: 10,
     height: 48,
+    // In line with the words of the tabs under it: 12, and the 2 a tab has of its own.
     paddingInline: 14,
   },
   searchIcon: {
@@ -65,7 +64,8 @@ export const styles = stylex.create({
     borderWidth: 0,
     backgroundColor: "transparent",
     color: colors.strong,
-    fontSize: 14,
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
     outline: "none",
     "::placeholder": {
       color: colors.muted,
@@ -78,7 +78,7 @@ export const styles = stylex.create({
     justifyContent: "space-between",
     gap: 8,
     paddingInline: 12,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -98,7 +98,8 @@ export const styles = stylex.create({
       default: "transparent",
       ":hover": colors.chipHover,
     },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: {
       default: colors.muted,
       ":hover": colors.ink,
@@ -108,7 +109,8 @@ export const styles = stylex.create({
     color: colors.ink,
   },
   indexingHint: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
     fontFamily: typography.mono,
     whiteSpace: "nowrap",
@@ -133,7 +135,8 @@ export const styles = stylex.create({
     paddingTop: 8,
     paddingBottom: 4,
     paddingInline: 10,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontWeight: 500,
     letterSpacing: "0.02em",
     color: colors.muted,
@@ -148,7 +151,7 @@ export const styles = stylex.create({
     paddingInline: 10,
     borderRadius: radii.md,
     transitionProperty: "background-color",
-    transitionDuration: "80ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   rowTall: {
@@ -166,7 +169,6 @@ export const styles = stylex.create({
     alignItems: "center",
     justifyContent: "center",
     color: colors.muted,
-    marginTop: 1,
   },
   brandIcon: {
     width: 16,
@@ -178,7 +180,7 @@ export const styles = stylex.create({
     minWidth: 0,
     display: "flex",
     flexDirection: "column",
-    gap: 3,
+    gap: 2,
   },
   rowTop: {
     display: "flex",
@@ -187,7 +189,8 @@ export const styles = stylex.create({
     minWidth: 0,
   },
   rowTitle: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
     overflow: "hidden",
@@ -202,7 +205,8 @@ export const styles = stylex.create({
     alignItems: "center",
   },
   rowSubtitle: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -211,8 +215,8 @@ export const styles = stylex.create({
     flexShrink: 1,
   },
   rowSnippet: {
-    fontSize: 13,
-    lineHeight: 1.48,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
     display: "-webkit-box",
     WebkitLineClamp: 2,
@@ -233,7 +237,9 @@ export const styles = stylex.create({
     gap: 2,
   },
   rowMeta: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    // As high as the title it stands across from.
+    lineHeight: lineHeight.body,
     color: colors.muted,
     whiteSpace: "nowrap",
     fontVariantNumeric: "tabular-nums",
@@ -246,11 +252,12 @@ export const styles = stylex.create({
     gap: 10,
     height: 34,
     paddingInline: 12,
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
     backgroundColor: colors.tray,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   footerGroup: {

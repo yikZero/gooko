@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/Progress";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium } from "@/icons/central";
-import { colors, motion, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, typography } from "@/theme/tokens.stylex";
 import { cancelDesktopUpdate, dismissDesktopUpdate, installDesktopUpdate, openDesktopUpdateDmg, releaseNotes, useDesktopUpdate } from "../desktopUpdate.ts";
 import { useT } from "../i18n.ts";
 import { plainReleaseSummary } from "../releaseNotesText.ts";
@@ -18,15 +18,15 @@ import { versionLabel, versionTooltip } from "./settings/settingsRules.ts";
 
 const styles = stylex.create({
   card: {
-    paddingBlock: 11,
+    paddingBlock: 12,
     paddingInline: 12,
-    gap: "8px",
-    marginBottom: "6px",
+    gap: 8,
+    marginBottom: 6,
   },
   titleRow: {
     display: "inline-flex",
     alignItems: "center",
-    gap: "6px",
+    gap: 6,
     fontVariantNumeric: "tabular-nums",
   },
   notes: {
@@ -42,8 +42,8 @@ const styles = stylex.create({
       default: "inherit",
       ":hover": colors.text,
     },
-    fontSize: "12px",
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     transitionProperty: "color",
     transitionDuration: motion.fast,
   },
@@ -56,17 +56,18 @@ const styles = stylex.create({
   },
   error: {
     margin: 0,
-    fontSize: "12px",
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   footer: {
     minHeight: "26px",
-    marginTop: "2px",
+    marginTop: 2,
   },
   version: {
     fontFamily: typography.mono,
-    fontSize: "11px",
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
     whiteSpace: "nowrap",
   },

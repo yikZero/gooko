@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/ScrollArea";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows, typography } from "@/theme/tokens.stylex";
 import { useT } from "../i18n.ts";
 
 interface DiffLine {
@@ -272,7 +272,8 @@ const styles = stylex.create({
     width: "max-content",
     minWidth: "100%",
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    // `ROW_HEIGHT`, which places the rows of a long diff.
     lineHeight: "18px",
   },
   virtualTable: {
@@ -369,18 +370,20 @@ const styles = stylex.create({
   },
   empty: {
     padding: 12,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     textAlign: "center",
   },
   trunc: {
     paddingBlock: 6,
     paddingInline: 10,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     textAlign: "left",
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    borderTopColor: colors.lineStrong,
   },
 });

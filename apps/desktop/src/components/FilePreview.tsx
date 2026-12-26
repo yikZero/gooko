@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { Dialog } from "@/components/ui/Dialog";
 import { DropdownMenu } from "@/components/ui/Menu";
@@ -18,7 +19,7 @@ import { formatBytes } from "../format.ts";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { sharedStyles } from "../theme/shared.styles.ts";
-import { colors, radii } from "../theme/tokens.stylex.ts";
+import { colors, fontSize, lineHeight, radii } from "../theme/tokens.stylex.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { FileMark } from "./LinkBrandIcon.tsx";
 import { Markdown } from "./Markdown.tsx";
@@ -61,10 +62,10 @@ export function FilePreview({ client, source, file, onClose }: { client: GookoCl
     body = <AudioPreview source={source} />;
   } else {
     body = (
-      <div {...stylex.props(styles.card)}>
+      <Card quiet flush xstyle={styles.card}>
         <FileMark name={source.name} size={56} />
         <span {...stylex.props(styles.cardText)}>{t(file.tooLarge ? "media.imageTooLarge" : "media.noPreview")}</span>
-      </div>
+      </Card>
     );
   }
 
@@ -134,9 +135,9 @@ function SvgPicture({ text, name }: { text: string; name: string }) {
   const url = useMemo(() => URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })), [text]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
-    <div {...stylex.props(styles.picture)}>
+    <Card quiet xstyle={styles.picture}>
       <img src={url} alt={name} {...stylex.props(styles.svg)} />
-    </div>
+    </Card>
   );
 }
 
@@ -146,14 +147,14 @@ function AudioPreview({ source }: { source: FileSource }) {
   const [at, setAt] = useState(0);
   const url = urls[at];
   return (
-    <div {...stylex.props(styles.card)}>
+    <Card quiet flush xstyle={styles.card}>
       <FileMark name={source.name} size={56} />
       {url ? (
         <audio key={url} src={url} controls autoPlay {...stylex.props(styles.audio)} onError={() => setAt((n) => n + 1)} />
       ) : (
         <span {...stylex.props(styles.cardText)}>{t("media.playFailed")}</span>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -213,24 +214,13 @@ const styles = stylex.create({
   },
   note: {
     margin: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
-  card: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
-    minHeight: 200,
-    borderRadius: radii.md,
-    backgroundColor: colors.tray,
-  },
-  cardText: {
-    fontSize: 13,
-    color: colors.muted,
-  },
+  card: { alignItems: "center", justifyContent: "center", gap: 16, minHeight: 200 },
+  cardText: { color: colors.muted },
   audio: {
     width: "min(420px, calc(100% - 48px))",
   },
@@ -239,8 +229,6 @@ const styles = stylex.create({
     placeItems: "center",
     minHeight: 200,
     padding: 24,
-    borderRadius: radii.md,
-    backgroundColor: colors.tray,
   },
   svg: {
     display: "block",
@@ -262,8 +250,8 @@ const styles = stylex.create({
     minWidth: "100%",
     borderCollapse: "separate",
     borderSpacing: 0,
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   cell: {
     maxWidth: 320,
@@ -311,7 +299,8 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
   },
 });

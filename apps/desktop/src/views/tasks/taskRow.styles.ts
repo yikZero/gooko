@@ -1,7 +1,7 @@
 // The look of a row on the task page, shared by a task's row and a suggestion's: the mark, a title and one muted
 // line, what it is filed under at the end, and its buttons, which take that place while the pointer is on the row.
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 
 const NARROW = "@container tasks (max-width: 520px)";
 // `stylex.when.ancestor(…)` is written out at each use: StyleX compiles it only inside `stylex.create`.
@@ -38,6 +38,7 @@ export const rowStyles = stylex.create({
     color: colors.text,
     textAlign: "start",
     font: "inherit",
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
@@ -48,9 +49,9 @@ export const rowStyles = stylex.create({
   title: {
     overflow: "hidden",
     color: colors.ink,
-    fontSize: 14,
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
     fontWeight: 500,
-    lineHeight: "20px",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
@@ -58,8 +59,8 @@ export const rowStyles = stylex.create({
   second: {
     overflow: "hidden",
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
@@ -70,8 +71,9 @@ export const rowStyles = stylex.create({
     maxWidth: { default: "40%", [NARROW]: "30%" },
     overflow: "hidden",
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.small,
+    // As high as the title it stands across from.
+    lineHeight: lineHeight.title,
     fontVariantNumeric: "tabular-nums",
     textAlign: "end",
     textOverflow: "ellipsis",

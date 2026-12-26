@@ -4,7 +4,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useId, useState } from "react";
 import { IconCheckmark2 } from "@/icons/central";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 import type { SessionCommitInfo } from "../../clientTypes.ts";
 import { systemClock } from "../../clock.ts";
 import { CopyButton } from "../../components/CopyButton.tsx";
@@ -120,10 +120,9 @@ const styles = stylex.create({
     color: colors.ink,
     font: "inherit",
     textAlign: "start",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   rowOpen: { backgroundColor: { default: colors.wash, ":hover": colors.wash } },
   mark: {
@@ -136,12 +135,13 @@ const styles = stylex.create({
     backgroundColor: colors.chip,
     color: colors.strong,
   },
-  subject: { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 13 },
-  ago: { flex: "none", fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
+  subject: { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: fontSize.body, lineHeight: lineHeight.body },
+  ago: { flex: "none", fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, fontVariantNumeric: "tabular-nums" },
   detail: { display: "grid", gap: 4, paddingTop: 6, paddingBottom: 10, paddingInlineStart: 8 + MARK + 10, paddingInlineEnd: 8 },
-  meta: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 12, lineHeight: "22px", color: colors.muted },
-  hash: { fontFamily: typography.mono, fontSize: 12 },
+  // As high as the copy button in one of them.
+  meta: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: fontSize.small, lineHeight: "22px", color: colors.muted },
+  hash: { fontFamily: typography.mono, fontSize: fontSize.code },
   added: { color: colors.ok, fontVariantNumeric: "tabular-nums" },
   removed: { color: colors.danger, fontVariantNumeric: "tabular-nums" },
-  body: { margin: 0, marginTop: 2, fontSize: 13, lineHeight: "19px", color: colors.text, whiteSpace: "pre-line", overflowWrap: "anywhere" },
+  body: { margin: 0, marginTop: 2, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.text, whiteSpace: "pre-line", overflowWrap: "anywhere" },
 });

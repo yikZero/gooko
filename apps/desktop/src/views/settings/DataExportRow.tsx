@@ -41,8 +41,8 @@ export function DataExportRowSkeleton() {
     <Loading>
       <div {...stylex.props(settingsStyles.row)}>
         <span {...stylex.props(settingsStyles.label)}>
-          <Skeleton width={56} height={12} line />
-          <Skeleton width={232} height={10} line="17px" />
+          <Skeleton width={56} height={12} line={20} />
+          <Skeleton width={232} height={10} line={16} />
         </span>
         <Skeleton width={48} height={28} radius={7} />
       </div>

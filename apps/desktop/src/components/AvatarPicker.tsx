@@ -5,7 +5,7 @@ import { type DragEvent, useCallback, useEffect, useRef, useState } from "react"
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { IconArrowRotateClockwise, IconPlusMedium } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion } from "@/theme/tokens.stylex";
 import type { AvatarArt, AvatarSpec } from "../../../../src/protocol.ts";
 import type { GookoClient } from "../client.ts";
 import { useT } from "../i18n.ts";
@@ -171,7 +171,7 @@ export function AvatarPicker({
 const styles = stylex.create({
   root: { minWidth: 0, margin: 0, padding: 0, borderWidth: 0 },
   head: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  label: { fontSize: 13, fontWeight: 500, color: colors.ink },
+  label: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.ink },
   grid: { display: "grid", gridTemplateColumns: `repeat(auto-fill, ${TILE}px)`, gap: 12 },
   tile: {
     position: "relative",
@@ -184,8 +184,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     width: TILE,
     height: TILE,
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   tilePicked: {
     outlineOffset: RING + 1,
@@ -206,6 +204,6 @@ const styles = stylex.create({
     borderColor: { default: colors.lineStrong, ":hover": colors.muted },
     color: { default: colors.muted, ":hover": colors.ink },
     transitionProperty: "border-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
 });

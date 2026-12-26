@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, focusRing, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 const appear = stylex.keyframes({ from: { opacity: 0 } });
@@ -28,13 +28,13 @@ export const signInStyles = stylex.create({
     justifyContent: "space-between",
     gap: 12,
     paddingBlock: 10,
-    paddingInline: 14,
+    paddingInline: 12,
   },
   row: {
     position: "relative",
     display: "flex",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     width: "100%",
     minHeight: 48,
     paddingBlock: 12,
@@ -47,21 +47,21 @@ export const signInStyles = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
-    // From the names on, as in a settings list.
+    // From where the names start (16 + 20 + 12) to where the arrow ends, as in every card.
     "::before": {
       content: { default: '""', ":first-child": "none" },
       position: "absolute",
       top: 0,
-      insetInlineStart: 50,
-      insetInlineEnd: 0,
+      insetInlineStart: 48,
+      insetInlineEnd: 16,
       height: "0.5px",
       backgroundColor: colors.line,
     },
   },
   rowText: { display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 12, flex: 1, minWidth: 0 },
-  text: { display: "flex", flexDirection: "column", gap: 1, flex: 1, minWidth: 0 },
-  title: { fontSize: 13, lineHeight: "20px", fontWeight: 500, color: colors.strong, overflowWrap: "anywhere" },
-  desc: { fontSize: 13, lineHeight: "20px", color: colors.muted, overflowWrap: "anywhere" },
+  text: { display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 },
+  title: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.strong, overflowWrap: "anywhere" },
+  desc: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.muted, overflowWrap: "anywhere" },
   chevron: {
     flexShrink: 0,
     color: colors.hint,
@@ -75,13 +75,14 @@ export const signInStyles = stylex.create({
     display: "flex",
     flexShrink: 0,
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     height: 36,
     paddingInline: 16,
     borderWidth: 0,
     borderRadius: radii.md,
     backgroundColor: { default: "transparent", ":hover:not(:disabled)": colors.hover, ":active:not(:disabled)": colors.select },
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
     textAlign: "start",
     outlineOffset: focusRing.inside,
@@ -94,6 +95,6 @@ export const signInStyles = stylex.create({
   // As wide as the list's logos, so the names line up with theirs.
   moreMark: { display: "grid", flexShrink: 0, placeItems: "center", width: 20, color: colors.muted },
   foot: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  // As tall as the row, its button and the way out from the start: they come a moment later, and the page is centered.
-  pane: { minHeight: 144 },
+  // As tall as the row (62), its button and the way out from the start: they come a moment later, and the page is centered.
+  pane: { minHeight: 147 },
 });

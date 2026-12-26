@@ -182,8 +182,8 @@ export function HostSection({ client, status, controller }: { client: GookoClien
             {pendingListenAndProxy && (
               <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
                 <span {...stylex.props(settingsStyles.label)}>
-                  <Skeleton width={144} height={12} line />
-                  <Skeleton width={248} height={10} line />
+                  <Skeleton width={144} height={12} line={20} />
+                  <Skeleton width={248} height={10} line={16} />
                 </span>
                 <Skeleton width={32} height={18} radius={9} />
               </div>
@@ -191,8 +191,8 @@ export function HostSection({ client, status, controller }: { client: GookoClien
             {pendingKeepAwake && (
               <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
                 <span {...stylex.props(settingsStyles.label)}>
-                  <Skeleton width={108} height={12} line />
-                  <Skeleton width={236} height={10} line />
+                  <Skeleton width={108} height={12} line={20} />
+                  <Skeleton width={236} height={10} line={16} />
                 </span>
                 <Skeleton width={168} height={24} radius={6} />
               </div>
@@ -200,8 +200,8 @@ export function HostSection({ client, status, controller }: { client: GookoClien
             {pendingListenAndProxy && (
               <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
                 <span {...stylex.props(settingsStyles.label)}>
-                  <Skeleton width={96} height={12} line />
-                  <Skeleton width={212} height={10} line />
+                  <Skeleton width={96} height={12} line={20} />
+                  <Skeleton width={212} height={10} line={16} />
                 </span>
                 <Skeleton width={160} height={24} radius={6} />
               </div>
