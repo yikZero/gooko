@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { type ComponentPropsWithRef, useSyncExternalStore } from "react";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, typography } from "@/theme/tokens.stylex";
 import { withClass, type XStyle } from "./sx.ts";
 
 export type KbdPlatform = "mac" | "other";
@@ -107,20 +107,21 @@ const styles = stylex.create({
     backgroundColor: colors.kbdFill,
     boxShadow: `inset 0 0 0 0.5px ${colors.kbdEdge}`,
     fontFamily: typography.sans,
-    fontSize: 11,
+    fontSize: fontSize.caption,
     fontWeight: 500,
     fontStyle: "normal",
-    lineHeight: 1,
+    lineHeight: lineHeight.caption,
     letterSpacing: "0.02em",
     whiteSpace: "nowrap",
     verticalAlign: "middle",
     fontVariantNumeric: "tabular-nums",
     userSelect: "none",
   },
-  md: { minWidth: 20, height: 20, paddingInline: 5, borderRadius: 5, fontSize: 12 },
-  keys: { display: "inline-flex", alignItems: "center", gap: 1, direction: "ltr", unicodeBidi: "isolate" },
-  keysSpaced: { gap: 3 },
+  md: { minWidth: 20, height: 20, paddingInline: 4, borderRadius: radii.xs, fontSize: fontSize.small, lineHeight: lineHeight.small },
+  keys: { display: "inline-flex", alignItems: "center", gap: 2, direction: "ltr", unicodeBidi: "isolate" },
+  keysSpaced: { gap: 4 },
   glyph: { fontSize: "1.1em" },
+  // Read out, not seen.
   sr: {
     position: "absolute",
     width: 1,

@@ -1,7 +1,7 @@
 import { Checkbox as Base } from "@base-ui/react/checkbox";
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useId } from "react";
-import { colors, layout, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, shadows } from "@/theme/tokens.stylex";
 import { sx, type XStyle } from "./sx.ts";
 
 export type CheckboxProps = {
@@ -90,7 +90,7 @@ export function Checkbox({ label, description, error, variant = "plain", disable
 }
 
 const styles = stylex.create({
-  root: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0, fontSize: 13, lineHeight: "20px", color: colors.ink },
+  root: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.ink },
   disabled: { opacity: 0.5, pointerEvents: "none" },
   row: { display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 },
   card: {
@@ -118,10 +118,8 @@ const styles = stylex.create({
     },
     color: colors.onButton,
     transform: { default: null, ":active": "scale(0.9)" },
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
     transitionProperty: "background-color, transform",
-    transitionDuration: "160ms",
+    transitionDuration: motion.base,
     transitionTimingFunction: layout.ease,
   },
   boxOn: {
@@ -141,11 +139,12 @@ const styles = stylex.create({
     strokeDasharray: 1,
     strokeDashoffset: 1,
   },
-  drawn: { strokeDashoffset: 0, transition: `stroke-dashoffset 260ms 40ms ${layout.ease}` },
+  drawn: { strokeDashoffset: 0, transition: `stroke-dashoffset ${motion.panel} 40ms ${layout.ease}` },
   text: { display: "grid", minWidth: 0 },
   label: { overflowWrap: "anywhere" },
   labelCard: { fontWeight: 500 },
-  desc: { fontSize: 12, lineHeight: "16px", color: colors.muted, overflowWrap: "anywhere" },
-  error: { margin: 0, marginInlineStart: 26, fontSize: 12, lineHeight: "16px", color: colors.ink, overflowWrap: "anywhere" },
+  desc: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, overflowWrap: "anywhere" },
+  // Under the label: the box (16) and the gap (10).
+  error: { margin: 0, marginInlineStart: 26, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.ink, overflowWrap: "anywhere" },
   errorCard: { marginInlineStart: 2 },
 });

@@ -1,6 +1,7 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactElement, ReactNode } from "react";
+import { fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { away, floatingStyles } from "./floating.tsx";
 import { sx, type XStyle } from "./sx.ts";
 
@@ -58,7 +59,8 @@ const styles = stylex.create({
     maxWidth: "min(360px, calc(100vw - 16px))",
     padding: 16,
     borderRadius: 16,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     overflow: "auto",
     overflowWrap: "anywhere",
     overscrollBehavior: "contain",

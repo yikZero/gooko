@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { IconFileText } from "@/icons/central";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, shadows, typography } from "@/theme/tokens.stylex";
 import { Glyph, type GlyphSource } from "./glyph.tsx";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -44,17 +44,18 @@ const styles = stylex.create({
     alignItems: "center",
     minWidth: 0,
     fontFamily: typography.sans,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "center",
   },
   framed: {
+    // Room around it, a little more below: its words stand above the middle.
     paddingTop: { default: 48, "@media (max-width: 560px)": 36 },
-    paddingInline: { default: 24, "@media (max-width: 560px)": 18 },
+    paddingInline: { default: 24, "@media (max-width: 560px)": 16 },
     paddingBottom: { default: 52, "@media (max-width: 560px)": 40 },
     borderRadius: 12,
     backgroundColor: `color-mix(in srgb, ${colors.strong} 2.5%, transparent)`,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   bare: { padding: 0 },
   tall: { justifyContent: "center", minHeight: "100%" },
@@ -72,5 +73,5 @@ const styles = stylex.create({
   title: { maxWidth: "100%", margin: 0, fontWeight: 500, color: colors.strong, overflowWrap: "anywhere" },
   titleAfterIcon: { marginTop: 16 },
   text: { maxWidth: 430, marginTop: 4, marginBottom: 0, marginInline: 0, color: colors.muted, textWrap: "balance", overflowWrap: "anywhere" },
-  action: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 18 },
+  action: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 16 },
 });

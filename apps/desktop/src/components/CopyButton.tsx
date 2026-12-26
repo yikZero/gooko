@@ -7,7 +7,7 @@ import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import { IconCheckmark2, IconSquareBehindSquare1 } from "@/icons/central";
 import { useT } from "../i18n.ts";
 import { rowHoverMarker } from "../theme/markers.stylex.ts";
-import { colors, radii } from "../theme/tokens.stylex.ts";
+import { colors, motion, radii } from "../theme/tokens.stylex.ts";
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
   const t = useT();
@@ -35,6 +35,7 @@ const styles = stylex.create({
     flexShrink: 0,
     width: 22,
     height: 22,
+    // 22 high beside a line of 20: it takes no height from the row.
     marginTop: -1,
     padding: 0,
     borderWidth: 0,
@@ -54,7 +55,7 @@ const styles = stylex.create({
       [stylex.when.ancestor(":hover", rowHoverMarker)]: 1,
     },
     transitionProperty: "opacity, background-color, color",
-    transitionDuration: "140ms, 120ms, 120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   done: {

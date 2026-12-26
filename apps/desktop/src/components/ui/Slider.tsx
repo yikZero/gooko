@@ -1,6 +1,6 @@
 import { Slider as Base } from "@base-ui/react/slider";
 import * as stylex from "@stylexjs/stylex";
-import { colors, shadows } from "@/theme/tokens.stylex";
+import { colors, focusRing, radii, shadows } from "@/theme/tokens.stylex";
 import { sx, type XStyle } from "./sx.ts";
 
 export type SliderProps = {
@@ -40,15 +40,15 @@ const styles = stylex.create({
   root: { display: "block", width: "100%" },
   disabled: { opacity: 0.5 },
   control: { display: "flex", alignItems: "center", width: "100%", paddingBlock: 8, touchAction: "none", userSelect: "none" },
-  track: { position: "relative", width: "100%", height: 4, borderRadius: 999, backgroundColor: colors.lineStrong },
-  indicator: { height: "100%", borderRadius: 999, backgroundColor: colors.button },
+  track: { position: "relative", width: "100%", height: 4, borderRadius: radii.pill, backgroundColor: colors.lineStrong },
+  indicator: { height: "100%", borderRadius: radii.pill, backgroundColor: colors.button },
   thumb: {
     width: 16,
     height: 16,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: colors.knob,
     boxShadow: shadows.thumb,
-    outline: { default: "none", ":has(:focus-visible)": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
+    outline: { default: "none", ":has(:focus-visible)": focusRing.line },
+    outlineOffset: focusRing.outside,
   },
 });

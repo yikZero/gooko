@@ -76,6 +76,7 @@ export function TextField({
   const showCount = counter && typeof maxLength === "number";
   const fallbackName = label == null && !rest["aria-label"] && !rest["aria-labelledby"] && typeof rest.placeholder === "string" ? rest.placeholder : undefined;
   const showClear = clearable && !disabled && !readOnly && text.length > 0;
+  const small = size === "sm" && fieldStyles.actionSm;
   const hasAction = showClear || (isPassword && !disabled) || copyable;
 
   const clear = () => {
@@ -155,14 +156,14 @@ export function TextField({
         />
         {suffix != null && <span {...stylex.props(styles.affix, styles.affixEnd)}>{suffix}</span>}
         {showClear && (
-          <button type="button" {...stylex.props(fieldStyles.action)} aria-label={labels.clear} tabIndex={-1} onClick={clear}>
+          <button type="button" {...stylex.props(fieldStyles.action, small)} aria-label={labels.clear} tabIndex={-1} onClick={clear}>
             <Icon icon={IconCircleX} />
           </button>
         )}
         {isPassword && !disabled && (
           <button
             type="button"
-            {...stylex.props(fieldStyles.action)}
+            {...stylex.props(fieldStyles.action, small)}
             aria-label={revealed ? labels.hidePassword : labels.showPassword}
             aria-pressed={revealed}
             onClick={() => setRevealed((r) => !r)}
@@ -173,7 +174,7 @@ export function TextField({
         {copyable && (
           <button
             type="button"
-            {...stylex.props(fieldStyles.action, copied && fieldStyles.actionDone)}
+            {...stylex.props(fieldStyles.action, small, copied && fieldStyles.actionDone)}
             aria-label={copied ? labels.copied : labels.copyPlain}
             onClick={copy}
             disabled={disabled || !text}

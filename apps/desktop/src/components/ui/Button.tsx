@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef, ReactNode, SyntheticEvent } from "react";
-import { colors, layout, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion, shadows, typography } from "@/theme/tokens.stylex";
 import { withClass, type XStyle } from "./sx.ts";
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
@@ -143,10 +143,8 @@ const styles = stylex.create({
     transform: { default: null, ":active:not(:disabled)": "scale(0.97)" },
     opacity: { default: null, ":disabled": 0.4 },
     transitionProperty: "background-color, color, transform, opacity",
-    transitionDuration: "140ms, 140ms, 160ms, 140ms",
+    transitionDuration: `${motion.fast}, ${motion.fast}, ${motion.base}, ${motion.fast}`,
     transitionTimingFunction: `ease, ease, ${layout.ease}, ease`,
-    outline: { default: null, ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   loading: { transform: "none" },
   icon: {
@@ -158,7 +156,7 @@ const styles = stylex.create({
     overflow: "hidden",
     color: "var(--gooko-btn-icon)",
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   ring: {
     display: "block",
@@ -205,18 +203,18 @@ const styles = stylex.create({
 });
 
 const sizeStyles = stylex.create({
-  sm: { height: 24, paddingBlock: 0, paddingInline: 8, gap: 4, fontSize: 12, lineHeight: "16px" },
-  md: { height: 28, paddingBlock: 0, paddingInline: 10, gap: 6, fontSize: 13, lineHeight: "20px" },
-  lg: { height: 32, paddingBlock: 0, paddingInline: 12, gap: 6, fontSize: 13, lineHeight: "20px" },
+  sm: { height: controlHeight.sm, paddingBlock: 0, paddingInline: 8, gap: 4, fontSize: fontSize.small, lineHeight: lineHeight.small },
+  md: { height: controlHeight.md, paddingBlock: 0, paddingInline: 10, gap: 6, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  lg: { height: controlHeight.lg, paddingBlock: 0, paddingInline: 12, gap: 6, fontSize: fontSize.body, lineHeight: lineHeight.body },
 });
 
 // An icon sits closer to the edge than the text, so both look evenly spaced.
 const padStart = stylex.create({ sm: { paddingInlineStart: 6 }, md: { paddingInlineStart: 8 }, lg: { paddingInlineStart: 10 } });
 const padEnd = stylex.create({ sm: { paddingInlineEnd: 6 }, md: { paddingInlineEnd: 8 }, lg: { paddingInlineEnd: 10 } });
 const iconOnlyStyles = stylex.create({
-  sm: { "--gooko-icon-stroke": 1.5, width: 24, paddingInline: 0 },
-  md: { "--gooko-icon-stroke": 1.5, width: 28, paddingInline: 0 },
-  lg: { "--gooko-icon-stroke": 1.5, width: 32, paddingInline: 0 },
+  sm: { "--gooko-icon-stroke": 1.5, width: controlHeight.sm, paddingInline: 0 },
+  md: { "--gooko-icon-stroke": 1.5, width: controlHeight.md, paddingInline: 0 },
+  lg: { "--gooko-icon-stroke": 1.5, width: controlHeight.lg, paddingInline: 0 },
 });
 
 const variantStyles = stylex.create({

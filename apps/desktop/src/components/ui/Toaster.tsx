@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useLayoutEffect, useState } from "react";
 import { Icon } from "@/icon";
 import { IconCheckmark1, IconCrossMedium, IconExclamationTriangle } from "@/icons/central";
-import { colors, layout, radii, shadows, zIndex } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion, radii, shadows, zIndex } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { sx } from "./sx.ts";
 
@@ -182,12 +182,10 @@ const styles = stylex.create({
     backgroundColor: colors.popover,
     boxShadow: shadows.pop,
     color: colors.text,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     userSelect: "none",
     WebkitAppRegion: "no-drag",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
     // Collapsed: the ones behind peek out over the front one, a little smaller.
     height: "var(--toast-frontmost-height, var(--toast-height))",
     transformOrigin: "50% 0",
@@ -195,7 +193,7 @@ const styles = stylex.create({
     // Bridges the gap to the next toast, so moving between them keeps the stack open.
     "::after": { content: '""', position: "absolute", bottom: "100%", left: 0, right: 0, height: 9 },
     transitionProperty: "transform, opacity",
-    transitionDuration: "440ms, 320ms",
+    transitionDuration: `440ms, ${motion.slow}`,
     transitionTimingFunction: `${layout.ease}, ease`,
   },
   // Hovered or focused: the stack spreads out.
@@ -215,7 +213,7 @@ const styles = stylex.create({
     paddingInlineEnd: 10,
     overflow: "hidden",
     transitionProperty: "opacity",
-    transitionDuration: "260ms",
+    transitionDuration: motion.panel,
   },
   behind: { opacity: 0 },
   mark: { display: "grid", flex: "none", placeItems: "center", width: 20, height: 20 },
@@ -228,7 +226,7 @@ const styles = stylex.create({
     flex: "0 1 auto",
     alignSelf: "center",
     minWidth: 0,
-    height: 28,
+    height: controlHeight.md,
     marginBlock: -4,
     paddingBlock: 0,
     paddingInline: 10,
@@ -242,8 +240,6 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   close: {
     display: "grid",
@@ -254,11 +250,10 @@ const styles = stylex.create({
     height: 20,
     padding: 0,
     borderWidth: 0,
-    borderRadius: 5,
+    borderRadius: radii.xs,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     color: { default: colors.faint, ":hover": colors.ink },
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     transitionProperty: "background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
 });

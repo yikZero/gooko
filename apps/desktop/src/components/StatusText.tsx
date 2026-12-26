@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Dot, type DotTone } from "@/components/ui/Dot";
 import { mergeStylexClass } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 
 export type StatusTone = "ok" | "warn" | "muted";
 
@@ -25,9 +25,9 @@ const styles = stylex.create({
     gap: 6,
     minWidth: 0,
     color: colors.muted,
-    fontSize: 12,
+    fontSize: fontSize.small,
     fontWeight: 400,
-    lineHeight: "16px",
+    lineHeight: lineHeight.small,
     whiteSpace: "nowrap",
     fontVariantNumeric: "tabular-nums",
   },

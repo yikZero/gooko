@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef } from "react";
-import { colors, layout } from "@/theme/tokens.stylex";
+import { colors, layout, motion } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -81,7 +81,7 @@ const styles = stylex.create({
   },
   loading: {
     animationName: fadeIn,
-    animationDuration: "300ms",
+    animationDuration: motion.slow,
     animationTimingFunction: "ease",
     animationDelay: "150ms",
     animationFillMode: "both",
