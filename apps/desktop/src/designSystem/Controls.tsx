@@ -233,7 +233,7 @@ function Floating() {
         ]}
       />
       <Tooltip content="Opens beside the chat" shortcut="⌘\">
-        <Button variant="secondary">Tooltip</Button>
+        <Button variant="secondary">Tooltip: rest on it</Button>
       </Tooltip>
       <Button variant="secondary" onClick={() => setDialog(true)}>
         Dialog
