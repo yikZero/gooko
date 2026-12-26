@@ -1,7 +1,8 @@
-// The words and the mark of a task wherever one shows: a row on the task page or in the sidebar, the pill in its
+// The words and the mark of a task wherever one shows: a row of "For you" or of a project, the pill in its
 // conversation's header. One place, so they say the same thing.
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { MenuItem } from "@/components/ui/Menu";
 import { toast } from "@/components/ui/Toaster";
 import type { TaskInfo } from "../../../../../src/protocol.ts";
 import type { AssistantInfo, GookoClient } from "../../client.ts";
@@ -33,6 +34,18 @@ export function useTaskListName(assistants: readonly AssistantInfo[], homeId: st
     [assistants, homeId, own.name, t],
   );
 }
+
+/** What a task or a suggestion is filed under: its project, or whose list it is on when that is not the person's own Gooko. */
+export function useTaskScope(client: GookoClient, listName: (list: string) => string, homeId: string) {
+  const { projects } = client;
+  const titles = useMemo(() => new Map(projects.map((p) => [p.id, p.title])), [projects]);
+  return ({ project, list }: Pick<TaskInfo, "project" | "list">): string | undefined =>
+    (project ? titles.get(project) : undefined) ?? (list !== homeId ? listName(list) : undefined);
+}
+
+/** The ways to turn down a suggestion. */
+export const dismissItems = (t: ReturnType<typeof useT>, onDismiss: (reason: DismissReason) => void): MenuItem[] =>
+  (["irrelevant", "handled", "later"] as const).map((reason) => ({ label: t(`tasks.suggestion.${reason}`), onSelect: () => onDismiss(reason) }));
 
 /** Starting and turning down what waits to be started, each once at a time; a refusal shows as a toast. */
 export function useSuggestionActions(client: GookoClient, onOpenConversation?: (id: string) => void) {

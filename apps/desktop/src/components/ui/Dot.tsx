@@ -16,7 +16,7 @@ export function Dot({ tone, xstyle }: { tone: DotTone; xstyle?: XStyle }) {
 
 /**
  * A picture (an avatar, a folder) with a dot on its top right corner. The picture is cut away around the dot, so it stands
- * clear on any background without knowing its color. `icon`: a 16 px icon instead of an avatar.
+ * clear on any background without knowing its color. `icon`: an icon instead of an avatar.
  */
 export function WithDot({ tone, icon, children }: { tone?: DotTone; icon?: boolean; children: ReactNode }) {
   return (
@@ -32,8 +32,8 @@ const styles = stylex.create({
   wrap: { position: "relative", display: "inline-flex", flexShrink: 0 },
   picture: { display: "inline-flex" },
   // Each hole is centered on its dot, 2 px wider all round.
-  cutAvatar: { maskImage: "radial-gradient(circle at calc(100% - 2px) 2px, transparent 5.5px, black 6px)" },
-  onAvatar: { position: "absolute", top: -2, right: -2, width: 8, height: 8 },
+  cutAvatar: { maskImage: "radial-gradient(circle at calc(100% - 1px) 1px, transparent 4.5px, black 5px)" },
+  onAvatar: { position: "absolute", top: -2, right: -2 },
   cutIcon: { maskImage: "radial-gradient(circle at calc(100% - 1px) 2px, transparent 4px, black 4.5px)" },
   onIcon: { position: "absolute", top: -1, right: -2 },
 });

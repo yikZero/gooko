@@ -36,19 +36,8 @@ export function RoutinesSkeleton({ label, withHead = false }: { readonly label: 
     <Loading label={label}>
       {withHead && <HeadSkeleton />}
       <div {...stylex.props(routineStyles.proStack)}>
-        <div {...stylex.props(routineStyles.skelRows)}>
-          {[128, 152].map((w) => (
-            <div key={w} {...stylex.props(routineStyles.skelRow)}>
-              <Skeleton width={8} height={8} radius={2} />
-              <Skeleton width={w} height={12} radius={4} />
-              <Skeleton width={84} height={11} radius={4} />
-              <span {...stylex.props(routineStyles.skelRowEnd)}>
-                <Skeleton width={56} height={11} radius={4} />
-                <Skeleton width={30} height={18} radius={9} />
-              </span>
-            </div>
-          ))}
-        </div>
+        <Skeleton height={62} radius={10} />
+        <Skeleton height={222} radius={10} />
       </div>
     </Loading>
   );

@@ -238,7 +238,7 @@ export function GettingStartedCard({ client, onPage, onNewTask, onAddProject }: 
   );
 
   return (
-    <Card as="section" aria-label={t("guide.title")} xstyle={styles.card}>
+    <Card raised as="section" aria-label={t("guide.title")} xstyle={styles.card}>
       <CardHeader
         titleAs="p"
         title={

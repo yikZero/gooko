@@ -8,7 +8,42 @@ yet: bring a screen in line when you work on it, and don't copy what doesn't.
 
 Black and white, quiet by default: information first, color only when something needs the person. Light and dark are
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
-is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
+is open (a session's details). The sidebar is a narrow column of icons and the list beside it; both fold away together
+(⌘B), so a small MacBook screen keeps room for the conversation.
+
+The three run from edge to edge, the sidebar in gray (`colors.page`) and the rest on `colors.panel`, with one hairline
+between neighbors, as tall as the window. Nothing floats in a frame of its own, and the sidebar has one line inside,
+between its icons and its list; what scrolls there fades at its edges.
+
+- **A page's header** is `<PageHeader>` (`apps/desktop/src/views/PageHeader.tsx`), 48 px on every page. It lies over
+  what scrolls and has no line: behind it are the page's color and a blur, both gone 20 px below it, so a line of text
+  fades on its way up. What scrolls under it starts below it and sets `scroll-padding-top`.
+- **The panel on the right** starts with `<PanelBar>`, as tall as that header, on a touch of the sidebar's gray: its tabs,
+  the picked one a raised chip, its buttons, and the one horizontal hairline of the window under them. Search fields and
+  filters stand below the bar. The button that opens a session's details stays in the window's corner, open or closed.
+- **The sidebar's icons** (`SidebarRail`, 52 px) are the places one goes to: conversations, "For you", schedules, and
+  settings at the foot; search opens over them. Each place has its own list beside the icons, and what is picked there
+  opens beside the list, not over it: a task, a suggestion, a schedule, a settings page. An icon goes back to what was open
+  last in its place, and pressed again to the place's own page. 18 px icons in 34 px buttons, the current one on `colors.select`; the name is in the tooltip,
+  and a dot says that something waits there. The column and its line start under the title bar, since the traffic lights
+  are wider than it.
+- **The sidebar's list** keeps what is in play in sight and puts the rest behind one quiet line ("7 more"), which opens in
+  place; nothing changes its order. Beside Gooko's own, three assistants show, and any that is unread, running, holds a
+  draft or is on screen. More than three folders with tasks: each gives up its quiet tasks past the third. More than six
+  projects: those without a task share one line. A task that asks for nothing and has been quiet for seven days waits behind
+  its folder's line however short the list is. The headings ("Assistant", "Projects") fold their section, and folded show
+  its count and most urgent mark. With little in it, the list hides nothing (`views/tasks/sidebarTasks.ts`).
+- **A row in the sidebar** is 30 px with one line: what leads it (an icon, a mark) is centered 26 px from the list's
+  edge, and its title starts at 42 px. **An assistant's row** is 44 px with two: name and time, then one line of its last
+  message (or of a draft). Its 28 px avatar starts where the icons do and has 8 px on every side, to the words too. The
+  rows of "For you" and of the schedules are the same (`SidebarItem`), with a mark in place of the avatar. Where rows
+  rarely have a mark (schedules) or would all have the same (set aside, done), no room is kept for it: the names stand under
+  their heading, and a schedule's mark is beside its time. The row that was
+  picked stays where it is while it is open, even when opening it reads it.
+- **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
+  out at both ends (`colors.edgeActive`). No bar beside it.
+- **What a header holds**: the name, what needs a look (a pull request, changes, background commands) and the next step.
+  What the open panel or the menu says is not said there again.
 
 ## 2. Surfaces and shadows
 
@@ -16,14 +51,14 @@ Three levels, no more:
 
 | Level | What | Shadow |
 |---|---|---|
-| 0 | cards, inputs, triggers, segmented controls | none: a hairline border (`colors.line`) and a slight surface difference |
+| 0 | cards, inputs, triggers, segmented controls | none: a hairline border (`colors.line`) and a slight surface difference. What lies on gray (a card in the sidebar, the picked segment, a secondary button) takes `shadows.control`: the hairline and a 1 px drop |
 | 1 | menus, popovers, hover cards, toasts, the command palette | `shadows.pop` (`--pop-shadow`): a hairline ring and one soft shadow |
 | 2 | dialogs | `--modal-shadow`: the same ring and a deeper soft shadow |
 
 First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 36 px
 buttons and the main action first; on the right a picture, on
-`colors.stage` with `colors.stageWash`, the only tinted ground in the app, standing in the window as the app's own panel
-does. On the welcome screen it is what Gooko does, three scenes in turn
+`colors.stage` with `colors.stageWash`, the only tinted ground in the app, up to the window's edges as the app's own page
+is. On the welcome screen it is what Gooko does, three scenes in turn
 (`apps/desktop/src/views/onboarding/WelcomeScenes.tsx`): an ask, the work, one line back. They are about
 building a product, in words that need no code, and show only what works with nothing set up but an account. Its icons are the app's own, in
 `colors.muted`: a colored one takes the eye from what the scene says. What follows is timed to its cause (a file comes
@@ -35,7 +70,7 @@ What a step holds is centered a little above the middle; a fold at its end hangs
 it moves nothing. A sign-in takes the step's place instead of opening a dialog, and does not ask what it can tell
 (`apps/desktop/src/views/settings/loginFlow.ts`).
 
-No new multi-layer `box-shadow`, and no `backdrop-filter` on things shown often (tooltips, rows, chips). Marks drawn
+No new multi-layer `box-shadow`, and no `backdrop-filter` on things shown often (tooltips, rows, chips); the header's veil is the one that is always there. Marks drawn
 over photos and video, and the dim behind a drawer, use `overlay` in the tokens: they are the same in both themes.
 
 Corners come from `radii`: `xs` 5 for small marks and compact icon buttons, `sm` 7 for chips, rows and fields inside
@@ -99,10 +134,9 @@ What asks for the person, as a dot or a mark:
 - One signal a row: the dot. The title beside it keeps its weight and color, and no second mark at the end of the row
   repeats it. A pull request's icon in the sidebar is gray; its state has its color in the conversation.
 - Dots take `colors.dot*` (`components/ui/Dot.tsx`); amber is brighter there than `warn`, which is for text. One size in rows
-  (6 px, 7 pt on iOS), a larger one on a picture. The color never says it alone: the row, its label or its tooltip has the words.
-- A count is plain muted digits, one number a row: beside "For you", the tasks stopped on the person, the same ones that have
-  an amber dot. The badges the system draws (the
-  app icon, the iPhone's tab) keep the system's red.
+  (6 px, 7 pt on iOS), also on a row's picture. The color never says it alone: the row, its label or its tooltip has the words.
+- "For you" has an amber dot while a task is stopped on the person; its tooltip says how many. A count is plain muted
+  digits, one number a row. The badges the system draws (the app icon, the iPhone's tab) keep the system's red.
 
 ## 4. Type, icons and numbers
 

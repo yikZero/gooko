@@ -1,17 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
-import { folderHoverMarker, searchHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
+import { folderHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
 import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
-const sideFade = stylex.keyframes({
-  from: { opacity: 0 },
-  to: { opacity: 1 },
-});
-
-// Vertical rails across the entire sidebar:
+// Lines things stand on in the list, measured from its own left edge (the icons beside it are layout.railWidth more):
 // - Outer horizontal inset: 10px on both sides
-// - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad; aligns with macOS traffic light x = 18px)
+// - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad)
 // - Title rail: x = 42px (18px + 16px leading slot + 8px gap) for every nav row, project, task, and "N more"
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
 export const styles = stylex.create({
@@ -31,20 +26,32 @@ export const styles = stylex.create({
     opacity: 0,
     pointerEvents: "none",
   },
-  // Matches main panel's 8px top margin + 48px headHeight (vertical center y = 32px) so titlebar icons
-  // sit dead-level with both macOS traffic lights (y = 25..37, center 31px) and the conversation header.
+  // As tall as the page's header, so its button sits level with it and with the traffic lights (TRAFFIC_LIGHT_POS in
+  // electron/main-runtime.ts).
   head: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
-    gap: 2,
-    height: 56,
-    paddingTop: 8,
+    height: layout.headHeight,
+    paddingTop: 0,
     paddingRight: 12,
     paddingBottom: 0,
     paddingLeft: 78,
     flexShrink: 0,
     WebkitAppRegion: "drag",
+  },
+  body: {
+    flex: 1,
+    display: "flex",
+    minHeight: 0,
+  },
+  // Beside the icons: the list of the place picked there.
+  column: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
   },
   noDrag: {
     WebkitAppRegion: "no-drag",
@@ -55,81 +62,6 @@ export const styles = stylex.create({
     height: 16,
     display: "grid",
     placeItems: "center",
-  },
-  // Whisper-quiet shortcut keycap revealed only on hover or keyboard focus.
-  rowShortcut: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    height: 18,
-    paddingInline: 5,
-    borderRadius: radii.xs,
-    backgroundColor: colors.kbdFill,
-    boxShadow: `inset 0 0 0 0.5px ${colors.kbdEdge}`,
-    fontSize: 11,
-    fontFamily: "var(--mono)",
-    color: colors.muted,
-    letterSpacing: "0.02em",
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover", searchHoverMarker)]: 1,
-      [stylex.when.ancestor(":focus-visible", searchHoverMarker)]: 1,
-    },
-    transitionProperty: "opacity",
-    transitionDuration: motion.fast,
-    transitionTimingFunction: "ease",
-  },
-  // Pinned top nav entries (Inbox + New task): borderless, quiet, zero competing boxes.
-  inboxWrap: {
-    flexShrink: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: 1,
-    paddingTop: 0,
-    paddingRight: 10,
-    paddingBottom: 10,
-    paddingLeft: 10,
-  },
-  inboxCount: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    fontSize: 12,
-    fontWeight: 400,
-    color: colors.muted,
-    fontVariantNumeric: "tabular-nums",
-  },
-  back: {
-    flexShrink: 0,
-    alignSelf: "flex-start",
-    height: 30,
-    marginBottom: 10,
-    paddingTop: 0,
-    paddingRight: 8,
-    paddingBottom: 0,
-    paddingLeft: 6,
-    borderRadius: radii.sm,
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.strong,
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    "--btn-icon": colors.muted,
-  },
-  // The arrow steps back a little on hover.
-  backIcon: {
-    translate: { default: "0 0", [stylex.when.ancestor(":hover")]: "-2px 0" },
-    transitionProperty: "translate",
-    transitionDuration: { default: "200ms", "@media (prefers-reduced-motion: reduce)": "0s" },
-    transitionTimingFunction: layout.ease,
-  },
-  paneAnim: {
-    animationName: {
-      default: sideFade,
-      [REDUCED_MOTION]: "none",
-    },
-    animationDuration: "120ms",
-    animationTimingFunction: "ease",
-    animationFillMode: "both",
   },
   group: {
     display: "flex",
@@ -143,7 +75,7 @@ export const styles = stylex.create({
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
-    paddingTop: 0,
+    paddingTop: 6,
     paddingRight: 10,
     paddingBottom: 12,
     paddingLeft: 10,
@@ -158,12 +90,12 @@ export const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
   },
-  // Single scroll container for Assistants and Projects; symmetric 10px horizontal inset.
+  // Single scroll container for Assistants and Projects; its edges fade while there is more, so no line is needed there.
   listScroll: {
     flex: 1,
-    minHeight: 0,
-    overflowY: "auto",
-    overflowX: "hidden",
+  },
+  // Symmetric 10px horizontal inset.
+  list: {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
     alignContent: "start",
@@ -172,40 +104,22 @@ export const styles = stylex.create({
     paddingRight: 10,
     paddingBottom: 14,
     paddingLeft: 10,
-    scrollbarWidth: "thin",
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: "transparent",
-    transitionProperty: "border-color",
-    transitionDuration: "160ms",
-  },
-  listScrolled: {
-    borderTopColor: colors.line,
-  },
-  assistantsBlock: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
   },
   foot: {
     flexShrink: 0,
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
-    paddingTop: 8,
+    // Often there is nothing to say here.
+    paddingTop: { default: 6, ":empty": 0 },
     paddingRight: 10,
-    paddingBottom: 10,
+    paddingBottom: { default: 10, ":empty": 0 },
     paddingLeft: 10,
   },
   label: {
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
     height: 24,
-    marginTop: 14,
     marginBottom: 2,
     paddingTop: 0,
     paddingRight: 3,
@@ -214,15 +128,6 @@ export const styles = stylex.create({
     fontSize: 12,
     fontWeight: 500,
     color: colors.muted,
-  },
-  labelAssistants: {
-    marginTop: 2,
-  },
-  labelProjects: {
-    marginTop: 18,
-  },
-  labelFirst: {
-    marginTop: 0,
   },
   // Aligned flush with the x = 42px title rail (10px outer + 32px left pad = 42px).
   moreRow: {
@@ -305,65 +210,9 @@ export const styles = stylex.create({
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
-  navAssistantTime: {
-    fontSize: 11,
-  },
-  navDraftTag: {
-    color: colors.ink,
-    fontWeight: 500,
-    marginRight: 4,
-  },
   navDraftMeta: {
     color: colors.ink,
     fontWeight: 500,
-  },
-  // Restored familiar 32px-avatar assistant row with title, relative timestamp, and 1-line preview.
-  navAssistant: {
-    height: "auto",
-    minHeight: 46,
-    alignItems: "center",
-    paddingBlock: 7,
-    paddingInline: 8,
-    gap: 10,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.navAssistantHover,
-    },
-  },
-  navAssistantCurrent: {
-    backgroundColor: colors.navAssistantSelect,
-    fontWeight: 500,
-  },
-  navLines: {
-    flex: 1,
-    minWidth: 0,
-    display: "grid",
-    gap: 2,
-  },
-  navTop: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-    lineHeight: 1.3,
-  },
-  navAssistantTitle: {
-    fontWeight: 500,
-    color: colors.strong,
-  },
-  navSub: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: 1.35,
-    color: colors.muted,
-    fontWeight: 400,
-  },
-  navMetaSpin: {
-    display: "inline-flex",
-    alignItems: "center",
-    color: colors.muted,
   },
   sessionRow: {
     position: "relative",
@@ -597,29 +446,11 @@ export const styles = stylex.create({
     gap: 1,
     paddingTop: 1,
   },
-  folderEmpty: {
-    paddingTop: 4,
-    paddingRight: 8,
-    paddingBottom: 6,
-    paddingLeft: 8,
-    fontSize: 12,
-    color: colors.muted,
-  },
-  // Flex footer row so the connection badge never overlaps the Settings label on narrow widths.
-  footRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    minWidth: 0,
-  },
-  footSettings: {
-    flex: 1,
-    minWidth: 0,
-  },
   footStatus: {
-    flexShrink: 0,
     display: "inline-flex",
-    maxWidth: "52%",
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    marginLeft: 8,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,
@@ -639,35 +470,34 @@ export const styles = stylex.create({
     minWidth: 0,
     maxWidth: "60%",
   },
+  // A strip over the page's left hairline; the line itself darkens under the pointer.
   resize: {
+    "--edge": { default: 0, ":hover": 1, ":focus-visible": 1 },
+    "--edge-fill": { default: colors.edgeActive, ":focus-visible": `linear-gradient(${colors.focus}, ${colors.focus})` },
     position: "absolute",
     top: 0,
-    right: -3,
+    right: -5,
     bottom: 0,
-    width: 6,
+    width: 9,
     height: "auto",
     margin: 0,
-    paddingBlock: 8,
-    paddingInline: 2,
     borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.lineStrong,
-      ":focus-visible": colors.focus,
-    },
-    backgroundClip: "content-box",
     zIndex: 5,
     cursor: "col-resize",
     WebkitAppRegion: "no-drag",
-    outline: {
-      default: null,
-      ":focus-visible": "none",
+    outline: "none",
+    "::after": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 4,
+      width: 1,
+      backgroundImage: "var(--edge-fill)",
+      opacity: "var(--edge)",
+      transitionProperty: "opacity",
+      transitionDuration: "180ms",
     },
-    transitionProperty: "background-color",
-    transitionDuration: "140ms",
-    transitionTimingFunction: "ease",
   },
-  resizeActive: {
-    backgroundColor: colors.lineStrong,
-  },
+  resizeActive: { "--edge": 1 },
 });

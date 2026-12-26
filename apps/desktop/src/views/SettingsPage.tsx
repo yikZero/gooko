@@ -43,6 +43,8 @@ export function SettingsPage({
   onEditAssistant,
   onAddProject,
   onSaved,
+  routine,
+  onRoutine,
 }: {
   client: GookoClient;
   status: ConnectionStatus;
@@ -56,6 +58,9 @@ export function SettingsPage({
   onEditAssistant: (id: string) => void;
   onAddProject: () => void;
   onSaved: () => void;
+  /** The scheduled task open on their page. */
+  routine?: string;
+  onRoutine: (id?: string, run?: string) => void;
 }) {
   const t = useT();
   const isOwner = useClient(client, () => client.selfInfo?.user.role === "owner");
@@ -70,10 +75,10 @@ export function SettingsPage({
     prefetchSettings(queryClient, client);
   }, [queryClient, client]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: section resets scroll position when switching settings categories
+  // biome-ignore lint/correctness/useExhaustiveDependencies: section and routine reset the scroll position when another page opens
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
-  }, [section]);
+  }, [section, routine]);
 
   const loadError = !loading && !settings && error && (
     <section {...stylex.props(settingsStyles.card)}>
@@ -115,7 +120,8 @@ export function SettingsPage({
                 projects={projects}
                 assistants={assistants}
                 models={models}
-                onOpenRun={onOpenConversation}
+                picked={routine}
+                onPick={onRoutine}
               />
             </Suspense>
           )}

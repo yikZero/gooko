@@ -664,9 +664,11 @@
     "tasks.suggestion.later": "Reason for dismissing a suggestion: not now, it may be suggested again in a few days",
     "tasks.suggestion.start": "Button: start on this now (a suggestion, or something the person asked to note); it becomes a task",
     "tasks.suggestion.noticed": "Small heading in a suggestion's card: what the assistant saw that led to the suggestion",
-    "nav.inbox": "Pinned sidebar entry for the person's list of tasks that wait on them now (stuck on you, your turn, new replies); the counts beside it are the stuck ones (red) and the rest (grey)",
+    "nav.inbox": "Icon at the window's left edge, and its tooltip: the person's list of tasks that wait on them now (stuck on you, your turn, new replies)",
+    "nav.chats": "Icon at the window's left edge, its tooltip, and the list beside it: the assistants, the projects and their tasks",
+    "routines.overview": "First row of the scheduled tasks' list: the page with all of them on one timeline (Chinese: 概览)",
     "tasks.park.action": "Button on a task: set it aside until a time picked next, or with no time; it comes back by itself (Chinese: 稍后)",
-    "tasks.tab.parked": "Filter on the For you page: tasks set aside with “Later” or by an assistant waiting on someone (Chinese: 稍后, the same word as the button that sends a task there)",
+    "tasks.tab.parked": "Tab of the “For you” list: tasks set aside with “Later” or by an assistant waiting on someone (Chinese: 稍后, the same word as the button that sends a task there)",
     "tasks.unpark": "Button on a task set aside: end the setting aside now and put it back where it stands",
     "tasks.section.asked": "Heading: things the person asked an assistant to note, not started yet (Chinese: 待开始)",
     "tasks.saveFromMessage": "Menu item on selected text: open the new task dialog with its text"

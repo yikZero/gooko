@@ -1,26 +1,19 @@
-// A task row on the "For you" page: its mark, title, one muted line, what it is filed under at the end, and under
-// the pointer two buttons (done and later, or what fits a task set aside or done) beside its "…" menu.
+// A task in the "For you" list: its mark, title and time, one muted line, and under the pointer two buttons (done and
+// later, or what fits a task set aside or done) beside its "…" menu.
 import * as stylex from "@stylexjs/stylex";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { Dot, type DotTone } from "@/components/ui/Dot";
 import { IconButton } from "@/components/ui/IconButton";
-import { DropdownMenu, type MenuItem } from "@/components/ui/Menu";
+import type { MenuItem } from "@/components/ui/Menu";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconArrowCornerUpLeft, IconCheckmark1, IconClock, IconDotGrid1x3Horizontal, IconEyeOpen } from "@/icons/central";
+import { IconArrowCornerUpLeft, IconCheckmark1, IconClock, IconEyeOpen } from "@/icons/central";
 import type { TaskInfo } from "../../../../../src/protocol.ts";
 import { useT } from "../../i18n.ts";
+import { RelativeTime } from "../RelativeTime.tsx";
+import { SidebarItem } from "../SidebarItem.tsx";
 import { ParkMenu } from "./ParkMenu.tsx";
 import { markOf, type TaskMarkKind } from "./sidebarTasks.ts";
-import { rowStyles } from "./taskRow.styles.ts";
-
-export function TaskList({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <ul aria-label={label} {...stylex.props(rowStyles.list)}>
-      {children}
-    </ul>
-  );
-}
 
 /** The marks that ask for the person, each with its dot. The dot is all that sets such a row apart: its title stays as it is. */
 export const ALERT_TONE: Partial<Record<TaskMarkKind, DotTone>> = { waiting: "wait", news: "new" };
@@ -32,24 +25,17 @@ export function TaskMark({ mark }: { mark: TaskMarkKind }) {
   return tone ? <Dot tone={tone} /> : null;
 }
 
-export function TaskRow({
-  task,
-  second,
-  who,
-  menu,
-  onOpen,
-  onDone,
-  doneDisabled,
-  doneTooltip,
-  onPark,
-  onUnpark,
-  onReopen,
-}: {
+interface TaskRowProps {
   task: TaskInfo;
   /** Concise muted line under the title. */
   second?: string;
-  /** Right-aligned context metadata (project / assistant / relative time). */
-  who?: string;
+  /** The project or the assistant it is filed under, said in its tooltip. */
+  where?: string;
+  /** When it was last touched, or done. */
+  at: number;
+  /** Where it stands, in words. */
+  label: string;
+  current: boolean;
   menu: MenuItem[];
   onOpen: () => void;
   onDone?: () => void;
@@ -61,72 +47,83 @@ export function TaskRow({
   onUnpark?: () => void;
   /** Done: opened again. */
   onReopen?: () => void;
-}) {
+}
+
+export function TaskRow({
+  task,
+  second,
+  where,
+  at,
+  label,
+  current,
+  menu,
+  onOpen,
+  onDone,
+  doneDisabled,
+  doneTooltip,
+  onPark,
+  onUnpark,
+  onReopen,
+}: TaskRowProps) {
   const t = useT();
-  // Its menus are drawn outside the row: while one is open the row keeps its buttons and its highlight.
-  const [menuOpen, setMenuOpen] = useState(false);
   const [parkOpen, setParkOpen] = useState(false);
-  const held = menuOpen || parkOpen;
   const done = task.attention === "done";
   return (
-    <li {...stylex.props(stylex.defaultMarker(), rowStyles.row)}>
-      <button type="button" data-inbox-row="" onClick={onOpen} {...stylex.props(rowStyles.main, held && rowStyles.mainOn)}>
-        <span {...stylex.props(rowStyles.markBox)}>
-          <TaskMark mark={markOf(task)} />
-        </span>
-        <span {...stylex.props(rowStyles.text)}>
-          <span dir="auto" title={task.title} {...stylex.props(rowStyles.title, done && rowStyles.titleDone)}>
-            {task.title}
+    <SidebarItem
+      data-inbox-row=""
+      data-conversation-id={task.id}
+      data-task-id={done ? undefined : task.id}
+      // Set aside or done, all of its list is: no mark would tell one from another.
+      mark={
+        done || task.attention === "parked" ? undefined : (
+          <span role="img" aria-label={label}>
+            <TaskMark mark={markOf(task)} />
           </span>
-          {second && (
-            <span dir="auto" title={second} {...stylex.props(rowStyles.second)}>
-              {second}
-            </span>
+        )
+      }
+      name={task.title}
+      muted={done}
+      time={at > 0 && <RelativeTime at={at} />}
+      second={second}
+      current={current}
+      held={parkOpen}
+      where={where}
+      menu={menu}
+      onClick={onOpen}
+      actions={
+        <>
+          {done && onReopen && (
+            <Tooltip content={t("tasks.reopen")} side="top">
+              <IconButton icon={IconArrowCornerUpLeft} size="sm" label={t("tasks.reopen")} title="" onClick={onReopen} />
+            </Tooltip>
           )}
-        </span>
-        {who && <span {...stylex.props(rowStyles.meta, held && rowStyles.metaAway)}>{who}</span>}
-      </button>
-      <span {...stylex.props(rowStyles.actions, held && rowStyles.actionsOn)}>
-        {done && onReopen && (
-          <Tooltip content={t("tasks.reopen")} side="top">
-            <IconButton icon={IconArrowCornerUpLeft} size="sm" label={t("tasks.reopen")} title="" onClick={onReopen} />
-          </Tooltip>
-        )}
-        {!done && onDone && (
-          <Tooltip content={doneTooltip ?? t("tasks.markDone")} side="top">
-            <span {...stylex.props(styles.tipWrap)}>
-              <IconButton icon={IconCheckmark1} size="sm" label={t("tasks.markDone")} title="" disabled={doneDisabled} onClick={onDone} />
-            </span>
-          </Tooltip>
-        )}
-        {!done && onUnpark && (
-          <Tooltip content={t("tasks.unpark")} side="top">
-            <IconButton icon={IconEyeOpen} size="sm" label={t("tasks.unpark")} title="" onClick={onUnpark} />
-          </Tooltip>
-        )}
-        {!done && onPark && (
-          <ParkMenu
-            title={task.title}
-            onPark={onPark}
-            onOpenChange={setParkOpen}
-            trigger={({ open, triggerProps }) => (
-              <Tooltip content={t("tasks.park.action")} side="top">
-                <IconButton {...triggerProps} icon={IconClock} size="sm" label={t("tasks.park.action")} title="" pressed={open} />
-              </Tooltip>
-            )}
-          />
-        )}
-        <DropdownMenu
-          aria-label={t("tasks.menu", { title: task.title })}
-          align="end"
-          onOpenChange={setMenuOpen}
-          items={menu}
-          trigger={({ open, triggerProps }) => (
-            <IconButton {...triggerProps} icon={IconDotGrid1x3Horizontal} size="sm" label={t("tasks.menu", { title: task.title })} title="" pressed={open} />
+          {!done && onDone && (
+            <Tooltip content={doneTooltip ?? t("tasks.markDone")} side="top">
+              <span {...stylex.props(styles.tipWrap)}>
+                <IconButton icon={IconCheckmark1} size="sm" label={t("tasks.markDone")} title="" disabled={doneDisabled} onClick={onDone} />
+              </span>
+            </Tooltip>
           )}
-        />
-      </span>
-    </li>
+          {!done && onUnpark && (
+            <Tooltip content={t("tasks.unpark")} side="top">
+              <IconButton icon={IconEyeOpen} size="sm" label={t("tasks.unpark")} title="" onClick={onUnpark} />
+            </Tooltip>
+          )}
+          {!done && onPark && (
+            <ParkMenu
+              title={task.title}
+              onPark={onPark}
+              onOpenChange={setParkOpen}
+              trigger={({ open, triggerProps }) => (
+                <Tooltip content={t("tasks.park.action")} side="top">
+                  <IconButton {...triggerProps} icon={IconClock} size="sm" label={t("tasks.park.action")} title="" pressed={open} />
+                </Tooltip>
+              )}
+            />
+          )}
+        </>
+      }
+    />
   );
 }
 

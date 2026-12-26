@@ -9,14 +9,16 @@ const MUTED = "var(--card-muted)";
 export type CardProps = ComponentPropsWithRef<"div"> & {
   as?: "div" | "section" | "article" | "li";
   selected?: boolean;
+  /** A soft drop as well: for a card that lies on the sidebar's gray. */
+  raised?: boolean;
   xstyle?: XStyle;
 };
 
 /** A surface at level 0 (docs/design-system.md §2): a hairline ring, no drop shadow. */
-export function Card({ as = "div", selected, className, xstyle, children, ...rest }: CardProps) {
+export function Card({ as = "div", selected, raised, className, xstyle, children, ...rest }: CardProps) {
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...withClass(className, stylex.props(styles.card, selected && styles.selected, xstyle))}>
+    <Tag {...rest} {...withClass(className, stylex.props(styles.card, raised && styles.raised, selected && styles.selected, xstyle))}>
       {children}
     </Tag>
   );
@@ -80,6 +82,7 @@ const styles = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: "160ms",
   },
+  raised: { boxShadow: shadows.control },
   selected: {
     backgroundColor: `color-mix(in srgb, ${colors.ink} 3.5%, ${colors.card})`,
     boxShadow: `0 0 0 0.5px ${colors.lineStrong}`,

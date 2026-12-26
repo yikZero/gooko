@@ -348,9 +348,9 @@ export interface MessageParams {
   "tasks.state.handingBack": { readonly name: string | number };
   "tasks.menu": { readonly title: string | number };
   "nav.showMoreCount": { readonly count: string | number };
+  "nav.emptyProjects": { readonly count: string | number };
   "nav.rowMenu": { readonly name: string | number };
   "tasks.followedBy": { readonly name: string | number };
-  "tasks.runningCount": { readonly count: number };
   "tasks.moreSuggestions": { readonly count: number };
   "tasks.reason.withLine": { readonly line: string | number; readonly word: string | number };
   "tasks.parkedUntil": { readonly when: string | number };

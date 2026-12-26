@@ -17,7 +17,7 @@ export const historyStyles = stylex.create({
     alignItems: "center",
     gap: 4,
     paddingTop: 10,
-    paddingRight: 8,
+    paddingRight: 12,
     paddingBottom: 4,
     paddingLeft: 12,
   },
@@ -41,9 +41,6 @@ export const historyStyles = stylex.create({
     fontSize: 12,
     color: colors.ink,
   },
-  tabs: { flexShrink: 0, paddingInline: 12, borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: colors.line },
-  // The hairline is the whole panel's (`tabs`), not only as long as the tabs.
-  tabList: { marginBottom: -1, boxShadow: "none" },
   note: { flexShrink: 0, margin: 0, paddingTop: 8, paddingInline: 14, fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
   scroll: { flex: 1, minHeight: 0 },
   list: { display: "flex", flexDirection: "column", paddingBlock: 6, paddingInline: 6 },

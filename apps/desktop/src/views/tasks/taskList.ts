@@ -1,4 +1,4 @@
-// The "For you" page is a list: across projects, only what waits on
+// "For you" is a list: across projects, only what waits on
 // the person, then what is set aside, then what is done; and the times "Later" offers. The tasks come in their order
 // (the server's, src/shared/task-view.ts): picked here, never sorted. No React: tested from Node
 // (test/desktop-tasks.test.ts).
@@ -8,7 +8,7 @@ import { dayOf } from "../../days.ts";
 import { momentOf } from "../../routineCadence.ts";
 import { daysToWeekStart } from "./taskGroups.ts";
 
-/** The page's filters. */
+/** The list's filters. */
 export const TASK_FILTERS = ["waiting", "parked", "done"] as const;
 export type TaskFilter = (typeof TASK_FILTERS)[number];
 
@@ -24,16 +24,30 @@ export const canPark = (task: Pick<TaskInfo, "attention">): boolean => task.atte
 /** Suggestions shown before "N more suggestions". */
 export const SUGGESTIONS_SHOWN = 3;
 
-/** The sections that have tasks: what waits on the person (what is stopped on them first), then new replies. */
-export function waitingSections(tasks: readonly TaskInfo[]): { readonly zone: WaitingZone; readonly tasks: readonly TaskInfo[] }[] {
+/** The row that was picked, and where it stood then. */
+export interface HeldRow {
+  readonly id: string;
+  readonly zone: WaitingZone;
+  readonly index: number;
+}
+
+/**
+ * The sections that have tasks: what waits on the person (what is stopped on them first), then new replies. The `held`
+ * one stays where it was picked: opening a reply reads it and an answer sets the task going, and either would take the
+ * row away from under the pointer. Done or set aside, it goes.
+ */
+export function waitingSections(tasks: readonly TaskInfo[], held?: HeldRow): { readonly zone: WaitingZone; readonly tasks: readonly TaskInfo[] }[] {
+  const kept = held && tasks.find((task) => task.id === held.id && task.attention !== "done" && task.attention !== "parked");
+  const others = tasks.filter((task) => task !== kept);
   const sections = [
-    { zone: "waiting" as const, tasks: tasks.filter(waitsOnPerson) },
-    { zone: "news" as const, tasks: tasks.filter((task) => task.attention === "news") },
+    { zone: "waiting" as const, tasks: others.filter(waitsOnPerson) },
+    { zone: "news" as const, tasks: others.filter((task) => task.attention === "news") },
   ];
+  if (kept) sections.find((section) => section.zone === held.zone)?.tasks.splice(held.index, 0, kept);
   return sections.filter((section) => section.tasks.length > 0);
 }
 
-/** What runs now, for the one line at the top of the "For you" filter. */
+/** What runs now, for the folded section at the end of the "For you" filter. */
 export const runningTasks = (tasks: readonly TaskInfo[]): TaskInfo[] => tasks.filter((task) => task.attention === "running");
 
 /** What is set aside, the latest set aside first. */

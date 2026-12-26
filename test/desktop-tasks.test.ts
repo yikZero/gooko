@@ -8,7 +8,16 @@ import { formatMessage } from "../apps/desktop/src/i18nFormat.ts";
 import en from "../apps/desktop/src/locales/en.json" with { type: "json" };
 import zhCN from "../apps/desktop/src/locales/zh-CN.json" with { type: "json" };
 import { isReadOnly } from "../apps/desktop/src/views/conversation/readOnly.ts";
-import { folderMark, markOf, NO_PROJECT_FOLDER, sessionMark, tasksByProject } from "../apps/desktop/src/views/tasks/sidebarTasks.ts";
+import {
+  emptyProjects,
+  folderMark,
+  inPlay,
+  markOf,
+  NO_PROJECT_FOLDER,
+  sessionMark,
+  tasksByProject,
+  tasksShown,
+} from "../apps/desktop/src/views/tasks/sidebarTasks.ts";
 import { linkLabel } from "../apps/desktop/src/views/tasks/taskGroups.ts";
 import {
   canPark,
@@ -280,6 +289,16 @@ test("what is done, by when: older pages and the last days' live list as one, wi
   );
 });
 
+test("the row picked in the inbox stays where it was when opening it reads the reply, until it is done", () => {
+  const ids = (tasks: TaskInfo[]) => waitingSections(tasks, { id: "b", zone: "news", index: 1 }).map((section) => section.tasks.map((x) => x.id));
+  const news = [task("news", { id: "a", updatedAt: 3 }), task("news", { id: "c", updatedAt: 1 })];
+  assert.deepEqual(ids([...news, task("quiet", { id: "b" })]), [["a", "b", "c"]]);
+  // It now waits on the person: still one row, where it was.
+  assert.deepEqual(ids([task("blocked", { id: "b" }), ...news]), [["a", "b", "c"]]);
+  assert.deepEqual(ids([task("quiet", { id: "b" })]), [["b"]]);
+  assert.deepEqual(ids([...news, task("done", { id: "b" })]), [["a", "c"]]);
+});
+
 test("a finished task can be written in; a routine's run and a removed assistant are only looked at", () => {
   assert.equal(isReadOnly("t1", { kind: "session", setup: "archived" }), false);
   assert.equal(isReadOnly("t1", undefined), false);
@@ -296,4 +315,50 @@ test("search marks a session as the sidebar marks its task, even while its turn 
   // What only the session knows.
   assert.equal(sessionMark({ running: false, unread: false, setup: "failed" }, undefined), "waiting");
   assert.equal(sessionMark({ running: false, unread: true, setup: "ready", unsentMessage: "hi" }, undefined), "waiting");
+});
+
+test("a crowded list hides a folder's quiet tasks, never one that has a mark and shows in a roomy list", () => {
+  const now = Date.now();
+  const quiet = Array.from({ length: 6 }, () => task("quiet", { updatedAt: now }));
+  assert.equal(tasksShown(quiet, 4), 3);
+  assert.equal(tasksShown(sent(task("blocked"), task("news"), task("running"), task("news"), ...quiet), 4), 4);
+  // Few folders: there is room.
+  assert.equal(tasksShown([...quiet, task("quiet", { updatedAt: now })], 3), 5);
+  // "1 more" would take the room of the task itself.
+  assert.equal(tasksShown(quiet.slice(0, 4), 4), 4);
+});
+
+test("a task quiet for a week makes room, however few there are; one that waits on you never does", () => {
+  const now = Date.now();
+  const at = (days: number) => ({ updatedAt: now - days * 86_400_000 });
+  const old = [task("quiet", at(8)), task("quiet", at(9)), task("quiet", at(30))];
+  assert.equal(tasksShown(sent(task("quiet", at(6)), ...old), 1), 1);
+  assert.equal(tasksShown(sent(task("yours", at(30)), task("blocked", at(30)), ...old), 1), 2);
+  assert.equal(tasksShown(old, 1), 0);
+  // "1 more" would take the room of the task itself.
+  assert.equal(tasksShown(old.slice(0, 1), 1), 1);
+});
+
+test("a long list folds away the projects without a task, but not the one whose set aside task is on screen", () => {
+  const open = ["a", "b", "c", "d"].map((project) => task("quiet", { project }));
+  const parked = task("parked", { project: "e" });
+  const folders = tasksByProject([...open, parked], ["a", "e", "b", "f", "c", "g", "d", "h"]);
+  assert.deepEqual(
+    emptyProjects(folders).map((folder) => folder.id),
+    ["e", "f", "g", "h"],
+  );
+  assert.deepEqual(
+    emptyProjects(folders, parked.id).map((folder) => folder.id),
+    ["f", "g", "h"],
+  );
+  // A short list, as a new Gooko has, shows them all: they are where a task is started.
+  assert.deepEqual(emptyProjects(tasksByProject([], ["a", "b", "c"])), []);
+});
+
+test("of many assistants every unread one stays in sight, then the last used, each in its own place", () => {
+  const row = (id: string, usedAt: number, unread = false) => ({ id, usedAt, unread });
+  const shown = (rows: ReturnType<typeof row>[], limit: number) => inPlay(rows, limit, { needed: (x) => x.unread, usedAt: (x) => x.usedAt }).map((x) => x.id);
+  assert.deepEqual(shown([row("old", 1), row("b", 5), row("c", 2, true), row("d", 9), row("e", 3)], 3), ["b", "c", "d"]);
+  assert.deepEqual(shown([row("a", 1, true), row("b", 2, true), row("c", 9), row("d", 8)], 1), ["a", "b"]);
+  assert.deepEqual(shown([row("a", 1), row("b", 2), row("c", 3), row("d", 4)], 3), ["a", "b", "c", "d"]);
 });

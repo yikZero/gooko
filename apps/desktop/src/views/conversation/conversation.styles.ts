@@ -26,9 +26,6 @@ const jumpPulse = stylex.keyframes({
   },
 });
 
-/** Room above the first message in the scroll container. */
-export const MESSAGES_PADDING_TOP = 20;
-
 export const conversationStyles = stylex.create({
   // ConversationPage & ConversationChatColumn layout
   pageBody: {
@@ -36,6 +33,16 @@ export const conversationStyles = stylex.create({
     flex: 1,
     minHeight: 0,
     display: "flex",
+  },
+  // The pane at the window's end: its bar leaves room for the button in the corner, which is 28 wide.
+  cornerPane: { "--head-end": "42px" },
+  // In the page's corner whether the panel is open or not: it does not leave from under the pointer.
+  detailsToggle: {
+    position: "absolute",
+    zIndex: 3,
+    top: 10,
+    right: 12,
+    WebkitAppRegion: "no-drag",
   },
   sessionSplit: {
     flex: 1,
@@ -60,7 +67,7 @@ export const conversationStyles = stylex.create({
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: 32,
+    paddingTop: `calc(${layout.headHeight} + 32px)`,
     paddingRight: 24,
     paddingBottom: 48,
     paddingLeft: 24,
@@ -95,7 +102,9 @@ export const conversationStyles = stylex.create({
     // The browser's scroll anchoring keeps the reader's place as rows above change height (anchorKeeper.ts covers
     // the two commits it can't).
     overscrollBehaviorY: "contain",
-    paddingTop: MESSAGES_PADDING_TOP,
+    // The header lies over the top of it.
+    paddingTop: `calc(${layout.headHeight} + 20px)`,
+    scrollPaddingTop: `calc(${layout.headHeight} + 8px)`,
     paddingRight: "max(24px, calc((100% - 720px) / 2))",
     paddingBottom: 0,
     paddingLeft: "max(24px, calc((100% - 720px) / 2))",
@@ -143,7 +152,6 @@ export const conversationStyles = stylex.create({
   // User message & structured answer card
   msgUserWrap: {
     position: "relative",
-    scrollMarginTop: 56,
     alignSelf: "flex-end",
     maxWidth: "82%",
     display: "flex",
@@ -313,7 +321,6 @@ export const conversationStyles = stylex.create({
   // Assistant turn container
   msgAssistant: {
     position: "relative",
-    scrollMarginTop: 56,
     display: "flex",
     flexDirection: "column",
     gap: 8,
@@ -532,7 +539,7 @@ export const conversationStyles = stylex.create({
   // Floating top history loader & bottom jump pill
   earlierOverlay: {
     position: "absolute",
-    top: 10,
+    top: `calc(${layout.headHeight} + 10px)`,
     left: "50%",
     translate: "-50% 0",
     zIndex: 3,

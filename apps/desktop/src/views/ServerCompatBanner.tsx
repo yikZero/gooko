@@ -24,7 +24,7 @@ export function ServerCompatBanner({ compat, owner }: { compat: ServerCompat; ow
   if (compat === "ok" || dismissed === compat) return null;
   const description = compat === "appOlder" ? t("compat.appOlderDesc") : owner ? t("compat.serverOlderOwnerDesc") : t("compat.serverOlderMemberDesc");
   return (
-    <Card as="section" role="status" xstyle={styles.card}>
+    <Card raised as="section" role="status" xstyle={styles.card}>
       <CardHeader
         titleAs="p"
         title={compat === "appOlder" ? t("compat.appOlder") : t("compat.serverOlder")}

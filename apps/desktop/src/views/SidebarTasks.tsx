@@ -1,6 +1,6 @@
 // The sidebar is a map: every project holds its open tasks, each in
 // its place by zone (waits on you, new reply, running, quiet); only its mark changes with where it stands.
-// What is set aside is on the "For you" page, as what is done is: it comes back here by itself.
+// What is set aside is under "For you", as what is done is: it comes back here by itself.
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { WithDot } from "@/components/ui/Dot";
@@ -9,7 +9,7 @@ import { DropdownMenu, type MenuItem } from "@/components/ui/Menu";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconDotGrid1x3Horizontal, IconFolder1, IconFolderAddRight, IconFolderOpen, IconPlusLarge } from "@/icons/central";
-import { folderHoverMarker, projectsSectionMarker, sessionRowMarker } from "@/theme/markers.stylex";
+import { folderHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
 import { colors } from "@/theme/tokens.stylex";
 import type { TaskInfo } from "../../../../src/protocol.ts";
 import type { AssistantInfo, ConversationInfo, ProjectInfo } from "../client.ts";
@@ -21,19 +21,15 @@ import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import type { Page } from "../navigation.ts";
 import { styles } from "./Sidebar.styles.ts";
+import { SidebarMore, useOpened } from "./SidebarMore.tsx";
+import { SidebarSection } from "./SidebarSection.tsx";
 import { projectMenuItems, type TaskMenuHandlers, taskMenuItems } from "./tasks/sidebarMenus.ts";
-import { folderMark, markOf, tasksByProject } from "./tasks/sidebarTasks.ts";
+import { emptyProjects, folderMark, isOpen, markOf, PROJECTS_SECTION, type TaskFolder, tasksByProject, tasksShown } from "./tasks/sidebarTasks.ts";
 import { ALERT_TONE, TaskMark } from "./tasks/TaskRow.tsx";
 import { useTaskListName, useTaskText } from "./tasks/taskText.ts";
 
-/** Tasks a project folder shows before "N more". */
-const TASKS_SHOWN = 5;
-
-/** Keeps "N more" and empty projects' expansions across Settings round-trips. */
-const unfolded = {
-  showAllIn: [] as readonly string[],
-  emptyIn: [] as readonly string[],
-};
+/** Projects without a task, all behind one line. */
+const EMPTY = "empty";
 
 export interface SidebarTasksProps {
   page: Page;
@@ -74,20 +70,9 @@ export function SidebarTasks({
   const { rowLine, label } = useTaskText(listName);
   const treeRef = useRef<HTMLElement>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [showAllIn, setShowAllState] = useState<readonly string[]>(unfolded.showAllIn);
+  const { isOpened, toggleOpened } = useOpened();
   // Projects without tasks start folded, so they are kept the other way round from `folded`.
-  const [emptyIn, setEmptyState] = useState<readonly string[]>(unfolded.emptyIn);
-
-  const setShowAllIn = (next: (prev: readonly string[]) => readonly string[]) =>
-    setShowAllState((prev) => {
-      unfolded.showAllIn = next(prev);
-      return unfolded.showAllIn;
-    });
-  const toggleEmpty = (id: string) =>
-    setEmptyState((prev) => {
-      unfolded.emptyIn = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      return unfolded.emptyIn;
-    });
+  const emptyKey = (id: string) => `${EMPTY}/${id}`;
 
   const rowMenu = (id: string, name: string, items: MenuItem[]) => (
     <DropdownMenu
@@ -110,6 +95,11 @@ export function SidebarTasks({
     tasks,
     projects.map((p) => p.id),
   );
+
+  const empty = emptyProjects(folders, selected);
+  const listed = folders.filter((group) => !empty.includes(group));
+  const withTasks = folders.filter((group) => group.tasks.length > 0).length;
+  const showEmpty = isOpened(EMPTY);
 
   const isCurrent = (task: TaskInfo) => selected === task.id;
 
@@ -216,16 +206,21 @@ export function SidebarTasks({
     );
   };
 
-  const folder = (id: string, title: string, rows: readonly TaskInfo[], parked: readonly TaskInfo[], project: ProjectInfo | undefined) => {
+  const folder = ({ id, tasks: rows, parked }: TaskFolder) => {
+    // None for the tasks in no project.
+    const project = projectById.get(id);
+    const title = project?.title ?? t("nav.noProject");
     // One that is open stays until the person moves on.
     const here = parked.filter(isCurrent);
     const has = rows.length + here.length > 0;
-    const open = has ? !folded.includes(id) : emptyIn.includes(id);
+    const open = has ? !folded.includes(id) : isOpened(emptyKey(id));
     const menuOpen = openMenu === id;
     const mark = open ? "none" : folderMark(rows);
     const holdsCurrent = !open && [...rows, ...here].some(isCurrent);
-    const all = showAllIn.includes(id) || rows.length <= TASKS_SHOWN + 1;
-    const shown = all ? rows : rows.filter((task, i) => i < TASKS_SHOWN || isCurrent(task));
+    const limit = tasksShown(rows, withTasks);
+    const brief = rows.filter((task, i) => i < limit || isCurrent(task));
+    const more = rows.length - brief.length;
+    const all = isOpened(id);
 
     return (
       <section key={id} aria-label={title}>
@@ -248,7 +243,7 @@ export function SidebarTasks({
             {...stylex.props(styles.folderToggle)}
             aria-expanded={open}
             aria-description={mark !== "none" && rows[0] ? label(rows[0]) : undefined}
-            onClick={() => (has ? onFold(id) : toggleEmpty(id))}
+            onClick={() => (has ? onFold(id) : toggleOpened(emptyKey(id)))}
           >
             <span {...stylex.props(styles.folderLead)} aria-hidden="true">
               <WithDot icon tone={ALERT_TONE[mark]}>
@@ -289,18 +284,16 @@ export function SidebarTasks({
           <div {...stylex.props(styles.folderFoldInner)}>
             <div {...stylex.props(styles.folderSessions)}>
               {!has && <div {...stylex.props(local.emptyRow)}>{t(parked.length > 0 ? "nav.allParked" : "nav.empty")}</div>}
-              {shown.map((task) => taskRow(task, id, open))}
+              {(all ? rows : brief).map((task) => taskRow(task, id, open))}
               {here.map((task) => taskRow(task, id, open))}
-              {rows.length > TASKS_SHOWN + 1 && (
-                <button
-                  type="button"
+              {more > 0 && (
+                <SidebarMore
+                  open={all}
+                  label={t("nav.showMoreCount", { count: more })}
                   data-tree-item={open ? "" : undefined}
                   data-tree-parent={open ? id : undefined}
-                  {...stylex.props(styles.moreRow)}
-                  onClick={() => setShowAllIn((prev) => (all ? prev.filter((x) => x !== id) : [...prev, id]))}
-                >
-                  {all ? t("nav.showLess") : t("nav.showMoreCount", { count: rows.length - shown.length })}
-                </button>
+                  onClick={() => toggleOpened(id)}
+                />
               )}
             </div>
           </div>
@@ -309,64 +302,47 @@ export function SidebarTasks({
     );
   };
 
+  // The server sends them the most urgent first.
+  const openTasks = tasks.filter(isOpen);
+  const urgent = folderMark(openTasks);
+
   return (
-    <section ref={treeRef} aria-label={t("nav.projects")} {...stylex.props(local.tree)} onKeyDown={onTreeKeyDown}>
-      <div {...stylex.props(projectsSectionMarker, styles.label, styles.labelProjects)}>
-        <span {...stylex.props(local.heading)}>{t("nav.projects")}</span>
-        <span {...stylex.props(local.headActions)}>
-          <Tooltip content={t("nav.addProjectMenu")} side="top">
-            <IconButton icon={IconFolderAddRight} size="sm" label={t("nav.addProjectMenu")} title="" onClick={onAddProject} />
-          </Tooltip>
-        </span>
-      </div>
-      {folders.length > 0 ? (
-        folders.map((group) =>
-          group.kind === "project"
-            ? folder(group.id, projectById.get(group.id)?.title ?? group.id, group.tasks, group.parked, projectById.get(group.id))
-            : folder(group.id, t("nav.noProject"), group.tasks, group.parked, undefined),
-        )
-      ) : projects.length === 0 ? (
-        // Nothing here yet: the way to add a first project is in sight, not only on hover.
+    <SidebarSection
+      ref={treeRef}
+      xstyle={local.tree}
+      onKeyDown={onTreeKeyDown}
+      title={t("nav.projects")}
+      open={!folded.includes(PROJECTS_SECTION)}
+      onToggle={() => onFold(PROJECTS_SECTION)}
+      count={projects.length}
+      mark={urgent}
+      markLabel={openTasks[0] && urgent !== "none" ? label(openTasks[0]) : undefined}
+      actions={
+        <Tooltip content={t("nav.addProjectMenu")} side="top">
+          <IconButton icon={IconFolderAddRight} size="sm" label={t("nav.addProjectMenu")} title="" onClick={onAddProject} />
+        </Tooltip>
+      }
+    >
+      {listed.map(folder)}
+      {showEmpty && empty.map(folder)}
+      {empty.length > 0 && (
+        <SidebarMore open={showEmpty} label={t("nav.emptyProjects", { count: empty.length })} data-tree-item="" onClick={() => toggleOpened(EMPTY)} />
+      )}
+      {/* Nothing here yet: the way to add a first project is in sight, not only on hover. */}
+      {folders.length === 0 && (
         <button type="button" data-tree-item="" {...stylex.props(styles.navItem, local.addFirst)} onClick={onAddProject}>
           <span {...stylex.props(styles.folderLead)} aria-hidden="true">
             <Icon icon={IconFolderAddRight} className={stylex.props(styles.folderIcon).className} />
           </span>
           <span {...stylex.props(styles.navTitle)}>{t("nav.addProjectMenu")}</span>
         </button>
-      ) : (
-        <div {...stylex.props(styles.folderEmpty)}>{t("nav.empty")}</div>
       )}
-    </section>
+    </SidebarSection>
   );
 }
 
 const local = stylex.create({
-  tree: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 1,
-    minWidth: 0,
-  },
-  heading: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  headActions: {
-    display: "inline-flex",
-    flexShrink: 0,
-    alignItems: "center",
-    gap: 2,
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover", projectsSectionMarker)]: 1,
-      [stylex.when.ancestor(":has(:focus-visible)", projectsSectionMarker)]: 1,
-    },
-    pointerEvents: {
-      default: "none",
-      [stylex.when.ancestor(":hover", projectsSectionMarker)]: "auto",
-      [stylex.when.ancestor(":has(:focus-visible)", projectsSectionMarker)]: "auto",
-    },
-    transitionProperty: "opacity",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
-  },
+  tree: { marginTop: 16 },
   actionsOpen: { opacity: 1, pointerEvents: "auto" },
   spin: { display: "grid", placeItems: "center", width: 24, height: 24 },
   mark: { flexShrink: 0, display: "grid", placeItems: "center", width: 16, height: 16 },

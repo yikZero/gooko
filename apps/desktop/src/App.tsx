@@ -1,4 +1,4 @@
-// The desktop window: pairing, then the workspace – the sidebar on the gray page and the page as a rounded panel:
+// The desktop window: pairing, then the workspace – the sidebar in gray and the page beside it, edge to edge, a hairline between them:
 // Gooko main conversation, the tasks and their sessions, settings.
 
 import * as stylex from "@stylexjs/stylex";
@@ -40,7 +40,7 @@ import { isPrimaryModifier } from "./keys.ts";
 import { mentionTargets } from "./mentions.ts";
 import { resetModels, useModels } from "./models.ts";
 import "./theme.ts";
-import { homeIdOf } from "./navigation.ts";
+import { conversationOf, homeIdOf, type Place, sectionOf, settled } from "./navigation.ts";
 import { syncNotificationAvatars } from "./notificationAvatars.ts";
 import { PageHistory } from "./pageHistory.ts";
 import { serverCompat } from "./protocolCompat.ts";
@@ -50,6 +50,7 @@ import { ConversationPage, clearLostSends } from "./views/ConversationPage.tsx";
 import { clearExpandStore } from "./views/conversation/expandState.tsx";
 import { clearScrollMemory } from "./views/conversation/scrollMemory.ts";
 import { clearTurnIdMemory } from "./views/conversation/turnMemo.ts";
+import { PageHeader } from "./views/PageHeader.tsx";
 import { type Page, projectSectionId, Sidebar } from "./views/Sidebar.tsx";
 import { snapshotQuery } from "./views/settings/queries.ts";
 import { GettingStartedCard } from "./views/setup/GettingStartedCard.tsx";
@@ -66,7 +67,7 @@ const ProjectDialog = lazy(() => import("./views/ProjectDialog.tsx").then((m) =>
 const RenameTaskDialog = lazy(() => import("./views/tasks/RenameTaskDialog.tsx").then((m) => ({ default: m.RenameTaskDialog })));
 const SettingsPage = lazy(() => import("./views/SettingsPage.tsx").then((m) => ({ default: m.SettingsPage })));
 const NewTaskDialog = lazy(() => import("./views/tasks/NewTaskDialog.tsx").then((m) => ({ default: m.NewTaskDialog })));
-const TasksPage = lazy(() => import("./views/tasks/TasksPage.tsx").then((m) => ({ default: m.TasksPage })));
+const InboxPage = lazy(() => import("./views/tasks/InboxPage.tsx").then((m) => ({ default: m.InboxPage })));
 
 const client = new GookoClient();
 const prefetchConversation = (id: string) => client.prefetch(id);
@@ -164,32 +165,17 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const connected = status === "connected";
   const models = useModels(client, connected);
   const [page, setPageState] = useState<Page>({ kind: "conversation", id: "" });
-  const [keptConv, setKeptConv] = useState<Extract<Page, { kind: "conversation" }> | null>(null);
+  const [keptConv, setKeptConv] = useState<ReturnType<typeof conversationOf>>();
   const currentPageRef = useRef<Page>({ kind: "conversation", id: "" });
   const [pageHistory] = useState(() => new PageHistory({ kind: "conversation", id: "" }));
   const commitPage = useCallback((next: Page) => {
     const prev = currentPageRef.current;
     currentPageRef.current = next;
-    const nextKept =
-      next.kind === "conversation" && next.id
-        ? next
-        : next.kind === "settings" && prev.kind === "conversation" && prev.id
-          ? prev
-          : next.kind === "settings"
-            ? undefined
-            : null;
-    const transitionKind =
-      next.kind === "settings" && prev.kind !== "settings"
-        ? "settings-enter"
-        : next.kind !== "settings" && prev.kind === "settings"
-          ? "settings-exit"
-          : next.kind === "settings" && prev.kind === "settings" && next.section !== prev.section
-            ? "settings-nav"
-            : next.kind === "tasks" && prev.kind !== next.kind
-              ? "page-new"
-              : null;
+    const conversation = conversationOf(next);
+    const [section, prevSection] = [sectionOf(next), sectionOf(prev)];
+    const transitionKind = section === prevSection ? null : !prevSection ? "settings-enter" : !section ? "settings-exit" : "settings-nav";
     const apply = () => {
-      if (nextKept !== undefined) setKeptConv(nextKept);
+      if (conversation) setKeptConv(conversation);
       setPageState(next);
     };
     if (transitionKind) {
@@ -202,7 +188,8 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     }
   }, []);
   const setPage = useCallback(
-    (next: Page) => {
+    (to: Page) => {
+      const next = settled(to);
       pageHistory.visit(next);
       commitPage(next);
     },
@@ -231,7 +218,8 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const resizeCleanupRef = useRef<(() => void) | null>(null);
   useEffect(() => () => resizeCleanupRef.current?.(), []);
   const [lastProject, setLastProject] = useState<string | undefined>(() => localStorage.getItem(LAST_PROJECT) ?? undefined);
-  const selected = page.kind === "conversation" ? page.id : undefined;
+  const openConv = conversationOf(page);
+  const selected = openConv?.id;
   const current = conversations.find((c) => c.id === selected);
 
   const onGlobalKey = useEffectEvent((e: KeyboardEvent) => {
@@ -316,6 +304,18 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   }, []);
   const onCollapseSidebar = useCallback(() => setSidebar(true), [setSidebar]);
   const onExpandSidebar = useCallback(() => setSidebar(false), [setSidebar]);
+  // An icon at the window's left edge: back to what was open last in its place; pressed again, to the place's own page.
+  const onPlace = useCallback(
+    (place: Place) => {
+      const here = currentPageRef.current.kind === place;
+      if (place === "settings") return setPage({ kind: "settings", section: "general" });
+      if (place === "conversation") return here ? undefined : setPage(pageHistory.lastIn(place) ?? { kind: "conversation", id: homeId });
+      const last = here ? undefined : pageHistory.lastIn(place);
+      const over = last?.kind === "tasks" && last.id && !client.tasks.some((task) => task.id === last.id && task.attention !== "done");
+      setPage(last && !over ? last : { kind: place });
+    },
+    [setPage, pageHistory, homeId],
+  );
   const onOpenCommand = useCallback(() => setCommandOpen(true), []);
   const onCloseCommand = useCallback(() => setCommandOpen(false), []);
   const onOpenAddProject = useCallback(() => setAddProjectOpen(true), []);
@@ -328,6 +328,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     [assistants],
   );
   const onOpenConversation = useCallback((id: string, title?: string) => setPage({ kind: "conversation", id, ...(title ? { title } : {}) }), [setPage]);
+  const onRoutine = useCallback((id?: string, run?: string) => setPage({ kind: "routines", id, run }), [setPage]);
   const onEditProject = useCallback((id: string) => setPage({ kind: "settings", section: `project:${id}` }), [setPage]);
   const onOpenSettings = useCallback((section: Extract<Page, { kind: "settings" }>["section"]) => setPage({ kind: "settings", section }), [setPage]);
   const onStopConversation = useCallback((id: string) => {
@@ -341,7 +342,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     void stopConversation(client, id);
   }, []);
   const taskActions = useTaskActions(client);
-  // "New task": the one dialog a task starts from (⌘N, the sidebar's first row, a project's "+", selected text, ⌘K).
+  // "New task": the one dialog a task starts from (⌘N, a project's "+", selected text, ⌘K).
   const [newTask, setNewTask] = useState<NewTaskSeed | null>(null);
   const [newTaskMounted, setNewTaskMounted] = useState(false);
   if (newTask && !newTaskMounted) setNewTaskMounted(true);
@@ -467,10 +468,11 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     [assistants, homeId, gookoIdentity.name, onOpenConversation],
   );
 
-  // Keep the most recent conversation alive inside React <Activity mode="hidden"> while visiting Settings so returning
-  // via Esc / ⌘, restores TipTap cursor, open process accordions, and scroll position with zero remount cost.
-  const activeConvPage = page.kind === "conversation" ? page : page.kind === "settings" && keptConv ? keptConv : null;
+  // The conversation open last stays alive inside React <Activity mode="hidden"> while a page without one shows, so coming
+  // back restores TipTap cursor, open process accordions, and scroll position with zero remount cost.
+  const activeConvPage = openConv ?? keptConv;
   const activeConvInfo = activeConvPage ? conversations.find((c) => c.id === activeConvPage.id) : undefined;
+  const section = sectionOf(page);
   const [renameMounted, setRenameMounted] = useState(false);
   if (renameTarget && !renameMounted) setRenameMounted(true);
 
@@ -499,14 +501,16 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         collapsed={collapsed}
         tasks={tasks}
         taskCounts={taskCounts}
+        client={client}
+        suggestions={suggestions}
         homeId={homeId}
         onTaskDone={taskActions.done}
         onTaskPark={taskActions.park}
         onTaskUnpark={taskActions.unpark}
         onNewTask={onNewTask}
         onPage={setPage}
-        onBackFromSettings={backFromSettings}
         onCollapse={onCollapseSidebar}
+        onPlace={onPlace}
         onOpenCommand={onOpenCommand}
         onEditAssistant={onOpenEditAssistant}
         onAddProject={onOpenAddProject}
@@ -523,7 +527,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
       <ContextMenu aria-label="Gooko" items={buildWorkspaceContextItems}>
         <main {...stylex.props(shellStyles.main, collapsed && shellStyles.mainCollapsed)}>
           {activeConvPage && (
-            <Activity mode={page.kind === "conversation" ? "visible" : "hidden"}>
+            <Activity mode={openConv ? "visible" : "hidden"}>
               <ConversationPage
                 key={activeConvPage.id}
                 client={client}
@@ -544,38 +548,40 @@ function Workspace({ status }: { status: ConnectionStatus }) {
               />
             </Activity>
           )}
-          {page.kind !== "conversation" && (
+          {!openConv && page.kind !== "conversation" && (
             <ViewTransition
               default="none"
-              enter={{ "settings-enter": "vt-fade", "page-new": "vt-fade", default: "none" }}
+              enter={{ "settings-enter": "vt-fade", default: "none" }}
               exit={{ "settings-exit": "vt-fade", default: "none" }}
-              update={{ "settings-nav": "vt-fade", "settings-enter": "vt-fade", "settings-exit": "vt-fade", "page-new": "vt-fade", default: "none" }}
+              update={{ "settings-nav": "vt-fade", "settings-enter": "vt-fade", "settings-exit": "vt-fade", default: "none" }}
             >
               <div {...stylex.props(shellStyles.pageCol)}>
-                <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadBare, collapsed && shellStyles.pageHeadCollapsed)}>
+                <PageHeader collapsed={collapsed}>
                   {expand}
                   <div {...stylex.props(shellStyles.pageTitle)} />
-                </header>
+                </PageHeader>
                 {errorBanner}
                 {page.kind === "tasks" && (
                   <Suspense fallback={null}>
-                    <TasksPage
+                    <InboxPage
                       client={client}
                       tasks={tasks}
                       suggestions={suggestions}
+                      picked={page.suggestion}
                       assistants={assistants}
                       homeId={homeId}
-                      onOpenConversation={onOpenConversation}
-                      onRename={onRename}
+                      onPage={setPage}
                     />
                   </Suspense>
                 )}
-                {page.kind === "settings" && (
+                {section && (
                   <Suspense fallback={null}>
                     <SettingsPage
                       client={client}
                       status={status}
-                      section={page.section}
+                      section={section}
+                      routine={page.kind === "routines" ? page.id : undefined}
+                      onRoutine={onRoutine}
                       projects={projects}
                       assistants={assistants}
                       models={models}
@@ -642,7 +648,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
             }}
             onDeleted={(deletedConvId) => {
               setAssistantModal(null);
-              setKeptConv((prev) => (prev?.id === deletedConvId ? null : prev));
+              setKeptConv((prev) => (prev?.id === deletedConvId ? undefined : prev));
               pageHistory.forget(deletedConvId, homeIdOf(client.conversations));
               if (page.kind === "conversation" && page.id === deletedConvId) {
                 setPage({ kind: "conversation", id: homeIdOf(client.conversations) });

@@ -39,7 +39,9 @@ Read this before changing how a conversation scrolls or lays out its rows:
 - **I2 Desktop thresholds.** With `dist` the distance from the bottom: a scroll unpins only when `isReaderScroll()` is
   true, and one going up does at its first pixel. A distance to cover first would never be covered while steps fold:
   the resize observer goes back to the bottom on every frame. Going down to `dist < 80` pins again. The jump-to-bottom
-  control shows when `!pinned.current && dist > 140`. The top fade applies when `scrollTop < 48`.
+  control shows when `!pinned.current && dist > 140`. "Near the top" is `scrollTop < 48`.
+  The page's header lies over the top of the list: its height is in the list's `padding-top`, and in the
+  `scroll-padding-top` that jumps (`glideToRow`) and the browser's anchoring go by.
 - **I3 Desktop scroll memory.** `scrollMemory.ts` remembers at most `MAX_SCROLL_MEMORY` (40) conversations. An
   unpinned place is `{ anchorId, offsetTop }`, a row and its offset from the top of the viewport, never a raw
   `scrollTop`. Restoring moves `scrollTop` only when the shift is at least 0.5 px.
@@ -48,7 +50,7 @@ Read this before changing how a conversation scrolls or lays out its rows:
   cuts its snapshots and history pages by. The window never opens in the middle of a turn, and never at a reply to
   questions, which would fold into the turn above and take the window's first row away.
 - **I5 Desktop pixel limits.** `pnpm test:scroll` runs the real renderer and allows at most `BOTTOM` (2 px) from the
-  bottom while following and at most `HOLD` (1 px) of drift for the row being read
+  bottom while following and at most `HOLD` (1 px) of drift for what is being read
   (`apps/desktop/src/scrollLab/main.tsx`). That includes a delayed `entry_updated` that changes a row's height.
 - **I6 iOS collection view setup.** `contentInsetAdjustmentBehavior = .never`,
   `automaticallyAdjustsScrollIndicatorInsets = false`, and `topEdgeEffect` and `bottomEdgeEffect` hidden.
