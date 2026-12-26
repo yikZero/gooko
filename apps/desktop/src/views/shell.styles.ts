@@ -80,18 +80,6 @@ export const shellStyles = stylex.create({
     paddingRight: 12,
     paddingBottom: 0,
     paddingLeft: 12,
-    borderBottomColor: "transparent",
-    backgroundColor: colors.panel,
-    "::after": {
-      content: '""',
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: "100%",
-      height: 10,
-      backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${colors.panel} 88%, transparent) 0%, transparent 100%)`,
-      pointerEvents: "none",
-    },
   },
   pageHeadAssistantCollapsed: {
     gridTemplateColumns: "minmax(118px, 1fr) minmax(0, auto) minmax(118px, 1fr)",
