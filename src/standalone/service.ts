@@ -1,9 +1,8 @@
 // What `gooko-server service` does the same on Linux (systemd.ts) and on a Mac (launchd.ts): the commands it runs, the
-// update lock, the command on the person's PATH, and the wait until the server answers.
+// update lock, and the wait until the server answers.
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
-import { homedir, userInfo } from "node:os";
-import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+import { userInfo } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { GookoHome } from "../home.ts";
 import { tryLock } from "../lock.ts";
@@ -73,31 +72,4 @@ export async function waitForRelease({
     if (Date.now() >= deadline) throw new Error(`the server did not start in time; its log: ${log}`);
     await sleep(250);
   }
-}
-
-export const commandLinkPath = (userHome = homedir()): string => join(userHome, ".local", "bin", "gooko-server");
-
-/** `~/.local/bin/gooko-server`, a link to `command`. Someone else's file there is left alone. */
-export function commandLink({ command, say, userHome }: { command: string; say: (line: string) => void; userHome?: string }) {
-  const path = commandLinkPath(userHome);
-  /** Ours to make or remove: nothing there, or a link into a Gooko package. */
-  const ours = () => {
-    try {
-      return lstatSync(path).isSymbolicLink() && readlinkSync(path).endsWith("/gooko-server");
-    } catch {
-      return true;
-    }
-  };
-  return {
-    make() {
-      if (!ours()) return say(`${path} is something else and was left alone; the command is ${command}`);
-      mkdirSync(dirname(path), { recursive: true });
-      rmSync(path, { force: true });
-      symlinkSync(command, path);
-      if (!(process.env.PATH ?? "").split(":").includes(dirname(path))) say(`${dirname(path)} is not on your PATH yet; the command is ${path}`);
-    },
-    remove() {
-      if (ours()) rmSync(path, { force: true });
-    },
-  };
 }

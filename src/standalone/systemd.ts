@@ -15,7 +15,8 @@ import { INSTALL_DIR, readReleaseFile } from "../release.ts";
 import { compareReleases } from "../shared/version.ts";
 import { packageCopies } from "../update/standalone-source.ts";
 import { liveStatus } from "../update/system.ts";
-import { commandLink, commandLinkPath, execSystem, holdUpdates, type Service, type ServiceOptions, START_TIMEOUT_MS, waitForRelease } from "./service.ts";
+import { commandLink, commandLinkPath } from "./command-link.ts";
+import { execSystem, holdUpdates, type Service, type ServiceOptions, START_TIMEOUT_MS, waitForRelease } from "./service.ts";
 
 export const UNIT = "gooko-server.service";
 /** The drain of a stop (src/main.ts) fits in it. */

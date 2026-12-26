@@ -10,18 +10,9 @@ import { INSTALL_DIR } from "../release.ts";
 import { compareReleases } from "../shared/version.ts";
 import { helperCopies } from "../update/app-source.ts";
 import { installedHelper, liveStatus } from "../update/system.ts";
+import { commandLink } from "./command-link.ts";
 import { agentOwner, agentPlist, HELPER_NAME, helperParts, LABEL, launchAgent } from "./launch-agent.ts";
-import {
-  type CommandResult,
-  commandLink,
-  type Exec,
-  execSystem,
-  holdUpdates,
-  type Service,
-  type ServiceOptions,
-  START_TIMEOUT_MS,
-  waitForRelease,
-} from "./service.ts";
+import { type CommandResult, type Exec, execSystem, holdUpdates, type Service, type ServiceOptions, START_TIMEOUT_MS, waitForRelease } from "./service.ts";
 
 export const NOBODY_SIGNED_IN = "nobody is signed in at this Mac, and the server starts once its account is";
 

@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { App, PowerMonitor } from "electron";
 import { compareReleases } from "../../../src/shared/version.ts";
+import { commandLink } from "../../../src/standalone/command-link.ts";
 import { agentOwner, HELPER_NAME, helperParts, LABEL, launchAgent } from "../../../src/standalone/launch-agent.ts";
 import type { LocalInstallStep } from "../src/clientTypes.ts";
 import { handleIpc, type IpcRegistrar, sendIpcEvent, type Trusted } from "./ipc-main.ts";
@@ -40,6 +41,15 @@ const READY_TIMEOUT_MS = 90_000;
 
 const domain = () => `gui/${process.getuid?.()}`;
 const installedHelper = () => path.join(serverDir(), HELPER_NAME);
+/** Makes or removes `gooko-server` in the person's shell. The server works without it, so a failure is only logged. */
+function shellCommand(action: "make" | "remove"): void {
+  try {
+    commandLink({ command: helperParts(installedHelper()).command, say: (line) => console.log(line) })[action]();
+  } catch (error) {
+    console.error("gooko-server command:", error instanceof Error ? error.message : error);
+  }
+}
+
 function readRelease(helper: string): ServerRelease | undefined {
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(helperParts(helper).server, "release.json"), "utf8"));
@@ -309,6 +319,7 @@ async function installServer(app: PackagedApp, onProgress?: InstallProgress): Pr
     await run("launchctl", ["bootstrap", domain(), plist]);
     stopping = false;
     await waitReady(onProgress);
+    shellCommand("make");
     busy = false;
     unlock();
     unlock = () => undefined;
@@ -337,6 +348,7 @@ async function uninstallServer(): Promise<void> {
     for (const suffix of ["", ".next", ".previous", ".failed"]) fs.rmSync(`${installedHelper()}${suffix}`, { recursive: true, force: true });
     fs.rmSync(path.join(serverDir(), "app.json"), { force: true });
     removeLeftovers();
+    shellCommand("remove");
   } finally {
     busy = false;
     unlock();
