@@ -36,6 +36,8 @@ const unfolded = {
 };
 
 export interface SidebarTasksProps {
+  /** Folded to the rail: projects only, and a press on one opens a menu of its tasks. */
+  rail: boolean;
   page: Page;
   tasks: readonly TaskInfo[];
   conversations: readonly ConversationInfo[];
@@ -53,6 +55,7 @@ export interface SidebarTasksProps {
 }
 
 export function SidebarTasks({
+  rail,
   page,
   tasks,
   conversations,
@@ -220,12 +223,26 @@ export function SidebarTasks({
     // One that is open stays until the person moves on.
     const here = parked.filter(isCurrent);
     const has = rows.length + here.length > 0;
-    const open = has ? !folded.includes(id) : emptyIn.includes(id);
+    const open = !rail && (has ? !folded.includes(id) : emptyIn.includes(id));
     const menuOpen = openMenu === id;
     const mark = open ? "none" : folderMark(rows);
     const holdsCurrent = !open && [...rows, ...here].some(isCurrent);
     const all = showAllIn.includes(id) || rows.length <= TASKS_SHOWN + 1;
     const shown = all ? rows : rows.filter((task, i) => i < TASKS_SHOWN || isCurrent(task));
+
+    const described = mark !== "none" && rows[0] ? label(rows[0]) : undefined;
+    const face = (
+      <>
+        <span {...stylex.props(styles.folderLead)} aria-hidden="true">
+          <WithDot icon tone={ALERT_TONE[mark]}>
+            <Icon icon={open ? IconFolderOpen : IconFolder1} className={stylex.props(styles.folderIcon).className} />
+          </WithDot>
+        </span>
+        <span {...stylex.props(styles.folderTitle, styles.words, rail && styles.wordsGone)} title={rail ? undefined : title}>
+          {title}
+        </span>
+      </>
+    );
 
     return (
       <section key={id} aria-label={title}>
@@ -233,6 +250,7 @@ export function SidebarTasks({
           {...stylex.props(
             stylex.defaultMarker(),
             styles.folderRow,
+            rail && styles.folderRowRail,
             menuOpen && styles.folderRowMenuOpen,
             holdsCurrent && styles.folderRowActiveCollapsed,
             project && folderHoverMarker,
@@ -241,32 +259,60 @@ export function SidebarTasks({
           data-empty={!has || undefined}
           data-menu-open={menuOpen || undefined}
         >
-          <button
-            type="button"
-            data-tree-item=""
-            data-tree-group={id}
-            {...stylex.props(styles.folderToggle)}
-            aria-expanded={open}
-            aria-description={mark !== "none" && rows[0] ? label(rows[0]) : undefined}
-            onClick={() => (has ? onFold(id) : toggleEmpty(id))}
-          >
-            <span {...stylex.props(styles.folderLead)} aria-hidden="true">
-              <WithDot icon tone={ALERT_TONE[mark]}>
-                <Icon icon={open ? IconFolderOpen : IconFolder1} className={stylex.props(styles.folderIcon).className} />
-              </WithDot>
-            </span>
-            <span {...stylex.props(styles.folderTitle)} title={title}>
-              {title}
-            </span>
-          </button>
+          {rail ? (
+            <DropdownMenu
+              aria-label={title}
+              title={title}
+              side="right"
+              onOpenChange={(isOpen) => setOpenMenu((prev) => (isOpen ? id : prev === id ? null : prev))}
+              empty={t("nav.empty")}
+              items={[
+                ...[...rows, ...here].map((task) => ({
+                  label: task.title,
+                  icon: (
+                    <span {...stylex.props(local.mark)}>
+                      <TaskMark mark={markOf(task)} />
+                    </span>
+                  ),
+                  onSelect: () => onPage({ kind: "conversation", id: task.id }),
+                })),
+                ...(project ? [{ label: t("tasks.new"), icon: IconPlusLarge, divider: has, onSelect: () => onNewTask(project.id) }] : []),
+              ]}
+              trigger={({ triggerProps }) => (
+                <Tooltip content={title} side="right" disabled={menuOpen}>
+                  <button
+                    type="button"
+                    data-tree-item=""
+                    {...stylex.props(styles.folderToggle, styles.folderToggleRail)}
+                    aria-description={described}
+                    {...triggerProps}
+                  >
+                    {face}
+                  </button>
+                </Tooltip>
+              )}
+            />
+          ) : (
+            <button
+              type="button"
+              data-tree-item=""
+              data-tree-group={id}
+              {...stylex.props(styles.folderToggle)}
+              aria-expanded={open}
+              aria-description={described}
+              onClick={() => (has ? onFold(id) : toggleEmpty(id))}
+            >
+              {face}
+            </button>
+          )}
           {/* An open folder shows its tasks; a folded one their count and the most urgent mark among them (a dot on its icon). */}
-          {!open && rows.length > 0 && (
+          {!open && !rail && rows.length > 0 && (
             <span {...stylex.props(styles.folderMeta, menuOpen && styles.folderMetaHidden)} aria-hidden="true">
               {mark === "running" && <TaskMark mark={mark} />}
               <span {...stylex.props(styles.folderCount)}>{rows.length}</span>
             </span>
           )}
-          {project && (
+          {project && !rail && (
             <span {...stylex.props(styles.folderActions, holdsCurrent && styles.folderActionsCurrent, menuOpen && styles.folderActionsOpen)}>
               <Tooltip content={t("tasks.new")} side="top">
                 <IconButton icon={IconPlusLarge} size="sm" label={t("tasks.new")} title="" onClick={() => onNewTask(project.id)} />
@@ -311,13 +357,15 @@ export function SidebarTasks({
 
   return (
     <section ref={treeRef} aria-label={t("nav.projects")} {...stylex.props(local.tree)} onKeyDown={onTreeKeyDown}>
-      <div {...stylex.props(projectsSectionMarker, styles.label, styles.labelProjects)}>
-        <span {...stylex.props(local.heading)}>{t("nav.projects")}</span>
-        <span {...stylex.props(local.headActions)}>
-          <Tooltip content={t("nav.addProjectMenu")} side="top">
-            <IconButton icon={IconFolderAddRight} size="sm" label={t("nav.addProjectMenu")} title="" onClick={onAddProject} />
-          </Tooltip>
-        </span>
+      <div {...stylex.props(projectsSectionMarker, styles.label, styles.labelProjects, styles.labelLine, rail && styles.labelLineOn)}>
+        <span {...stylex.props(local.heading, styles.words, rail && styles.wordsGone)}>{t("nav.projects")}</span>
+        {!rail && (
+          <span {...stylex.props(local.headActions)}>
+            <Tooltip content={t("nav.addProjectMenu")} side="top">
+              <IconButton icon={IconFolderAddRight} size="sm" label={t("nav.addProjectMenu")} title="" onClick={onAddProject} />
+            </Tooltip>
+          </span>
+        )}
       </div>
       {folders.length > 0 ? (
         folders.map((group) =>
@@ -327,13 +375,15 @@ export function SidebarTasks({
         )
       ) : projects.length === 0 ? (
         // Nothing here yet: the way to add a first project is in sight, not only on hover.
-        <button type="button" data-tree-item="" {...stylex.props(styles.navItem, local.addFirst)} onClick={onAddProject}>
-          <span {...stylex.props(styles.folderLead)} aria-hidden="true">
-            <Icon icon={IconFolderAddRight} className={stylex.props(styles.folderIcon).className} />
-          </span>
-          <span {...stylex.props(styles.navTitle)}>{t("nav.addProjectMenu")}</span>
-        </button>
-      ) : (
+        <Tooltip content={t("nav.addProjectMenu")} side="right" disabled={!rail}>
+          <button type="button" data-tree-item="" {...stylex.props(styles.navItem, local.addFirst)} onClick={onAddProject}>
+            <span {...stylex.props(styles.folderLead)} aria-hidden="true">
+              <Icon icon={IconFolderAddRight} className={stylex.props(styles.folderIcon).className} />
+            </span>
+            <span {...stylex.props(styles.navTitle, styles.words, rail && styles.wordsGone)}>{t("nav.addProjectMenu")}</span>
+          </button>
+        </Tooltip>
+      ) : rail ? null : (
         <div {...stylex.props(styles.folderEmpty)}>{t("nav.empty")}</div>
       )}
     </section>

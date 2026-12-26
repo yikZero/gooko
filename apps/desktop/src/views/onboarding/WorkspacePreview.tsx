@@ -5,7 +5,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/Avatar";
-import { IconArrowUp, IconCheckCircle2, IconFolderAddRight, IconInbox, IconPencil } from "@/icons/central";
+import { IconArrowUp, IconCheckCircle2, IconFolderAddRight, IconInbox, IconMagnifyingGlass } from "@/icons/central";
 import { DEFAULT_GOOKO, type GookoIdentityValue } from "../../components/GookoIdentity.tsx";
 import { type PlainMessageKey, useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -40,17 +40,17 @@ export function WorkspacePreview({ state }: { state: SetupProgress }) {
             <span {...stylex.props(styles.light)} />
             <span {...stylex.props(styles.light)} />
           </span>
+          <span {...stylex.props(styles.navRow, styles.search)}>
+            <span {...stylex.props(styles.slot)}>
+              <Icon icon={IconMagnifyingGlass} />
+            </span>
+            {t("nav.searchField")}
+          </span>
           <span {...stylex.props(styles.navRow)}>
             <span {...stylex.props(styles.slot)}>
               <Icon icon={IconInbox} />
             </span>
             {t("nav.inbox")}
-          </span>
-          <span {...stylex.props(styles.navRow)}>
-            <span {...stylex.props(styles.slot)}>
-              <Icon icon={IconPencil} />
-            </span>
-            {t("tasks.new")}
           </span>
           <span {...stylex.props(styles.navTitle)}>{t("nav.assistant")}</span>
           <span {...stylex.props(styles.assistant)}>

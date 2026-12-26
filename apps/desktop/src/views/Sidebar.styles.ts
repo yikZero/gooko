@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { folderHoverMarker, searchHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { folderHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
+import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -14,33 +14,92 @@ const sideFade = stylex.keyframes({
 // - Left icon/chevron/dot/avatar/heading rail: x = 18px (10px outer + 8px inner pad; aligns with macOS traffic light x = 18px)
 // - Title rail: x = 42px (18px + 16px leading slot + 8px gap) for every nav row, project, task, and "N more"
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
+// Folded to the rail (52px) nothing moves but the pictures: an icon slot at x = 18px is centered in it already.
 export const styles = stylex.create({
   side: {
     position: "relative",
-    zIndex: 2,
+    zIndex: 3,
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
     minHeight: 0,
-    transitionProperty: "opacity",
-    transitionDuration: "200ms",
-    transitionTimingFunction: "ease",
+    // The one line between the sidebar and the page.
+    "::after": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      width: 1,
+      backgroundColor: colors.line,
+      pointerEvents: "none",
+    },
   },
-  sideCollapsed: {
-    overflow: "hidden",
+  // The traffic lights reach past the rail: the page's own ground runs on under them, so no line crosses them.
+  railTop: {
+    position: "absolute",
+    zIndex: 1,
+    top: 0,
+    left: 0,
+    right: 0,
+    // Short of the header's height, so the first row has room above it.
+    height: 40,
+    backgroundColor: colors.panel,
     opacity: 0,
     pointerEvents: "none",
+    transitionProperty: "opacity",
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
   },
-  // Matches main panel's 8px top margin + 48px headHeight (vertical center y = 32px) so titlebar icons
-  // sit dead-level with both macOS traffic lights (y = 25..37, center 31px) and the conversation header.
+  railTopOn: { opacity: 1 },
+  // What a row says, gone on the rail. It stays in the page as the row's name for a screen reader.
+  words: {
+    opacity: 1,
+    transitionProperty: "opacity",
+    transitionDuration: motion.base,
+    transitionTimingFunction: "ease",
+  },
+  wordsGone: {
+    opacity: 0,
+    transitionDuration: motion.fast,
+  },
+  /** A heading's words give way to a short line, at the same height. */
+  labelLine: {
+    position: "relative",
+    "::before": {
+      content: '""',
+      position: "absolute",
+      left: 6,
+      top: "50%",
+      width: 20,
+      height: 1,
+      backgroundColor: colors.lineStrong,
+      opacity: 0,
+      transitionProperty: "opacity",
+      transitionDuration: motion.base,
+    },
+  },
+  labelLineOn: { "::before": { opacity: 1 } },
+  // A picture shrinks around the icons' center line (x = 26px).
+  face: {
+    display: "inline-flex",
+    flexShrink: 0,
+    transformOrigin: "left center",
+    transitionProperty: "transform",
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
+  },
+  faceRail: { transform: "translateX(-4px) scale(0.75)" },
+  railScroll: { scrollbarWidth: "none" },
+  // In line with the traffic lights (center y = 24px) and the page's header.
   head: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     gap: 2,
-    height: 56,
-    paddingTop: 8,
-    paddingRight: 12,
+    height: layout.headHeight,
+    paddingTop: 0,
+    paddingRight: 10,
     paddingBottom: 0,
     paddingLeft: 78,
     flexShrink: 0,
@@ -56,30 +115,35 @@ export const styles = stylex.create({
     display: "grid",
     placeItems: "center",
   },
-  // Whisper-quiet shortcut keycap revealed only on hover or keyboard focus.
-  rowShortcut: {
-    flexShrink: 0,
-    display: "inline-flex",
+  // The field that opens the command palette: it looks like one, on the card color.
+  search: {
+    display: "flex",
     alignItems: "center",
-    height: 18,
-    paddingInline: 5,
-    borderRadius: radii.xs,
-    backgroundColor: colors.kbdFill,
-    boxShadow: `inset 0 0 0 0.5px ${colors.kbdEdge}`,
-    fontSize: 11,
-    fontFamily: "var(--mono)",
-    color: colors.muted,
-    letterSpacing: "0.02em",
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover", searchHoverMarker)]: 1,
-      [stylex.when.ancestor(":focus-visible", searchHoverMarker)]: 1,
+    gap: 8,
+    width: "100%",
+    minWidth: 0,
+    height: 30,
+    marginBottom: 10,
+    paddingBlock: 0,
+    paddingInline: 8,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    backgroundColor: colors.card,
+    boxShadow: { default: shadows.control, ":hover": shadows.controlHover },
+    color: { default: colors.muted, ":hover": colors.ink },
+    fontSize: 13,
+    textAlign: "left",
+    outline: {
+      default: null,
+      ":focus-visible": `2px solid ${colors.focus}`,
     },
-    transitionProperty: "opacity",
+    outlineOffset: -2,
+    transitionProperty: "color",
     transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
-  // Pinned top nav entries (Inbox + New task): borderless, quiet, zero competing boxes.
+  searchKeys: { marginRight: -2 },
+  // Search and "For you" stay in place above the list.
   inboxWrap: {
     flexShrink: 0,
     display: "flex",
@@ -107,7 +171,7 @@ export const styles = stylex.create({
     paddingTop: 0,
     paddingRight: 8,
     paddingBottom: 0,
-    paddingLeft: 6,
+    paddingLeft: 8,
     borderRadius: radii.sm,
     fontSize: 13,
     fontWeight: 500,
@@ -187,14 +251,13 @@ export const styles = stylex.create({
     flexDirection: "column",
     gap: 2,
   },
+  footCards: { display: "contents" },
+  footCardsGone: { display: "none" },
   foot: {
     flexShrink: 0,
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
     paddingTop: 8,
     paddingRight: 10,
     paddingBottom: 10,
@@ -319,10 +382,9 @@ export const styles = stylex.create({
   },
   // Restored familiar 32px-avatar assistant row with title, relative timestamp, and 1-line preview.
   navAssistant: {
-    height: "auto",
-    minHeight: 46,
+    height: 48,
     alignItems: "center",
-    paddingBlock: 7,
+    paddingBlock: 0,
     paddingInline: 8,
     gap: 10,
     backgroundColor: {
@@ -333,6 +395,11 @@ export const styles = stylex.create({
   navAssistantCurrent: {
     backgroundColor: colors.navAssistantSelect,
     fontWeight: 500,
+  },
+  // Square around the smaller picture, in the same place.
+  navAssistantRail: {
+    height: 32,
+    marginBlock: 8,
   },
   navLines: {
     flex: 1,
@@ -469,6 +536,9 @@ export const styles = stylex.create({
     backgroundColor: colors.select,
     color: colors.strong,
   },
+  // On the rail the button is the whole row, for its focus ring and its menu.
+  folderRowRail: { paddingInline: 0 },
+  folderToggleRail: { paddingInline: 8 },
   folderToggle: {
     "--icon-stroke": 1.75,
     flex: 1,
@@ -639,35 +709,41 @@ export const styles = stylex.create({
     minWidth: 0,
     maxWidth: "60%",
   },
+  // A strip on the edge of the page; the line in it fades toward both ends, and waits a moment before it shows.
   resize: {
     position: "absolute",
     top: 0,
-    right: -3,
+    right: -6,
     bottom: 0,
-    width: 6,
+    width: 12,
     height: "auto",
     margin: 0,
-    paddingBlock: 8,
-    paddingInline: 2,
+    padding: 0,
     borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.lineStrong,
-      ":focus-visible": colors.focus,
-    },
-    backgroundClip: "content-box",
+    backgroundColor: "transparent",
     zIndex: 5,
     cursor: "col-resize",
+    touchAction: "none",
     WebkitAppRegion: "no-drag",
-    outline: {
-      default: null,
-      ":focus-visible": "none",
+    outline: "none",
+    "::after": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      right: 6,
+      width: 1,
+      backgroundImage: `linear-gradient(to bottom, transparent, ${colors.faint} 22%, ${colors.faint} 78%, transparent)`,
+      opacity: { default: 0, ":hover": 1, ":focus-visible": 1 },
+      transitionProperty: "opacity",
+      transitionDuration: motion.base,
+      transitionDelay: { default: "0ms", ":hover": "100ms" },
+      transitionTimingFunction: "ease",
     },
-    transitionProperty: "background-color",
-    transitionDuration: "140ms",
-    transitionTimingFunction: "ease",
   },
+  // The header above the rail is the page's.
+  resizeRail: { top: 40 },
   resizeActive: {
-    backgroundColor: colors.lineStrong,
+    "::after": { opacity: 1, transitionDelay: "0ms" },
   },
 });

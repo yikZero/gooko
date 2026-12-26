@@ -119,6 +119,7 @@
   "nav.collapse": "Collapse sidebar",
   "nav.expand": "Expand sidebar",
   "nav.search": "Search or run a command",
+  "nav.searchField": "Search…",
   "nav.resize": "Drag to resize sidebar, double-click to reset",
   "nav.open": "Open",
   "nav.stop": "Stop",

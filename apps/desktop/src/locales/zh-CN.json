@@ -119,6 +119,7 @@
   "nav.collapse": "收起侧栏",
   "nav.expand": "展开侧栏",
   "nav.search": "搜索或执行命令",
+  "nav.searchField": "搜索…",
   "nav.resize": "拖动调整侧栏宽度，双击恢复默认",
   "nav.open": "打开",
   "nav.stop": "停止",

@@ -52,6 +52,7 @@ export const previewStyles = stylex.create({
   // Icons and the face stand in slots of one width, so every name starts at the same place.
   slot: { display: "grid", flexShrink: 0, placeItems: "center", width: 20, height: 20 },
   navRow: { display: "flex", alignItems: "center", gap: 8, minHeight: 28, paddingInline: 6, fontSize: 12, whiteSpace: "nowrap" },
+  search: { marginBottom: 6, borderRadius: radii.sm, backgroundColor: colors.card, boxShadow: shadows.control, color: colors.muted },
   navTitle: { paddingTop: 14, paddingBottom: 4, paddingInline: 6, fontSize: 12, lineHeight: "16px", color: colors.muted },
   assistant: { display: "flex", alignItems: "center", gap: 8, height: 32, paddingInline: 6, borderRadius: radii.sm, backgroundColor: colors.select },
   assistantName: { fontSize: 12, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -70,15 +71,14 @@ export const previewStyles = stylex.create({
     flex: 1,
     minWidth: 0,
     overflow: "hidden",
-    margin: 8,
-    marginInlineStart: 0,
     paddingBottom: 20,
-    // The 72 px out of sight, less the margin, and the room to the stage's edge.
+    // The 72 px out of sight, and the room to the stage's edge.
     paddingInlineStart: 28,
-    paddingInlineEnd: 92,
-    borderRadius: radii.sm,
+    paddingInlineEnd: 100,
+    borderInlineStartWidth: 1,
+    borderInlineStartStyle: "solid",
+    borderInlineStartColor: colors.line,
     backgroundColor: colors.panel,
-    boxShadow: shadows.card,
   },
   header: { flexShrink: 0, paddingTop: 12, fontSize: 12, fontWeight: 500, textAlign: "center", color: colors.strong },
   composer: {

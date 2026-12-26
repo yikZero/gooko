@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -17,11 +17,16 @@ export const shellStyles = stylex.create({
     transitionTimingFunction: layout.ease,
   },
   shellResizing: {
-    transitionProperty: "none",
     userSelect: "none",
+    cursor: "col-resize",
   },
+  /** The columns are where the pointer is; only folding and opening glide. */
+  shellFollowing: {
+    transitionProperty: "none",
+  },
+  /** The rail of icons (`SIDEBAR_RAIL`). */
   shellCollapsed: {
-    gridTemplateColumns: "0 minmax(0, 1fr)",
+    gridTemplateColumns: "52px minmax(0, 1fr)",
   },
   noDrag: {
     WebkitAppRegion: "no-drag",
@@ -40,17 +45,9 @@ export const shellStyles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
     minHeight: 0,
-    marginTop: layout.gap,
-    marginRight: layout.gap,
-    marginBottom: layout.gap,
-    marginLeft: 0,
-    borderRadius: radii.md,
     backgroundColor: colors.panel,
-    boxShadow: shadows.card,
     overflow: "hidden",
-  },
-  mainCollapsed: {
-    marginLeft: layout.gap,
+    isolation: "isolate",
   },
   pageHead: {
     position: "relative",
@@ -69,8 +66,9 @@ export const shellStyles = stylex.create({
     borderBottomColor: colors.line,
     WebkitAppRegion: "drag",
   },
+  // Clear of the traffic lights, which reach past the rail.
   pageHeadCollapsed: {
-    paddingLeft: 84,
+    paddingLeft: 40,
   },
   pageHeadBare: {
     borderBottomColor: "transparent",
@@ -97,7 +95,7 @@ export const shellStyles = stylex.create({
     },
   },
   pageHeadAssistantCollapsed: {
-    gridTemplateColumns: "minmax(110px, 1fr) minmax(0, auto) minmax(110px, 1fr)",
+    gridTemplateColumns: "minmax(72px, 1fr) minmax(0, auto) minmax(72px, 1fr)",
     paddingLeft: 12,
   },
   pageHeadLeft: {
@@ -107,7 +105,7 @@ export const shellStyles = stylex.create({
     minWidth: 0,
   },
   pageHeadLeftCollapsed: {
-    paddingLeft: 72,
+    paddingLeft: 28,
   },
   pageHeadRight: {
     display: "flex",
