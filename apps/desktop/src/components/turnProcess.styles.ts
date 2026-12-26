@@ -1,7 +1,7 @@
 // StyleX definitions for TurnProcess.tsx.
 import * as stylex from "@stylexjs/stylex";
 import { turnHeadMarker } from "@/theme/markers.stylex";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, focusRing, fontSize, layout, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -18,10 +18,10 @@ export const turnProcessStyles = stylex.create({
   head: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
     width: "fit-content",
     maxWidth: "100%",
-    height: 24,
+    height: controlHeight.sm,
     paddingTop: 0,
     paddingRight: 6,
     paddingBottom: 0,
@@ -29,9 +29,9 @@ export const turnProcessStyles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: "transparent",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 400,
-    lineHeight: 1,
     // "Working for 1m 09s" ticks every second without the line shifting.
     fontVariantNumeric: "tabular-nums",
     color: {
@@ -39,7 +39,7 @@ export const turnProcessStyles = stylex.create({
       ":hover": colors.ink,
     },
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   headStatic: {
@@ -48,8 +48,6 @@ export const turnProcessStyles = stylex.create({
   },
   label: {
     minWidth: 0,
-    // The head is set solid (line-height 1); the clip needs room for descenders ("Thinking").
-    lineHeight: "16px",
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -76,8 +74,8 @@ export const turnProcessStyles = stylex.create({
   timeline: {
     display: "flex",
     flexDirection: "column",
-    gap: 4,
-    marginTop: 5,
+    gap: 2,
+    marginTop: 6,
     marginRight: 0,
     marginBottom: 6,
     marginLeft: 2,
@@ -89,8 +87,8 @@ export const turnProcessStyles = stylex.create({
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
   },
-  // Clear of the footer that opens it, which lies over its top.
-  underFooter: { marginTop: 29 },
+  // Clear of the footer that opens it, which lies over its top: 26, and the 6 above.
+  underFooter: { marginTop: 32 },
   window: {
     maxHeight: 400,
     overflowY: "auto",
@@ -103,8 +101,8 @@ export const turnProcessStyles = stylex.create({
     "--gooko-fade-bottom": bottom ? "20px" : "0px",
     maskImage: "linear-gradient(to bottom, transparent 0, black var(--gooko-fade-top), black calc(100% - var(--gooko-fade-bottom)), transparent 100%)",
     transitionProperty: "--gooko-fade-top, --gooko-fade-bottom",
-    transitionDuration: "220ms",
-    transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
   }),
   status: {
     marginTop: 2,
@@ -112,10 +110,10 @@ export const turnProcessStyles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 13,
-    lineHeight: 1.6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     // One line whether it has words or not: the slot stays while the turn is live.
-    height: "1.6em",
+    height: lineHeight.body,
     color: colors.muted,
   },
   row: {
@@ -124,14 +122,14 @@ export const turnProcessStyles = stylex.create({
     alignItems: "baseline",
     gap: 4,
     maxWidth: "100%",
-    minHeight: 22,
+    minHeight: controlHeight.sm,
     paddingBlock: 0,
     paddingInline: 6,
     borderWidth: 0,
     backgroundColor: "transparent",
     textAlign: "left",
-    fontSize: 13,
-    lineHeight: "22px",
+    fontSize: fontSize.body,
+    lineHeight: controlHeight.sm,
     color: {
       default: colors.muted,
       ":hover": colors.ink,
@@ -151,7 +149,7 @@ export const turnProcessStyles = stylex.create({
   },
   rowTag: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
     color: colors.muted,
   },
   rowChevron: {
@@ -162,7 +160,8 @@ export const turnProcessStyles = stylex.create({
     flexShrink: 0,
     alignSelf: "center",
     marginLeft: 4,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontVariantNumeric: "tabular-nums",
     color: colors.faint,
     opacity: {
@@ -171,15 +170,15 @@ export const turnProcessStyles = stylex.create({
       [stylex.when.ancestor(":focus-visible", turnHeadMarker)]: 1,
     },
     transitionProperty: "opacity",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   rowTail: {
     paddingInline: 6,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 12,
-    lineHeight: 1.5,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   nested: {
@@ -199,7 +198,8 @@ export const turnProcessStyles = stylex.create({
   detailTitle: {
     paddingTop: 8,
     paddingInline: 10,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   // A title with an action at its end (copy): the button sets the height, so the text keeps the plain title's place.
@@ -207,9 +207,9 @@ export const turnProcessStyles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: 6,
-    minHeight: 22,
-    paddingTop: 5,
-    paddingRight: 5,
+    minHeight: 26,
+    paddingTop: 6,
+    paddingRight: 4,
   },
   detailTitleText: {
     flex: 1,
@@ -221,7 +221,7 @@ export const turnProcessStyles = stylex.create({
   detailToggle: {
     display: "flex",
     alignItems: "center",
-    gap: 3,
+    gap: 4,
     width: "100%",
     paddingBottom: 0,
     borderRightWidth: 0,
@@ -234,7 +234,7 @@ export const turnProcessStyles = stylex.create({
       ":hover": colors.ink,
     },
     // The card clips what is outside it: the focus ring goes inside.
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
   },
   detailRule: {
     borderTopWidth: 1,
@@ -247,8 +247,8 @@ export const turnProcessStyles = stylex.create({
     paddingBottom: 8,
     paddingInline: 10,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.55,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.text,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
@@ -257,13 +257,14 @@ export const turnProcessStyles = stylex.create({
     paddingBottom: 2,
   },
   detailMore: {
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     marginBottom: 8,
     paddingBlock: 0,
     paddingInline: 10,
     borderWidth: 0,
     backgroundColor: "transparent",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: {
       default: colors.faint,
       ":hover": colors.muted,
@@ -283,8 +284,8 @@ export const turnProcessStyles = stylex.create({
   thought: {
     paddingBlock: 2,
     paddingInline: 6,
-    fontSize: 13,
-    lineHeight: 1.6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
@@ -299,21 +300,22 @@ export const turnProcessStyles = stylex.create({
     display: "flow-root",
     paddingBlock: 2,
     paddingInline: 6,
-    fontSize: 13,
-    lineHeight: 1.6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   narrationThought: {
     float: "right",
     display: "inline-flex",
     alignItems: "center",
-    gap: 3,
-    height: 20,
+    gap: 4,
+    height: lineHeight.body,
     marginLeft: 12,
     padding: 0,
     borderWidth: 0,
     backgroundColor: "transparent",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: {
       default: colors.faint,
       ":hover": colors.muted,
@@ -337,6 +339,7 @@ export const turnProcessStyles = stylex.create({
     paddingBottom: 4,
     paddingLeft: 6,
   },
+  // Drawn: nine dots in the box of a letter.
   thinkingMark: {
     display: "grid",
     gridTemplateColumns: "repeat(3, 2.5px)",

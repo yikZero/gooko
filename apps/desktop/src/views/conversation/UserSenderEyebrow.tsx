@@ -2,7 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import type { QueuedSender } from "../../client.ts";
 import { SenderAvatar } from "../../components/SenderAvatar.tsx";
 import { useT } from "../../i18n.ts";
@@ -11,8 +11,9 @@ const styles = stylex.create({
   eyebrow: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
-    fontSize: 12,
+    gap: 4,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
     paddingBlock: 2,
@@ -31,18 +32,15 @@ const styles = stylex.create({
       ":hover": colors.ink,
     },
     transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-  },
-  name: {
-    lineHeight: 1.2,
   },
 });
 
 export function UserSenderEyebrow({ sender, onSelectConversation }: { sender: QueuedSender; onSelectConversation?: (conversationId: string) => void }) {
   const t = useT();
   const avatar = <SenderAvatar sender={sender} size={16} />;
-  const label = <span {...stylex.props(styles.name)}>{t("chat.fromAssistant", { name: sender.name })}</span>;
+  const label = <span>{t("chat.fromAssistant", { name: sender.name })}</span>;
 
   if (onSelectConversation && sender.conversationId) {
     return (

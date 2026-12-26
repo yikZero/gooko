@@ -362,7 +362,10 @@ const scenarios: Record<string, () => Promise<unknown>> = {
     atMost("the clicked head stays under the pointer", Math.abs(topOf(head)! - t0), HOLD);
     await sendEcho(LAB.turn);
     await sleep(1000);
-    const log = await replay(LAB.turn);
+    const parts: number[] = [];
+    const partOfPixel = (r: Element) => Math.abs(r.getBoundingClientRect().height - Math.round(r.getBoundingClientRect().height));
+    const log = await replay(LAB.turn, { "result:2": async () => void parts.push(...rows().map(partOfPixel)) });
+    atMost("open, closed or at work, a row is whole pixels high", parts.length ? maxOf(parts) : 1, 0.05);
     atMost("follows the reply", maxOf(log.map((s) => s.dist)), BOTTOM);
     const again = [...(row(rowId)?.querySelectorAll("button[aria-expanded]") ?? [])].find((b) => b.textContent === label);
     truthy("the opened steps are still open", again?.getAttribute("aria-expanded") === "true", `${again?.getAttribute("aria-expanded")}`);

@@ -3,7 +3,7 @@
 // one file is said on that file (components/AttachmentChip.tsx).
 import * as stylex from "@stylexjs/stylex";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 
 const SHOWN_MS = 6000;
 
@@ -32,8 +32,8 @@ const styles = stylex.create({
     paddingTop: 8,
     paddingInline: 16,
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     overflowWrap: "anywhere",
   },
 });

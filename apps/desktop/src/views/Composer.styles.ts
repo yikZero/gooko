@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, overlay, radii, sendColors, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, overlay, radii, sendColors, shadows } from "@/theme/tokens.stylex";
 
 // A send answered within a moment never shows the spinner: the arrow gives way to it only after that.
 const busyIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
@@ -12,9 +12,9 @@ export const composerStyles = stylex.create({
     flexShrink: 0,
     flexBasis: "auto",
     paddingTop: 6,
-    paddingRight: "max(24px, calc((100% - 720px) / 2))",
+    paddingRight: layout.columnInset,
     paddingBottom: 16,
-    paddingLeft: "max(24px, calc((100% - 720px) / 2))",
+    paddingLeft: layout.columnInset,
   },
   wrapFade: {
     "::before": {
@@ -69,12 +69,12 @@ export const composerStyles = stylex.create({
     fontFamily: "inherit",
     fontWeight: "inherit",
     fontStyle: "inherit",
-    fontSize: 14,
-    lineHeight: "22px",
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
+    // Off the steps by 2 px each: they keep one line at 46 and its words where the eye expects them, below the middle.
     paddingTop: 14,
-    paddingRight: 16,
     paddingBottom: 10,
-    paddingLeft: 16,
+    paddingInline: 16,
     backgroundColor: "transparent",
     color: colors.ink,
     minHeight: 46,
@@ -90,8 +90,8 @@ export const composerStyles = stylex.create({
     top: 14,
     left: 16,
     right: 16,
-    fontSize: 14,
-    lineHeight: "22px",
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
     color: colors.muted,
     pointerEvents: "none",
     overflow: "hidden",
@@ -100,7 +100,7 @@ export const composerStyles = stylex.create({
   },
   // One small chip in the placeholder's own tint: a tip, not a control.
   hintKbd: {
-    marginInline: 3,
+    marginInline: 4,
     verticalAlign: "1px",
   },
   inputEmbedded: {
@@ -136,7 +136,7 @@ export const composerStyles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.pill,
     transitionProperty: "background-color, color, opacity, transform",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: `ease, ease, ease, ${layout.ease}`,
   },
   sendReady: {
@@ -159,7 +159,7 @@ export const composerStyles = stylex.create({
     gridArea: "1 / 1",
     display: "grid",
     animationName: busyOut,
-    animationDuration: "120ms",
+    animationDuration: motion.fast,
     animationDelay: "500ms",
     animationFillMode: "both",
   },
@@ -168,7 +168,7 @@ export const composerStyles = stylex.create({
     display: "grid",
     color: colors.muted,
     animationName: busyIn,
-    animationDuration: "120ms",
+    animationDuration: motion.fast,
     animationDelay: "500ms",
     animationFillMode: "both",
   },
@@ -183,10 +183,9 @@ export const composerStyles = stylex.create({
   },
   note: {
     paddingTop: 8,
-    paddingRight: 14,
-    paddingBottom: 0,
-    paddingLeft: 14,
-    fontSize: 12,
+    paddingInline: 16,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   // Pictures in rows of their own, the files' chips under them.
@@ -195,9 +194,7 @@ export const composerStyles = stylex.create({
     flexDirection: "column",
     gap: 8,
     paddingTop: 10,
-    paddingRight: 14,
-    paddingBottom: 0,
-    paddingLeft: 14,
+    paddingInline: 16,
   },
   filesRow: {
     display: "flex",
@@ -244,7 +241,8 @@ export const composerStyles = stylex.create({
     pointerEvents: "none",
   },
   filePercent: {
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontWeight: 500,
     fontVariantNumeric: "tabular-nums",
   },
@@ -273,7 +271,7 @@ export const composerStyles = stylex.create({
     },
     color: overlay.ink,
     transitionProperty: "background-color, transform",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transform: {
       default: null,
       ":active": "scale(0.92)",
@@ -309,11 +307,11 @@ export const composerStyles = stylex.create({
     paddingTop: 0,
     paddingRight: 10,
     paddingBottom: 0,
-    paddingLeft: 9,
-    fontSize: 13,
+    paddingLeft: 8,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     "--gooko-icon-stroke": 1.75,
-    lineHeight: 1,
     whiteSpace: "nowrap",
   },
   sendPillWaiting: {
@@ -325,39 +323,5 @@ export const composerStyles = stylex.create({
     display: "grid",
     placeItems: "center",
     color: colors.muted,
-  },
-  editBtn: {
-    height: 28,
-    paddingInline: 10,
-    borderRadius: radii.sm,
-    borderWidth: 0,
-    fontSize: 13,
-    fontWeight: 500,
-    lineHeight: 1,
-    whiteSpace: "nowrap",
-    transitionProperty: "background-color, color, opacity",
-    transitionDuration: "120ms",
-  },
-  editCancel: {
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.chip,
-    },
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-  },
-  editSave: {
-    backgroundColor: {
-      default: colors.composerCard,
-      ":hover": colors.chip,
-    },
-    color: colors.ink,
-    boxShadow: `inset 0 0 0 1px ${colors.line}`,
-  },
-  editSaveDisabled: {
-    color: colors.faint,
-    backgroundColor: colors.composerCard,
   },
 });

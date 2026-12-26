@@ -7,7 +7,6 @@ import { ContextMenu } from "@/components/ui/Menu";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconFolderOpen } from "@/icons/central";
-import { radii } from "@/theme/tokens.stylex";
 import type { FileObject } from "../../../../src/protocol.ts";
 import type { GookoClient } from "../client.ts";
 import type { FileSource } from "../files/fileSource.ts";
@@ -15,7 +14,7 @@ import { useFileActions } from "../files/useFileActions.tsx";
 import { useFilePreview } from "../files/useFilePreview.ts";
 import { formatBytes } from "../format.ts";
 import { Icon } from "../icon.tsx";
-import { colors, shadows } from "../theme/tokens.stylex.ts";
+import { colors, controlHeight, fontSize, lineHeight, motion, radii, shadows } from "../theme/tokens.stylex.ts";
 import { FileMark, InlineFileMark, InlineMark, inlineMark } from "./LinkBrandIcon.tsx";
 import { mediaStyles } from "./media.styles.ts";
 
@@ -132,15 +131,16 @@ const styles = stylex.create({
     alignItems: "center",
     gap: 6,
     maxWidth: 260,
-    paddingBlock: 5,
+    height: controlHeight.md,
+    paddingBlock: 0,
     paddingInline: 10,
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: colors.card,
     boxShadow: shadows.card,
     fontFamily: "inherit",
-    fontSize: 12,
-    lineHeight: "inherit",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   chipBtn: {
@@ -149,7 +149,7 @@ const styles = stylex.create({
       ":hover": colors.hover,
     },
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   chipName: {

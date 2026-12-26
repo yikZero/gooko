@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { IconCheckmark2, IconCrossMedium, IconMinusMedium } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { language } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { formatTurnDuration } from "../turnFolding.ts";
@@ -84,31 +84,32 @@ const markStyles = stylex.create({
 });
 
 const styles = stylex.create({
-  list: { display: "grid", gap: 2, margin: 0, paddingBlock: 2, paddingInline: 4, listStyle: "none" },
-  step: { display: "flex", alignItems: "flex-start", gap: 10, paddingBlock: 5 },
+  list: { display: "grid", margin: 0, paddingBlock: 2, paddingInline: 4, listStyle: "none" },
+  step: { display: "flex", alignItems: "flex-start", gap: 10, paddingBlock: 6 },
   mark: { display: "grid", flex: "none", placeItems: "center", width: 18, height: 20 },
   glyph: { display: "grid", placeItems: "center" },
   dot: { width: 6, height: 6, borderRadius: "50%", borderWidth: 1.5, borderStyle: "solid", borderColor: "currentColor" },
-  text: { display: "grid", flex: 1, minWidth: 0, gap: 1 },
-  title: { fontSize: 13, lineHeight: "20px", color: colors.ink },
+  text: { display: "grid", flex: 1, minWidth: 0, gap: 2 },
+  title: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.ink },
   titleQuiet: { color: colors.muted },
   detail: {
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   side: {
     display: "inline-flex",
     flex: "none",
     gap: 6,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.small,
+    // On the line of the title.
+    lineHeight: lineHeight.body,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
   elapsed: { color: colors.muted },
-  empty: { margin: 0, paddingBlock: 6, paddingInline: 4, fontSize: 12, color: colors.muted },
+  empty: { margin: 0, paddingBlock: 6, paddingInline: 4, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
 });

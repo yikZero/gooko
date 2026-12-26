@@ -8,7 +8,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import { IconCheckmark2, IconCloseQuote2, IconSquareBehindSquare1 } from "@/icons/central";
 import { messageHoverMarker } from "@/theme/markers.stylex";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, motion, radii } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
 import { QuoteActionsContext, wholeMessage } from "./quoting.ts";
 
@@ -77,7 +77,7 @@ const styles = stylex.create({
       [stylex.when.ancestor(":focus-within", messageHoverMarker)]: 1,
     },
     transitionProperty: "opacity, background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   hidden: {
     opacity: {

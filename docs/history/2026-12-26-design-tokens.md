@@ -1,6 +1,6 @@
 # One design system for the desktop app
 
-> No issue · Status: in progress (steps 1 and 2 done)
+> No issue · Status: done
 
 ## Goals and non-goals
 
@@ -34,8 +34,8 @@ Not now: themes in Settings, the iPhone's spacing (it keeps Dynamic Type and alr
 |---|---|---|
 | 1 ✓ | Names, tokens, the page that shows them, the spacing check. Every color compared before and after, in the source and in a built app: no change | one pull request |
 | 2 ✓ | Shared controls: `Card` with `CardRow`, `Field`, `TextButton`; field heights with every row that lines up today; one focus ring | one worker, as every screen builds on it |
-| 3 | The screens, five at once: window with sidebar and tasks; Settings; projects and integrations; assistant panel with task details and routines; first-run setup | five workers, a worktree each, no file in two of them |
-| 4 | The conversation and `markdown.css`: whole pixels in every row (`docs/guardrails/scroll-and-chat-list.md` I11), scroll lab | alone, last |
+| 3 ✓ | The screens, five at once: window with sidebar and tasks; Settings; projects and integrations; assistant panel with task details and routines; first-run setup | five workers, a worktree each, no file in two of them |
+| 4 ✓ | The conversation and `markdown.css`: whole pixels in every row (`docs/guardrails/scroll-and-chat-list.md` I11), scroll lab | alone, last |
 
 In step 3 nobody edits `tokens.stylex.ts`, `shared.styles.ts`, `scripts/guard.mjs`, `biome.json` or the design system
 document, and no shared style key is renamed or removed; the counts in the guard are lowered once a branch is in.

@@ -1,8 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 import { IconExclamationTriangle } from "@/icons/central";
-import { sharedStyles } from "@/theme/shared.styles";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import type { QueuedMessage, RetryStatus } from "../../../../../src/protocol.ts";
 import { type ProcessStep, TurnProcess } from "../../components/TurnProcess.tsx";
 import { useT } from "../../i18n.ts";
@@ -25,7 +25,7 @@ export function TurnStatus({ retry, waitingForAnswer = false }: { retry?: RetryS
         active
         activeLabel={t("chat.retrying", { attempt: retry.attempt, maxAttempts: retry.maxAttempts, delay: retry.delayMs / 1000 })}
       />
-      <div {...stylex.props(sharedStyles.note)}>{retry.errorMessage}</div>
+      <div {...stylex.props(extStyles.retryError)}>{retry.errorMessage}</div>
     </div>
   );
 }
@@ -67,13 +67,13 @@ export function UnsentStatus({
           </span>
           <div {...stylex.props(styles.interruptedActions)}>
             {onRestore && (
-              <button type="button" {...stylex.props(styles.interruptedAction)} onClick={onRestore}>
+              <Button size="sm" variant="ghost" onClick={onRestore}>
                 {t("chat.interruptedRestore")}
-              </button>
+              </Button>
             )}
-            <button type="button" {...stylex.props(styles.interruptedDismiss)} onClick={onDismiss}>
+            <Button size="sm" variant="ghost" onClick={onDismiss}>
               {t("chat.dismiss")}
-            </button>
+            </Button>
           </div>
         </div>
         <div {...stylex.props(styles.interruptedList)}>
@@ -129,6 +129,7 @@ export function ExtensionErrorNotice({
 }
 
 const extStyles = stylex.create({
+  retryError: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   detail: {
     display: "flex",
     flexDirection: "column",
@@ -137,15 +138,16 @@ const extStyles = stylex.create({
   },
   source: {
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
   body: {
     margin: 0,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.5,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.text,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",

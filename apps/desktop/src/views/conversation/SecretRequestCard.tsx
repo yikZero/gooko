@@ -11,7 +11,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TextField } from "@/components/ui/TextField";
 import { toast } from "@/components/ui/Toaster";
 import { IconKey1, IconLock } from "@/icons/central";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows, typography } from "@/theme/tokens.stylex";
 import type { GookoClient, PendingSecretRequest, SecretScope } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -261,7 +261,7 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: 10,
     paddingBlock: 12,
-    paddingInline: 14,
+    paddingInline: 12,
     borderRadius: radii.lg,
     backgroundColor: colors.composerCard,
     borderWidth: 1,
@@ -272,7 +272,7 @@ const styles = stylex.create({
   head: {
     display: "flex",
     flexDirection: "column",
-    gap: 3,
+    gap: 2,
     minWidth: 0,
   },
   titleRow: {
@@ -282,22 +282,23 @@ const styles = stylex.create({
     gap: 6,
   },
   title: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: "20px",
     color: colors.strong,
   },
   titleCode: {
     fontFamily: typography.mono,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: "20px",
     color: colors.strong,
   },
   namePill: {
     fontFamily: typography.mono,
-    fontSize: 12,
-    paddingBlock: 1,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    paddingBlock: 2,
     paddingInline: 6,
     borderRadius: radii.xs,
     backgroundColor: colors.chip,
@@ -305,15 +306,16 @@ const styles = stylex.create({
   },
   more: {
     marginLeft: "auto",
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.small,
+    // On the line of the title.
+    lineHeight: lineHeight.body,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
   reason: {
     margin: 0,
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   existingBody: {
@@ -323,13 +325,14 @@ const styles = stylex.create({
   },
   safeHint: {
     margin: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
-    lineHeight: "18px",
   },
   errorText: {
     margin: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   form: {

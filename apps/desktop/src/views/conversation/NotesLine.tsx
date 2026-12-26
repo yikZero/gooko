@@ -7,7 +7,7 @@ import { type ReactNode, useState } from "react";
 import { Dot } from "@/components/ui/Dot";
 import { Fold, FoldChevron } from "@/components/ui/Fold";
 import { turnHeadMarker } from "@/theme/markers.stylex";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import type { PendingNoteSummary, ProjectedNotesHeadline } from "../../../../../src/protocol.ts";
 import { useT } from "../../i18n.ts";
 import { conversationStyles } from "./conversation.styles.ts";
@@ -107,25 +107,25 @@ const styles = stylex.create({
   head: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
     maxWidth: "100%",
     minWidth: 0,
-    height: 24,
+    height: controlHeight.sm,
     paddingBlock: 0,
     paddingLeft: 0,
     paddingRight: 6,
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: "transparent",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 400,
-    lineHeight: 1,
     color: {
       default: colors.muted,
       ":hover": colors.ink,
     },
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   still: {
     cursor: "default",
@@ -151,12 +151,12 @@ const styles = stylex.create({
     marginTop: 6,
     marginBottom: 4,
     marginLeft: 2,
-    paddingLeft: 13,
+    paddingLeft: 12,
     borderLeftWidth: 1,
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
-    fontSize: 13,
-    lineHeight: 1.62,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
 });

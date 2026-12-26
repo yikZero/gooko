@@ -144,8 +144,12 @@ are no halves.
 | 20 | the title of a page, a large figure |
 
 A size has its line height, under the same name in `fontSize` and `lineHeight` (`theme/tokens.stylex.ts`): caption 11/16,
-small 12/16, code 12/20, body 13/20, title 14/20, input 14/22 (what the person writes: the composer, a bubble), message
-14/24 (a reply), heading 16/24, page 20/28. All whole pixels. A line may be as high as the control beside it instead.
+small 12/16, code 12/20, body 13/20, title 14/20, input 14/22 (what the person writes, in the composer), message
+14/24 (a message, theirs or a reply), heading 16/24, page 20/28. All whole pixels. A line may be as high as the control beside it instead.
+
+**The reading rhythm** of Markdown (between paragraphs and list items, around a heading, a table or code, the indent of a
+list) is the `--gooko-prose-…` values at the top of `styles/markdown.css`, on the steps below. A denser text, as in a panel
+or a hover card, sets some of them again and repeats no rules.
 
 **Spacing.** Padding, margin and gap are one of ten steps; the guard refuses other numbers, except in files that predate
 the scale, whose count may only shrink.

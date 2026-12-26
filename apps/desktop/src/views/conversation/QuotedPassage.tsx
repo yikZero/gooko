@@ -3,7 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useContext } from "react";
 import { IconCloseQuote2 } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion } from "@/theme/tokens.stylex";
 import type { MessageQuote } from "../../../../../src/protocol.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -41,16 +41,16 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: colors.muted,
     fontFamily: "inherit",
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "start",
   },
   link: {
     color: { default: colors.muted, ":hover": colors.ink },
     transitionProperty: "color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
-  icon: { display: "grid", flex: "none", alignItems: "center", height: 18, opacity: 0.8 },
+  icon: { display: "grid", flex: "none", alignItems: "center", height: lineHeight.body, opacity: 0.8 },
   text: {
     display: "-webkit-box",
     minWidth: 0,

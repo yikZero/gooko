@@ -3,7 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { memo } from "react";
 import { IconArrowUpRight } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { GookoClient } from "../../client.ts";
 import { useClock } from "../../clock.ts";
 import { Markdown } from "../../components/Markdown.tsx";
@@ -56,10 +56,12 @@ const styles = stylex.create({
     gap: 6,
     width: "100%",
     minWidth: 0,
-    paddingLeft: 14,
+    paddingLeft: 12,
     borderLeftWidth: 2,
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   title: {
     alignSelf: "flex-start",
@@ -70,8 +72,8 @@ const styles = stylex.create({
     padding: 0,
     borderWidth: 0,
     backgroundColor: "transparent",
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   titleLink: {

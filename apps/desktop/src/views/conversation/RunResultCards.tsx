@@ -7,9 +7,10 @@
 import * as stylex from "@stylexjs/stylex";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Fold, FoldChevron } from "@/components/ui/Fold";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconArrowUpRight } from "@/icons/central";
 import { rowHoverMarker, turnHeadMarker } from "@/theme/markers.stylex";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import type { FileObject, PrBadge, RunResultCard } from "../../../../../src/protocol.ts";
 import { type GookoClient, useClient } from "../../client.ts";
 import { useClock } from "../../clock.ts";
@@ -262,9 +263,9 @@ function ExpandedResultCard({
             </Markdown>
           </div>
           {(overflows || open) && (
-            <button type="button" {...stylex.props(styles.more)} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <TextButton aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               {open ? t("chat.resultShowLess") : t("chat.resultShowAll")}
-            </button>
+            </TextButton>
           )}
           {open && card.cut && <span {...stylex.props(styles.note)}>{t("chat.resultCut")}</span>}
         </>
@@ -309,18 +310,18 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: 6,
-    paddingBlock: 3,
+    paddingBlock: 2,
     paddingLeft: 0,
     paddingRight: 4,
     borderWidth: 0,
     backgroundColor: "transparent",
     borderRadius: radii.xs,
     textAlign: "left",
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   compactToggleWithPreview: { flexGrow: 1 },
   compactStatic: {
@@ -345,7 +346,7 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   compactTitleWithPreview: {
     maxWidth: "35%",
@@ -371,8 +372,8 @@ const styles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 24,
-    height: 24,
+    width: controlHeight.sm,
+    height: controlHeight.sm,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,
@@ -392,7 +393,7 @@ const styles = stylex.create({
       [stylex.when.ancestor(":focus-within", rowHoverMarker)]: 1,
     },
     transitionProperty: "opacity, background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   openBtnVisible: {
     opacity: 1,
@@ -405,11 +406,12 @@ const styles = stylex.create({
     marginBottom: 4,
     paddingTop: 2,
     paddingBottom: 2,
-    paddingLeft: 14,
+    paddingLeft: 12,
     borderLeftWidth: 2,
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   card: {
     display: "flex",
@@ -418,10 +420,12 @@ const styles = stylex.create({
     gap: 6,
     width: "100%",
     minWidth: 0,
-    paddingLeft: 14,
+    paddingLeft: 12,
     borderLeftWidth: 2,
     borderLeftStyle: "solid",
     borderLeftColor: colors.line,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   head: {
     display: "flex",
@@ -431,8 +435,8 @@ const styles = stylex.create({
     rowGap: 2,
     maxWidth: "100%",
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   title: {
     display: "inline-flex",
@@ -478,24 +482,16 @@ const styles = stylex.create({
   bodyFaded: {
     maskImage: "linear-gradient(to bottom, black 70%, transparent)",
   },
-  more: {
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontSize: 12,
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-  },
   note: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   questions: {
     margin: 0,
-    paddingLeft: 18,
-    fontSize: 13,
+    paddingLeft: 20,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
 });

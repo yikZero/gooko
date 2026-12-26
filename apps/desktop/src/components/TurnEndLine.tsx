@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Dot } from "@/components/ui/Dot";
 import { FoldChevron } from "@/components/ui/Fold";
 import { turnHeadMarker } from "@/theme/markers.stylex";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import type { ModelErrorKind } from "../../../../src/protocol.ts";
 import { useT } from "../i18n.ts";
 import type { TurnStop } from "../turnFolding.ts";
@@ -140,9 +140,9 @@ const styles = stylex.create({
   line: {
     display: "flex",
     alignItems: "baseline",
-    gap: 8,
-    fontSize: 13,
-    lineHeight: 1.6,
+    gap: 6,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   // On the middle of the letters, not on their baseline.
@@ -174,7 +174,7 @@ const styles = stylex.create({
   },
   chevron: {
     display: "inline-block",
-    marginLeft: 5,
+    marginLeft: 4,
     verticalAlign: "-1px",
     color: {
       default: colors.faint,
@@ -182,13 +182,15 @@ const styles = stylex.create({
     },
   },
   link: {
-    marginTop: 2,
-    marginLeft: 15,
+    display: "block",
+    marginTop: 4,
+    marginLeft: 12,
     padding: 0,
     borderWidth: 0,
     backgroundColor: "transparent",
     fontFamily: "inherit",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: {
       default: colors.muted,
       ":hover": colors.text,
@@ -199,10 +201,10 @@ const styles = stylex.create({
   // What the provider said, as it said it: selectable for a bug report, out of the way otherwise.
   details: {
     marginTop: 4,
-    marginLeft: 15,
+    marginLeft: 12,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1.55,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.muted,
     overflowWrap: "anywhere",
     whiteSpace: "pre-wrap",

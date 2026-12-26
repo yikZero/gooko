@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { IconButton } from "@/components/ui/IconButton";
 import { IconCloseQuote2, IconCrossMedium } from "@/icons/central";
-import { colors, layout } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion } from "@/theme/tokens.stylex";
 import type { MessageQuote } from "../client.ts";
 import { draftStore } from "../drafts.ts";
 import { useT } from "../i18n.ts";
@@ -42,22 +42,23 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     gap: 8,
-    minHeight: 34,
+    minHeight: controlHeight.lg,
     marginTop: 6,
     marginInline: 6,
     paddingLeft: 10,
-    paddingRight: 5,
+    paddingRight: 4,
     borderRadius: 12,
     backgroundColor: colors.chip,
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     animationName: arrive,
-    animationDuration: "160ms",
+    animationDuration: motion.base,
     animationTimingFunction: layout.ease,
   },
   fixed: { paddingRight: 10 },
   icon: { display: "grid", flex: "none" },
   text: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  remove: { width: 22, height: 22, borderRadius: 7 },
+  // Its corner follows the bar's, 4 px in.
+  remove: { borderRadius: 8 },
 });

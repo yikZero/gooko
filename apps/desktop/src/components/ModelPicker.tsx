@@ -9,7 +9,7 @@ import { away, floatingStyles, Glide, Tick } from "@/components/ui/floating";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { sx } from "@/components/ui/sx";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { useT } from "../i18n.ts";
 import type { ModelEffort, PickerModel } from "../models.ts";
 
@@ -163,7 +163,7 @@ export function ModelPicker({
                       tabIndex={-1}
                       aria-selected={m.id === value}
                       data-highlighted={m.id === active ? "" : undefined}
-                      {...stylex.props(floatingStyles.item, styles.option)}
+                      {...stylex.props(floatingStyles.item)}
                       onClick={() => pick(m.id)}
                       onMouseMove={() => setActive(m.id)}
                     >
@@ -224,35 +224,41 @@ const styles = stylex.create({
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     color: { default: colors.text, ":hover": colors.ink },
     font: "inherit",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   triggerOpen: { backgroundColor: colors.hover, color: colors.ink },
   triggerIcon: { display: "grid", flex: "none", placeItems: "center", width: 16, height: 16 },
   triggerName: { minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
   triggerTag: { flex: "none", fontWeight: 400, color: colors.muted },
-  popup: { width: "min(284px, calc(100vw - 32px))", padding: 5, borderRadius: 13 },
+  popup: { width: "min(284px, calc(100vw - 32px))" },
   list: { maxHeight: "min(360px, calc(var(--available-height) - 120px))", overflowY: "auto", outline: "none", padding: 0 },
-  group: { paddingTop: 4, paddingInline: 8, paddingBottom: 3, fontSize: 11, fontWeight: 500, lineHeight: "14px", color: colors.muted },
+  group: {
+    paddingTop: 4,
+    paddingInline: 10,
+    paddingBottom: 2,
+    fontSize: fontSize.caption,
+    fontWeight: 500,
+    lineHeight: lineHeight.caption,
+    color: colors.muted,
+  },
   groupRule: { marginTop: 6, paddingTop: 6, borderTopWidth: 0.5, borderTopStyle: "solid", borderTopColor: colors.line },
-  option: { minHeight: 34, gap: 9, borderRadius: 8 },
   optionOn: { fontWeight: 500, color: colors.strong },
   settings: {
     display: "grid",
     gap: 4,
-    marginTop: 5,
-    marginInline: -5,
+    marginTop: 4,
+    marginInline: -4,
     paddingTop: 6,
-    paddingInline: 5,
-    paddingBottom: 1,
+    paddingInline: 4,
     borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
   },
-  switchRow: { minHeight: 30, paddingInline: 8, fontSize: 13, color: colors.text },
-  effort: { display: "grid", gap: 6, paddingTop: 2, paddingInline: 6, paddingBottom: 5 },
-  effortLabel: { paddingInline: 2, fontSize: 12, fontWeight: 500, color: colors.muted },
+  switchRow: { minHeight: controlHeight.lg, paddingInline: 10, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.text },
+  effort: { display: "grid", gap: 6, paddingTop: 2, paddingInline: 6, paddingBottom: 6 },
+  effortLabel: { paddingInline: 4, fontSize: fontSize.small, lineHeight: lineHeight.small, fontWeight: 500, color: colors.muted },
 });

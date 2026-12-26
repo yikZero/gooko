@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/Card"
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import type { SetupProgress, SetupStepId } from "../client.ts";
 import { useT } from "../i18n.ts";
 import { SetupSteps, type SetupStepView } from "./SetupSteps.tsx";
@@ -93,7 +93,7 @@ export function SetupProgressCard({ setup, error, unsentMessage, progress, busyA
 
   return (
     <div {...stylex.props(styles.wrap)}>
-      <Card xstyle={styles.card}>
+      <Card flush xstyle={styles.card}>
         <CardHeader
           xstyle={styles.top}
           title={
@@ -181,24 +181,15 @@ const styles = stylex.create({
   },
   card: {
     borderRadius: radii.lg,
-    backgroundColor: colors.card,
-    boxShadow: shadows.card,
-    overflow: "hidden",
-    display: "flex",
-    flexDirection: "column",
-    padding: 0,
-    gap: 0,
   },
   top: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    paddingTop: 13,
-    paddingRight: 16,
-    paddingBottom: 11,
-    paddingLeft: 16,
-    borderBottomWidth: 1,
+    paddingBlock: 12,
+    paddingInline: 16,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
   },
@@ -206,11 +197,13 @@ const styles = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: 8,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   count: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   body: {
@@ -240,7 +233,8 @@ const styles = stylex.create({
     backgroundColor: colors.tray,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   failedMessageHead: {
@@ -248,7 +242,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 4,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   foot: {
@@ -258,8 +253,8 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: 8,
     paddingBlock: 10,
-    paddingInline: 14,
-    borderTopWidth: 1,
+    paddingInline: 16,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
     backgroundColor: `color-mix(in srgb, ${colors.hover} 45%, transparent)`,

@@ -21,7 +21,7 @@ import {
   IconSquareBehindSquare1,
   IconTextEdit,
 } from "@/icons/central";
-import { colors, layout, motion, radii, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 import { isLongTermId, isMainId } from "../../../../../src/shared/conversation-ids.ts";
 import { type AssistantInfo, type ConnectionStatus, type ConversationInfo, type GookoClient, useClient } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
@@ -42,10 +42,10 @@ const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
 const pillStyles = stylex.create({
   headPill: {
-    height: 24,
+    height: controlHeight.sm,
     paddingBlock: 0,
     paddingInline: 8,
-    gap: 5,
+    gap: 4,
     borderRadius: radii.sm,
     borderWidth: 1,
     borderStyle: "solid",
@@ -62,15 +62,15 @@ const pillStyles = stylex.create({
       ":hover": colors.strong,
     },
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     fontVariantNumeric: "tabular-nums",
-    lineHeight: 1,
     display: "inline-flex",
     alignItems: "center",
     WebkitAppRegion: "no-drag",
     transitionProperty: "background-color, border-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   headPillCount: {
@@ -106,13 +106,15 @@ const pillStyles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.muted,
   },
   projectSlash: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.faint,
   },
   titleText: {

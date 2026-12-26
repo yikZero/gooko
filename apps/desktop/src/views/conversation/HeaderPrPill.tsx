@@ -5,7 +5,7 @@ import { HoverCard } from "@/components/ui/HoverCard";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import { IconBranch, IconCheckmark1 } from "@/icons/central";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 import type { ConversationPrSummary, PrInfo, PrTone } from "../../../../../src/protocol.ts";
 import { openPr, PrMark } from "../../components/PrMark.tsx";
 import { PR_BADGE_TONE, prRepoLabel, prStateKey } from "../../format.ts";
@@ -19,7 +19,7 @@ const styles = stylex.create({
     alignItems: "center",
     height: 22,
     paddingBlock: 0,
-    paddingInline: 7,
+    paddingInline: 6,
     borderRadius: radii.sm,
     borderWidth: 1,
     borderStyle: "solid",
@@ -34,7 +34,7 @@ const styles = stylex.create({
     font: "inherit",
     WebkitAppRegion: "no-drag",
     transitionProperty: "background-color, border-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   card: {
@@ -48,7 +48,8 @@ const styles = stylex.create({
     alignItems: "center",
     gap: 6,
     minWidth: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   repo: {
@@ -71,9 +72,9 @@ const styles = stylex.create({
   diffDel: { color: colors.danger },
   // Up to two lines: the card is where the full title is read.
   title: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
-    lineHeight: 1.4,
     color: colors.ink,
     overflow: "hidden",
     display: "-webkit-box",
@@ -95,8 +96,8 @@ const styles = stylex.create({
     borderRadius: radii.sm,
     backgroundColor: colors.chip,
     color: colors.muted,
-    fontSize: 11,
-    lineHeight: 1.3,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
   },
   healthOk: { backgroundColor: colors.okSoft, color: colors.ok },
   healthWarn: { backgroundColor: colors.warnSoft, color: colors.warn },
@@ -107,10 +108,11 @@ const styles = stylex.create({
     gap: 8,
     minWidth: 0,
     paddingTop: 6,
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   branchBtn: {
@@ -120,8 +122,8 @@ const styles = stylex.create({
     minWidth: 0,
     maxWidth: "100%",
     paddingBlock: 2,
-    paddingInline: 5,
-    marginLeft: -5,
+    paddingInline: 4,
+    marginLeft: -4,
     borderRadius: radii.sm,
     borderWidth: 0,
     backgroundColor: {
@@ -133,9 +135,10 @@ const styles = stylex.create({
       ":hover": colors.ink,
     },
     fontFamily: typography.mono,
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   branchText: {
     overflow: "hidden",
