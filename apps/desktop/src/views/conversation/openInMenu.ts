@@ -1,4 +1,4 @@
-// The rows of the conversation header's "Open in" menu. On the server's own Mac: the apps it has (the main process
+// What the conversation header's "···" menu offers for a task's folder. On the server's own Mac: the apps it has (the main process
 // says which), then Reveal in Finder and the copies; following a server on another machine: the copies only.
 
 import type { OpenInAppInfo } from "../../../electron/open-in-apps.ts";

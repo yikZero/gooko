@@ -8,11 +8,8 @@ import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/Menu";
 import { toast } from "@/components/ui/Toaster";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
 import {
   IconArrowCornerUpLeft,
-  IconArrowRotateClockwise,
-  IconBranch,
   IconCheckmark1,
   IconCodeBrackets,
   IconConsole,
@@ -40,7 +37,7 @@ import { shellStyles } from "../shell.styles.ts";
 import { useTaskListName, useTaskText } from "../tasks/taskText.ts";
 import { HeaderJobsPill } from "./HeaderJobsPill.tsx";
 import { HeaderPrPill } from "./HeaderPrPill.tsx";
-import { openInRows, rememberedOpenInApps, rememberOpenInApps, sameOpenInApps } from "./openInMenu.ts";
+import { type OpenInRow, openInRows, rememberedOpenInApps, rememberOpenInApps, sameOpenInApps } from "./openInMenu.ts";
 
 const pillStyles = stylex.create({
   headPill: {
@@ -109,68 +106,15 @@ const pillStyles = stylex.create({
     flexShrink: 1,
     minWidth: 0,
   },
-  branchPill: {
-    flexShrink: 0,
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 4,
-    maxWidth: 136,
-    height: 22,
-    paddingBlock: 0,
-    paddingInline: 6,
-    borderRadius: radii.sm,
-    borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.hover,
-    },
-    color: {
-      default: colors.muted,
-      ":hover": colors.ink,
-    },
-    fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: 1,
-    WebkitAppRegion: "no-drag",
-    transitionProperty: "background-color, color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
-  },
-  branchPillText: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    minWidth: 0,
-  },
-  branchTip: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-  },
-  branchTipName: {
-    fontFamily: typography.mono,
-    fontSize: 12,
-    wordBreak: "break-all",
-  },
-  branchTipHint: {
-    opacity: 0.7,
-    fontSize: 11,
-  },
   actionContext: {
     display: "flex",
     alignItems: "center",
     gap: 6,
+    marginRight: 6,
     flexShrink: 0,
   },
   actionAwaited: {
     visibility: "hidden",
-  },
-  actionDivider: {
-    width: 1,
-    height: 14,
-    marginInline: 6,
-    backgroundColor: colors.line,
-    flexShrink: 0,
   },
   actionTools: {
     display: "flex",
@@ -208,7 +152,6 @@ export interface ConversationHeaderProps {
   onToggleDetails: () => void;
   onToggleHistory: () => void;
   onOpenDetailsOn: (tab: SessionDetailsTab) => void;
-  onRefreshSession: () => void;
   onSendPrompt: (text: string) => void;
   onOpenMerge: () => void;
   onDone: () => void;
@@ -242,7 +185,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   onToggleDetails,
   onToggleHistory,
   onOpenDetailsOn,
-  onRefreshSession,
   onSendPrompt,
   onOpenMerge,
   onDone,
@@ -262,7 +204,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   const listName = useTaskListName(assistants, homeId);
   const { label: taskLabel, rowLine: taskLine } = useTaskText(listName);
 
-  const branchCopy = useCopyFeedback();
   // From the menu, where nothing changes, a toast says it was copied.
   const copyText = useCallback(
     async (val: string) => {
@@ -290,12 +231,13 @@ export const ConversationHeader = memo(function ConversationHeader({
     if (canOpenLocally) refreshOpenInApps();
   }, [canOpenLocally, refreshOpenInApps]);
 
-  const openInItems = useMemo<DropdownMenuItem[]>(() => {
+  // What "···" offers for the task's folder: the apps to open it in, on the Mac that has it, and what can be copied.
+  const folderItems = useMemo<DropdownMenuItem[]>(() => {
     if (!activeCwd) return [];
     const cwd = activeCwd;
     const sshCmd = serverHost ? buildSshCommand(serverHost, cwd) : undefined;
     const rows = openInRows({ isLocal, apps: openInApps, ssh: Boolean(sshCmd), branch: Boolean(activeBranch) });
-    return rows.map((row): DropdownMenuItem => {
+    const item = (row: OpenInRow): DropdownMenuItem => {
       if (row.kind === "app") {
         const { key, name, kind } = row.app;
         return {
@@ -326,7 +268,11 @@ export const ConversationHeader = memo(function ConversationHeader({
       }
       const [label, text] = row.kind === "copyPath" ? [t("session.copyPath"), cwd] : [t("session.copyBranch"), activeBranch ?? ""];
       return { label, icon: <Icon icon={IconSquareBehindSquare1} />, onSelect: () => void copyText(text) };
-    });
+    };
+    const opens = rows.filter((row) => row.kind === "app" || row.kind === "reveal").map(item);
+    const copies = rows.filter((row) => row.kind !== "app" && row.kind !== "reveal").map(item);
+    const all = opens.length > 0 ? [{ label: t("session.openIn"), icon: <Icon icon={IconConsole} />, items: opens }, ...copies] : copies;
+    return all.map((entry, i) => (i === 0 ? { ...entry, divider: true } : entry));
   }, [client, activeCwd, activeBranch, isLocal, serverHost, openInApps, t, copyText]);
 
   const git = sessionInfo?.git;
@@ -370,6 +316,15 @@ export const ConversationHeader = memo(function ConversationHeader({
       </button>
     ) : null;
 
+  const expandButton = collapsed && (
+    <>
+      <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
+        <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={onExpand} />
+      </Tooltip>
+      {offlineBadge}
+    </>
+  );
+
   const historyButton = (
     <Tooltip content={t("history.title")} shortcut="⌘F" side="bottom">
       <IconButton icon={IconMagnifyingGlass} label={t("history.title")} title="" pressed={history} onClick={onToggleHistory} />
@@ -379,46 +334,33 @@ export const ConversationHeader = memo(function ConversationHeader({
   if (isLongTermId(id) && !readOnly) {
     const assistantName = specialist?.name ?? (isMainId(id) ? own.name : pageTitleText);
     return (
-      <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadAssistant, collapsed && shellStyles.pageHeadAssistantCollapsed)}>
-        <div {...stylex.props(shellStyles.pageHeadLeft, collapsed && shellStyles.pageHeadLeftCollapsed)}>
-          {collapsed && (
-            <>
-              <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
-                <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={onExpand} />
-              </Tooltip>
-              {offlineBadge}
-            </>
-          )}
-        </div>
-        <div {...stylex.props(shellStyles.pageTitle, shellStyles.pageTitleCentered)}>
+      <header data-drag-region="" {...stylex.props(shellStyles.pageHead, collapsed && shellStyles.pageHeadCollapsed)}>
+        {expandButton}
+        <div {...stylex.props(shellStyles.pageTitle)}>
           {collapsed &&
             (specialist ? <SpecialistAvatar id={specialist.id} name={specialist.name} avatar={specialist.avatar} size={20} /> : <AssistantAvatar size={20} />)}
           <Tooltip content={specialist?.description} side="bottom">
             {/* A part that drags the window gets no hover. */}
             <h1
-              {...stylex.props(shellStyles.pageTitleHeading, shellStyles.pageTitleHeadingCentered, Boolean(specialist?.description) && shellStyles.noDrag)}
+              {...stylex.props(shellStyles.pageTitleHeading, Boolean(specialist?.description) && shellStyles.noDrag)}
               aria-description={specialist?.description}
             >
               {assistantName}
             </h1>
           </Tooltip>
         </div>
-        <div {...stylex.props(shellStyles.pageHeadRight)}>
-          <div {...stylex.props(shellStyles.pageActions)}>
-            {info && (
-              <HeaderJobsPill key={info.id} client={client} conversationId={info.id} count={info.runningJobs ?? 0} pendingCount={info.pendingJobs ?? 0} />
-            )}
-            {historyButton}
-            {specialist && onEditAssistant ? (
-              <Tooltip content={t("assistants.edit")} side="bottom">
-                <IconButton icon={IconSettingsGear2} label={t("assistants.edit")} title="" onClick={() => onEditAssistant(specialist.id)} />
-              </Tooltip>
-            ) : !specialist && onOpenSettings ? (
-              <Tooltip content={t("assistants.settings")} side="bottom">
-                <IconButton icon={IconSettingsGear2} label={t("assistants.settings")} title="" onClick={() => onOpenSettings("assistants")} />
-              </Tooltip>
-            ) : null}
-          </div>
+        <div {...stylex.props(shellStyles.pageActions)}>
+          {info && <HeaderJobsPill key={info.id} client={client} conversationId={info.id} count={info.runningJobs ?? 0} pendingCount={info.pendingJobs ?? 0} />}
+          {historyButton}
+          {specialist && onEditAssistant ? (
+            <Tooltip content={t("assistants.edit")} side="bottom">
+              <IconButton icon={IconSettingsGear2} label={t("assistants.edit")} title="" onClick={() => onEditAssistant(specialist.id)} />
+            </Tooltip>
+          ) : !specialist && onOpenSettings ? (
+            <Tooltip content={t("assistants.settings")} side="bottom">
+              <IconButton icon={IconSettingsGear2} label={t("assistants.settings")} title="" onClick={() => onOpenSettings("assistants")} />
+            </Tooltip>
+          ) : null}
         </div>
       </header>
     );
@@ -437,14 +379,7 @@ export const ConversationHeader = memo(function ConversationHeader({
 
   return (
     <header data-drag-region="" {...stylex.props(shellStyles.pageHead, collapsed && shellStyles.pageHeadCollapsed)}>
-      {collapsed && (
-        <>
-          <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
-            <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={onExpand} />
-          </Tooltip>
-          {offlineBadge}
-        </>
-      )}
+      {expandButton}
       <div {...stylex.props(shellStyles.pageTitle)}>
         {showProjectCrumb && (
           <>
@@ -476,27 +411,6 @@ export const ConversationHeader = memo(function ConversationHeader({
           </Tooltip>
         )}
         {pr && tone && !readOnly && <HeaderPrPill pr={pr} livePr={livePr} tone={tone} branch={prBranch} base={prBase} />}
-        {!pr && activeBranch && session && (
-          <Tooltip
-            side="bottom"
-            content={
-              <span {...stylex.props(pillStyles.branchTip)}>
-                <span {...stylex.props(pillStyles.branchTipName)}>{activeBranch}</span>
-                <span {...stylex.props(pillStyles.branchTipHint)}>{t("session.copyBranch")}</span>
-              </span>
-            }
-          >
-            <button
-              type="button"
-              {...stylex.props(pillStyles.branchPill)}
-              aria-label={`${t("session.copyBranch")}: ${activeBranch}`}
-              onClick={() => void branchCopy.copy(activeBranch)}
-            >
-              <Icon icon={branchCopy.copied ? IconCheckmark1 : IconBranch} />
-              <span {...stylex.props(pillStyles.branchPillText)}>{activeBranch}</span>
-            </button>
-          </Tooltip>
-        )}
       </div>
       {readOnly && <div {...stylex.props(shellStyles.pageActions)}>{historyButton}</div>}
       {info && !readOnly && (
@@ -545,26 +459,36 @@ export const ConversationHeader = memo(function ConversationHeader({
               </Button>
             </span>
           )}
-          {(hasContextActions || awaited) && (
-            <span {...stylex.props(pillStyles.actionDivider, !hasContextActions && pillStyles.actionAwaited)} aria-hidden="true" />
-          )}
           <div {...stylex.props(pillStyles.actionTools)}>
             {historyButton}
-            {session && openInItems.length > 0 && (
-              <DropdownMenu
-                aria-label={t("session.openIn")}
-                align="end"
-                items={openInItems}
-                onOpenChange={(open) => {
-                  if (open && canOpenLocally) refreshOpenInApps();
-                }}
-                trigger={({ triggerProps }) => (
-                  <Tooltip content={t("session.openIn")} side="bottom">
-                    <IconButton icon={IconConsole} label={t("session.openIn")} title="" {...triggerProps} />
-                  </Tooltip>
-                )}
-              />
-            )}
+            <DropdownMenu
+              aria-label={t("session.more")}
+              align="end"
+              onOpenChange={(open) => {
+                if (open && canOpenLocally) refreshOpenInApps();
+              }}
+              items={[
+                { label: t("tasks.rename"), icon: <Icon icon={IconTextEdit} />, onSelect: () => onRename(id, pageTitleText) },
+                ...(info.project && onOpenSettings
+                  ? [
+                      {
+                        label: t("new.projectSettings"),
+                        icon: <Icon icon={IconSettingsGear2} />,
+                        onSelect: () => onOpenSettings(`project:${info.project}`),
+                      },
+                    ]
+                  : []),
+                ...(session ? folderItems : []),
+                finished
+                  ? { label: t("tasks.reopen"), icon: <Icon icon={IconArrowCornerUpLeft} />, divider: true, onSelect: onReopen }
+                  : { label: t("tasks.markDone"), icon: <Icon icon={IconCheckmark1} />, divider: true, disabled: doneDisabled, onSelect: onDone },
+              ]}
+              trigger={({ triggerProps }) => (
+                <Tooltip content={t("session.more")} side="bottom">
+                  <IconButton icon={IconDotGrid1x3Horizontal} label={t("session.more")} title="" {...triggerProps} />
+                </Tooltip>
+              )}
+            />
             {session && (
               <Tooltip content={t("session.details")} shortcut="⌘\\" side="bottom">
                 <IconButton
@@ -577,31 +501,6 @@ export const ConversationHeader = memo(function ConversationHeader({
                 />
               </Tooltip>
             )}
-            <DropdownMenu
-              aria-label={t("session.more")}
-              align="end"
-              items={[
-                { label: t("tasks.rename"), icon: <Icon icon={IconTextEdit} />, onSelect: () => onRename(id, pageTitleText) },
-                ...(session ? [{ label: t("session.refresh"), icon: <Icon icon={IconArrowRotateClockwise} />, onSelect: onRefreshSession }] : []),
-                ...(info.project && onOpenSettings
-                  ? [
-                      {
-                        label: t("new.projectSettings"),
-                        icon: <Icon icon={IconSettingsGear2} />,
-                        onSelect: () => onOpenSettings(`project:${info.project}`),
-                      },
-                    ]
-                  : []),
-                finished
-                  ? { label: t("tasks.reopen"), icon: <Icon icon={IconArrowCornerUpLeft} />, divider: true, onSelect: onReopen }
-                  : { label: t("tasks.markDone"), icon: <Icon icon={IconCheckmark1} />, divider: true, disabled: doneDisabled, onSelect: onDone },
-              ]}
-              trigger={({ triggerProps }) => (
-                <Tooltip content={t("session.more")} side="bottom">
-                  <IconButton icon={IconDotGrid1x3Horizontal} label={t("session.more")} title="" {...triggerProps} />
-                </Tooltip>
-              )}
-            />
           </div>
         </div>
       )}

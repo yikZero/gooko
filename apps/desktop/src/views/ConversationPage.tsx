@@ -408,7 +408,6 @@ export function ConversationPage({
         onToggleDetails={toggleDetails}
         onToggleHistory={historyOpen ? closeHistory : openHistory}
         onOpenDetailsOn={openDetailsOn}
-        onRefreshSession={refreshSession}
         onSendPrompt={sendPromptText}
         onOpenMerge={openMergeDialog}
         onDone={finishTask}

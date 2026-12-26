@@ -72,48 +72,12 @@ export const shellStyles = stylex.create({
   pageHeadBare: {
     borderBottomColor: "transparent",
   },
-  pageHeadAssistant: {
-    display: "grid",
-    gridTemplateColumns: "minmax(36px, 1fr) minmax(0, auto) minmax(36px, 1fr)",
-    gap: 12,
-    paddingTop: 0,
-    paddingRight: 12,
-    paddingBottom: 0,
-    paddingLeft: 12,
-  },
-  pageHeadAssistantCollapsed: {
-    gridTemplateColumns: "minmax(118px, 1fr) minmax(0, auto) minmax(118px, 1fr)",
-    paddingLeft: 12,
-  },
-  pageHeadLeft: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    minWidth: 0,
-  },
-  pageHeadLeftCollapsed: {
-    paddingLeft: 80,
-  },
-  pageHeadRight: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    minWidth: 0,
-  },
   pageTitle: {
     minWidth: 0,
     display: "flex",
     alignItems: "center",
     gap: 8,
     flex: 1,
-  },
-  pageTitleCentered: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    justifyContent: "center",
-    gap: 6,
-    maxWidth: "100%",
   },
   pageTitleHeading: {
     margin: 0,
@@ -123,15 +87,6 @@ export const shellStyles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-  },
-  pageTitleHeadingCentered: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.text,
-    letterSpacing: "-0.005em",
   },
   pageActions: {
     display: "flex",
