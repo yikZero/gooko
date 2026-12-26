@@ -2,7 +2,7 @@
 // the text color, so where two strokes overlap a translucent color does not darken.
 // The width of the line is not in the icons but here (docs/design-system.md §4). In the 24 units of the frame it is 1.5,
 // which at 16 px is the 1 px that regular text beside it is drawn with; 2 at 12 px, where 1.5 would be thinner than any
-// text; and what `--icon-stroke` says in a control whose label is medium.
+// text; and what `--gooko-icon-stroke` says in a control whose label is medium.
 import { type ReactNode, useId } from "react";
 
 export function Svg({
@@ -32,7 +32,7 @@ export function Svg({
     >
       <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
         <rect width="24" height="24" fill="#000" />
-        <g fill="none" style={{ color: "#fff", strokeWidth: tiny ? 2 : "var(--icon-stroke, 1.5)" }}>
+        <g fill="none" style={{ color: "#fff", strokeWidth: tiny ? 2 : "var(--gooko-icon-stroke, 1.5)" }}>
           {(tiny && small) || children}
         </g>
       </mask>

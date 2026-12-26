@@ -13,7 +13,7 @@
       "project": ["src/**/*.ts", "extensions/**/*.ts", "spikes/**/*.ts", "evals/*.ts", "scripts/**/*.{mjs,ts}", "test/**/*.ts"]
     },
     "apps/desktop": {
-      "entry": ["electron/main.ts", "electron/preload.ts", "scripts/*.mjs", "src/scrollLab/main.tsx"],
+      "entry": ["electron/main.ts", "electron/preload.ts", "scripts/*.mjs", "src/scrollLab/main.tsx", "src/designSystem/main.tsx"],
       "project": ["src/**/*.{ts,tsx}", "electron/**/*.ts", "scripts/**/*.mjs"]
     }
   }

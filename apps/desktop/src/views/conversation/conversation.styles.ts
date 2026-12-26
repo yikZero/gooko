@@ -467,7 +467,7 @@ export const conversationStyles = stylex.create({
     fontSize: 13,
     lineHeight: "18px",
     fontWeight: 500,
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     color: colors.warn,
   },
   interruptedActions: {
@@ -1006,7 +1006,7 @@ export const conversationStyles = stylex.create({
     minWidth: 0,
     fontSize: 12,
     fontWeight: 500,
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     color: colors.text,
   },
   receiptPreviewPathIcon: {
@@ -1116,7 +1116,7 @@ export const conversationStyles = stylex.create({
     color: colors.strong,
     fontSize: 13,
     fontWeight: 500,
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     boxShadow: shadows.card,
     transitionProperty: "background-color, border-color",
     transitionDuration: "120ms",

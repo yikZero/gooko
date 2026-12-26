@@ -83,7 +83,7 @@ const styles = stylex.create({
     fontFamily: typography.sans,
     fontSize: 11,
     fontWeight: 500,
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     lineHeight: "16px",
     whiteSpace: "nowrap",
     verticalAlign: "middle",

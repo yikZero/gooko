@@ -63,8 +63,8 @@ export const mediaStyles = stylex.create({
   fileLink: {
     color: {
       default: colors.link,
-      ":hover": "var(--link-hover)",
-      ":focus-visible": "var(--link-hover)",
+      ":hover": "var(--gooko-link-hover)",
+      ":focus-visible": "var(--gooko-link-hover)",
     },
     textDecorationLine: "underline",
     textDecorationStyle: "dashed",

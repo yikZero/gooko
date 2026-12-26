@@ -17,7 +17,7 @@ const sideFade = stylex.keyframes({
 export const styles = stylex.create({
   side: {
     // It is not inherited by itself (base.css): handed down to `content`, which keeps the open width.
-    "--side-w": "inherit",
+    "--gooko-side-w": "inherit",
     position: "relative",
     zIndex: 3,
     display: "flex",
@@ -36,13 +36,13 @@ export const styles = stylex.create({
     },
   },
   // Folding slides the page over the sidebar: what is in it keeps its width and its place.
-  clip: { "--side-w": "inherit", flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  clip: { "--gooko-side-w": "inherit", flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
   content: {
-    "--side-w": "inherit",
+    "--gooko-side-w": "inherit",
     flex: "none",
     display: "flex",
     flexDirection: "column",
-    width: "var(--side-w, 268px)",
+    width: "var(--gooko-side-w, 268px)",
     minHeight: 0,
   },
   // The traffic lights and the button that folds the sidebar (App.tsx) lie on it.
@@ -116,7 +116,7 @@ export const styles = stylex.create({
     fontWeight: 500,
     color: colors.strong,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
-    "--btn-icon": colors.muted,
+    "--gooko-btn-icon": colors.muted,
   },
   // The arrow steps back a little on hover.
   backIcon: {
@@ -469,7 +469,7 @@ export const styles = stylex.create({
     color: colors.strong,
   },
   folderToggle: {
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     flex: 1,
     minWidth: 0,
     display: "flex",

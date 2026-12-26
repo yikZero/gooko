@@ -53,7 +53,7 @@ function loadMathPlugin(): Promise<MathPlugin> {
   if (!mathPromise) {
     mathPromise = Promise.all([import("@streamdown/math"), import("katex/dist/katex.min.css")])
       .then(([mod]) => {
-        cachedMath = mod.createMathPlugin({ singleDollarTextMath: true, errorColor: "var(--muted)" });
+        cachedMath = mod.createMathPlugin({ singleDollarTextMath: true, errorColor: "var(--gooko-muted)" });
         return cachedMath;
       })
       .catch((err) => {
@@ -608,7 +608,7 @@ export const Markdown = memo(function Markdown({
         ? {
             config: {
               theme: mermaidState.isDark ? "dark" : "default",
-              fontFamily: "var(--font)",
+              fontFamily: "var(--gooko-font)",
               securityLevel: "strict",
             },
           }

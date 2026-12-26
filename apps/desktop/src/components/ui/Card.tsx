@@ -3,8 +3,8 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
 import { withClass, type XStyle } from "./sx.ts";
 
-/** Secondary text inside a card (description, footer, icon); a caller may set `"--card-muted"` in its xstyle. */
-const MUTED = "var(--card-muted)";
+/** Secondary text inside a card (description, footer, icon); a caller may set `"--gooko-card-muted"` in its xstyle. */
+const MUTED = "var(--gooko-card-muted)";
 
 export type CardProps = ComponentPropsWithRef<"div"> & {
   as?: "div" | "section" | "article" | "li";
@@ -60,7 +60,7 @@ export function CardFooter({ className, xstyle, ...rest }: CardSectionProps) {
 
 const styles = stylex.create({
   card: {
-    "--card-muted": colors.muted,
+    "--gooko-card-muted": colors.muted,
     position: "relative",
     display: "flex",
     flexDirection: "column",

@@ -131,7 +131,7 @@
       "plugins": ["./scripts/biome/stylex-defs-file.grit"]
     },
     {
-      "includes": ["apps/desktop/src/**/*.tsx"],
+      "includes": ["apps/desktop/src/**/*.tsx", "!apps/desktop/src/designSystem/**"],
       "plugins": ["./scripts/biome/visible-text.grit"]
     }
   ],

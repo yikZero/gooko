@@ -4,6 +4,9 @@ How the desktop app looks and moves, for anyone changing its interface. `scripts
 `pnpm i18n check` check what can be checked; the rest is for review. Some older screens don't follow every rule
 yet: bring a screen in line when you work on it, and don't copy what doesn't.
 
+All tokens and shared controls on one page, in light, in dark and in a trial theme: `pnpm desktop:dev`, then
+<http://localhost:5199/design-system.html> (`apps/desktop/src/designSystem/`). A new token or shared control goes there too.
+
 ## 1. Tone and layout
 
 Black and white, quiet by default: information first, color only when something needs the person. Light and dark are
@@ -20,8 +23,8 @@ Three levels, no more:
 | Level | What | Shadow |
 |---|---|---|
 | 0 | cards, inputs, triggers, segmented controls | none: a hairline border (`colors.line`) and a slight surface difference |
-| 1 | menus, popovers, hover cards, toasts, the command palette | `shadows.pop` (`--pop-shadow`): a hairline ring and one soft shadow |
-| 2 | dialogs | `--modal-shadow`: the same ring and a deeper soft shadow |
+| 1 | menus, popovers, hover cards, toasts, the command palette | `shadows.pop` (`--gooko-pop-shadow`): a hairline ring and one soft shadow |
+| 2 | dialogs | `--gooko-modal-shadow`: the same ring and a deeper soft shadow |
 
 First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 36 px
 buttons and the main action first; on the right a picture, on
@@ -61,6 +64,19 @@ button 6, a field 6 · 7 · 8 (sm · md · lg), a menu or select 12 with 8 on it
   counts, paths and other details are plain muted text. Set them apart by their place first and by `·` only where they
   must share a line: a page full of `·` reads as noise. Prefer a 6 px status dot and plain text
   (`components/StatusText.tsx`; `dot={false}` for a plain attribute) to a colored badge.
+
+**What a theme may change.** Every CSS variable starts with `--gooko-`; `styles/tokens.css` names them by what they do:
+
+| Role | Tokens | In a theme |
+|---|---|---|
+| Tone and grounds | `tone`, `page`, `panel`, `card`, `tray`, `popover`, `raised`, `code-bg`, `composer-*` | set |
+| Text, lines, washes | `ink` to `faint`, `line`, `hover`, `select`, `wash`, `chip`, `skeleton` | follow: the tone at some strength |
+| Action and accent | `button`, `accent`; `focus` and `accent-soft` follow the accent | set |
+| Bubble | `bubble`, `bubble-hover` | set; Gooko's navy and an assistant's hue stay |
+| Status | `link`, `ok`, `warn`, `danger`, `merged`, `dot-*` | the same hue in every theme: they say something |
+| Fixed | `qr-*`, `brand-*`, `link-icon-*`, `overlay` | never |
+
+So a color that is black or white at some strength is written from `--gooko-tone`, not as `rgba(0, 0, 0, …)`.
 
 **Neutral by default, on both clients.** A screen where nothing has stopped has no color in it but its links:
 unread is ink, and a list of rows shows one color at most, amber.
@@ -106,7 +122,7 @@ What asks for the person, as a dot or a mark:
   an amber dot. The badges the system draws (the
   app icon, the iPhone's tab) keep the system's red.
 
-## 4. Type, icons and numbers
+## 4. Type, spacing, icons and numbers
 
 Sizes: 11, 12, 13, 14, 16 and 20 px (the guard refuses others). Two sizes less than 1 px apart read as one, so there
 are no halves.
@@ -119,6 +135,26 @@ are no halves.
 | 14 | messages, the title of a dialog |
 | 16 | a heading in a document |
 | 20 | the title of a page, a large figure |
+
+A size has its line height, under the same name in `fontSize` and `lineHeight` (`theme/tokens.stylex.ts`): caption 11/16,
+small 12/16, code 12/20, body 13/20, title 14/20, input 14/22 (what the person writes: the composer, a bubble), message
+14/24 (a reply), heading 16/24, page 20/28. All whole pixels. A line may be as high as the control beside it instead.
+
+**Spacing.** Padding, margin and gap are one of ten steps; the guard refuses other numbers, except in files that predate
+the scale, whose count may only shrink.
+
+| Step | For |
+|---|---|
+| 2 | within a pair: a title over its second line; between the rows of a list |
+| 4 | an icon and its label in a chip |
+| 6 | an icon and its label in a button or a row |
+| 8 | controls in a row; a heading and its card |
+| 10 | above and below the words of a row in a card |
+| 12 | the sides of a row, a field or a card of text |
+| 16 | tabs and what they switch; around a panel |
+| 20 | the sides of a dialog |
+| 24 | between sections |
+| 32 | the end of a page |
 
 Weights: 400, 500 for a name, a title or a button, 600 for the title of a page and headings in a document, nothing
 else: in Chinese 600 is hardly heavier than 500. Next to its description a name differs by color (`colors.strong`,
@@ -149,7 +185,7 @@ else: in Chinese 600 is hardly heavier than 500. Next to its description a name 
   file's mark, a provider's logo and a favicon fill more of their box and are 16.
 - The copy and quote buttons under a message are 14: they stand on their own below it and are to stay quieter than its text.
 - The line is not set where an icon is used: `icons/svg.tsx` draws 1.5. What has a medium label beside its icon (a
-  button, a checked row, a tag) sets `"--icon-stroke": 1.75` in its own styles. An icon that stands alone, in an icon
+  button, a checked row, a tag) sets `"--gooko-icon-stroke": 1.75` in its own styles. An icon that stands alone, in an icon
   button or on a tile, stays at 1.5 whatever is near it.
 - Outlines only, for the page one is on in a navigation too: its row and its label say that.
 - An icon beside text takes the color of its text or one step quieter (`colors.muted`), and never a color of its own (§3).
@@ -162,7 +198,7 @@ costs, percentages, line numbers) uses `fontVariantNumeric: "tabular-nums"`. Cod
 ## 5. Motion
 
 - Durations: 0–140 ms for what the person does often (hover, press, menus), 150–220 ms for panels and dialogs,
-  250 ms at most (`motion` in the tokens). The easing is `layout.ease`. The command palette takes
+  320 ms at most, for what crosses the window: `fast` 120, `base` 180, `panel` 220, `slow` 320 (`motion` in the tokens). The easing is `layout.ease`. The command palette takes
   120 ms and closes at once.
 - Animate only `transform`, `opacity`, `color`, `background-color` and `border-color`. The guard refuses
   `transition: all` and transitions on `box-shadow`, `width` or `height`: scale a progress bar with

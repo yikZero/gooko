@@ -20,7 +20,7 @@
 }
 .gooko-prose pre,
 .gooko-prose code {
-  font-family: var(--mono);
+  font-family: var(--gooko-mono);
   text-autospace: no-autospace;
 }
 /* Space says what belongs together: least inside a list, more between paragraphs, most above a heading, which stands
@@ -36,7 +36,7 @@
   margin-bottom: 0;
 }
 .gooko-prose a {
-  color: var(--link);
+  color: var(--gooko-link);
   text-decoration: underline dashed transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -46,7 +46,7 @@
 }
 .gooko-prose a:hover,
 .gooko-prose a:focus-visible {
-  color: var(--link-hover);
+  color: var(--gooko-link-hover);
   text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
 /* Medium, so that the calm blue holds its own beside the text; what is bold already stays so. */
@@ -68,8 +68,8 @@
   position: relative;
   margin: 10px 0;
   border-radius: 10px;
-  background: var(--tray);
-  box-shadow: 0 0 0 0.5px var(--line);
+  background: var(--gooko-tray);
+  box-shadow: 0 0 0 0.5px var(--gooko-line);
   overflow: hidden;
   /* Override Streamdown's inline content-visibility:auto (200px intrinsic guess), which causes visible
      scroll-position jumps whenever offscreen code blocks above the viewport are revealed while scrolling up. */
@@ -81,8 +81,8 @@
   align-items: center;
   height: 30px;
   padding: 0 12px;
-  font: 11px var(--mono);
-  color: var(--muted);
+  font: 11px var(--gooko-mono);
+  color: var(--gooko-muted);
   text-transform: lowercase;
 }
 .gooko-prose [data-streamdown="code-block-actions"] {
@@ -102,7 +102,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--muted);
+  color: var(--gooko-muted);
   opacity: 0;
   transition:
     opacity 140ms ease,
@@ -119,8 +119,8 @@
   }
 }
 .gooko-prose [data-streamdown="code-block-copy-button"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 5%, var(--tray));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--gooko-ink) 5%, var(--gooko-tray));
+  color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="code-block-copy-button"]:disabled {
   opacity: 0.38;
@@ -140,10 +140,10 @@
   z-index: 2;
 }
 .gooko-prose [data-streamdown="code-block"]:is([data-language=""], :not([data-language])) [data-streamdown="code-block-copy-button"] {
-  background: var(--tray);
+  background: var(--gooko-tray);
 }
 .gooko-prose [data-streamdown="code-block"]:is([data-language=""], :not([data-language])) [data-streamdown="code-block-copy-button"]:hover {
-  background: color-mix(in srgb, var(--ink) 5%, var(--tray));
+  background: color-mix(in srgb, var(--gooko-ink) 5%, var(--gooko-tray));
 }
 .gooko-prose [data-streamdown="code-block-body"] {
   overflow-x: auto;
@@ -159,8 +159,8 @@
 .gooko-prose [data-streamdown="code-block-body"] pre {
   margin: 0;
   background: transparent !important;
-  font: 12px / 19px var(--mono);
-  color: var(--ink);
+  font: 12px / 19px var(--gooko-mono);
+  color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="code-block-body"] code > span {
   display: block;
@@ -178,8 +178,8 @@
 .gooko-prose [data-diagram-pending] {
   margin: 10px 0;
   border-radius: 10px;
-  background: var(--tray);
-  box-shadow: 0 0 0 0.5px var(--line);
+  background: var(--gooko-tray);
+  box-shadow: 0 0 0 0.5px var(--gooko-line);
 }
 .gooko-prose [data-diagram-pending] > * {
   visibility: hidden;
@@ -196,8 +196,8 @@
   position: relative;
   margin: 10px 0;
   border-radius: 10px;
-  background: var(--tray);
-  box-shadow: 0 0 0 0.5px var(--line);
+  background: var(--gooko-tray);
+  box-shadow: 0 0 0 0.5px var(--gooko-line);
   overflow: hidden;
 }
 .gooko-prose [data-streamdown="mermaid-block"] > div:first-child {
@@ -205,8 +205,8 @@
   align-items: center;
   height: 30px;
   padding: 0 12px;
-  font: 11px var(--mono);
-  color: var(--muted);
+  font: 11px var(--gooko-mono);
+  color: var(--gooko-muted);
   text-transform: lowercase;
 }
 .gooko-prose [data-streamdown="mermaid-block"] > div:has(> [data-streamdown="mermaid-block-actions"]) {
@@ -234,15 +234,15 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--muted);
+  color: var(--gooko-muted);
 }
 .gooko-prose [data-streamdown="mermaid-block-actions"] button:hover {
-  background: color-mix(in srgb, var(--ink) 5%, var(--tray));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--gooko-ink) 5%, var(--gooko-tray));
+  color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="mermaid-block"] > div:last-child {
-  background: var(--card);
-  border-top: 0.5px solid var(--line);
+  background: var(--gooko-card);
+  border-top: 0.5px solid var(--gooko-line);
   overflow: hidden;
 }
 .gooko-prose [data-streamdown="mermaid"] {
@@ -271,8 +271,8 @@
   gap: 2px;
   padding: 3px;
   border-radius: 8px;
-  background: var(--card);
-  box-shadow: 0 0 0 0.5px var(--line-strong);
+  background: var(--gooko-card);
+  box-shadow: 0 0 0 0.5px var(--gooko-line-strong);
   opacity: 0;
   transition: opacity 140ms ease;
 }
@@ -288,11 +288,11 @@
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: var(--muted);
+  color: var(--gooko-muted);
 }
 .gooko-prose [data-streamdown="mermaid"] button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 5%, var(--tray));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--gooko-ink) 5%, var(--gooko-tray));
+  color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="mermaid"] button:disabled {
   opacity: 0.35;
@@ -322,7 +322,7 @@
   position: relative;
   margin: 10px 0;
   border-radius: 10px;
-  box-shadow: 0 0 0 0.5px var(--line-strong);
+  box-shadow: 0 0 0 0.5px var(--gooko-line-strong);
   overflow: hidden;
 }
 /* Copies the whole table; on the header row's end, shown while the pointer is over the table. */
@@ -337,8 +337,8 @@
   height: 24px;
   border: 0;
   border-radius: 6px;
-  background: var(--tray);
-  color: var(--muted);
+  background: var(--gooko-tray);
+  color: var(--gooko-muted);
   opacity: 0;
   transition:
     opacity 140ms ease,
@@ -350,15 +350,15 @@
   opacity: 1;
 }
 .gooko-prose [data-streamdown="table-copy-button"]:hover {
-  background: color-mix(in srgb, var(--ink) 5%, var(--tray));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--gooko-ink) 5%, var(--gooko-tray));
+  color: var(--gooko-ink);
 }
 .gooko-prose [data-streamdown="table-wrapper"] > div {
   overflow-x: auto;
   overflow-y: visible;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  background: var(--card);
+  background: var(--gooko-card);
 }
 .gooko-prose [data-streamdown="table"] {
   width: 100%;
@@ -369,20 +369,20 @@
   font-variant-numeric: tabular-nums;
 }
 .gooko-prose [data-streamdown="table-header"] {
-  background: var(--tray);
+  background: var(--gooko-tray);
 }
 .gooko-prose [data-streamdown="table-header-cell"] {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--tray);
+  background: var(--gooko-tray);
   padding: 7px 12px;
   text-align: start;
   font-weight: 500;
-  color: var(--text);
+  color: var(--gooko-text);
   white-space: nowrap;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gooko-line);
 }
 /* A short first column ("层", "名称") would otherwise shrink to one character per line beside long text. */
 .gooko-prose :is([data-streamdown="table-header-cell"], [data-streamdown="table-cell"]) {
@@ -391,7 +391,7 @@
 .gooko-prose [data-streamdown="table-cell"] {
   padding: 7px 12px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--gooko-line);
   vertical-align: top;
 }
 .gooko-prose [data-streamdown="table-row"]:last-child [data-streamdown="table-cell"] {
@@ -400,34 +400,34 @@
 .gooko-prose :not(pre) > code {
   padding: 1px 4px;
   border-radius: 5px;
-  background: var(--chip-hover);
+  background: var(--gooko-chip-hover);
   font-size: 0.87em;
 }
 .gooko-prose :is(strong, [data-streamdown="strong"]) {
   font-weight: 600;
-  color: var(--strong);
+  color: var(--gooko-strong);
 }
 .gooko-prose del {
-  color: var(--muted);
-  text-decoration-color: var(--faint);
+  color: var(--gooko-muted);
+  text-decoration-color: var(--gooko-faint);
 }
 .gooko-prose kbd {
   display: inline-block;
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--tray);
+  background: var(--gooko-tray);
   box-shadow:
-    inset 0 0 0 0.5px var(--line-strong),
-    0 1px 0 var(--line);
-  font: 12px / 1.45 var(--mono);
-  color: var(--ink);
+    inset 0 0 0 0.5px var(--gooko-line-strong),
+    0 1px 0 var(--gooko-line);
+  font: 12px / 1.45 var(--gooko-mono);
+  color: var(--gooko-ink);
   vertical-align: 0.05em;
 }
 .gooko-prose blockquote {
   margin: 10px 0;
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--line-strong);
-  color: var(--text);
+  border-left: 2px solid var(--gooko-line-strong);
+  color: var(--gooko-text);
 }
 .gooko-prose blockquote > :first-child {
   margin-top: 0;
@@ -440,7 +440,7 @@
   margin: 20px 0 6px;
   font-weight: 600;
   line-height: calc(22 / 16);
-  color: var(--strong);
+  color: var(--gooko-strong);
 }
 .gooko-prose h1 {
   font-size: 20px;
@@ -465,7 +465,7 @@
 }
 /* Markers guide the eye without competing with the text. */
 .gooko-prose li::marker {
-  color: var(--muted);
+  color: var(--gooko-muted);
   font-variant-numeric: tabular-nums;
 }
 .gooko-prose li > p {
@@ -488,11 +488,11 @@
   vertical-align: -2px;
   border: 0;
   border-radius: 4px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--gooko-card);
+  box-shadow: inset 0 0 0 1px var(--gooko-line-strong);
 }
 .gooko-prose li.task-list-item input[type="checkbox"]:checked {
-  background: var(--button);
+  background: var(--gooko-button);
   box-shadow: none;
 }
 .gooko-prose li.task-list-item input[type="checkbox"]:checked::after {
@@ -502,23 +502,23 @@
   top: 2px;
   width: 4px;
   height: 7.5px;
-  border: solid var(--on-button);
+  border: solid var(--gooko-on-button);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
 .gooko-prose section[data-footnotes] {
   margin-top: 14px;
   padding-top: 10px;
-  box-shadow: inset 0 0.5px 0 var(--line);
+  box-shadow: inset 0 0.5px 0 var(--gooko-line);
   font-size: 12px;
   line-height: 20px;
-  color: var(--muted);
+  color: var(--gooko-muted);
 }
 .gooko-prose hr {
   border: 0;
   height: 1px;
   margin: 14px 0 13px;
-  box-shadow: inset 0 0.5px 0 var(--line-strong);
+  box-shadow: inset 0 0.5px 0 var(--gooko-line-strong);
 }
 /* Raised and lowered text does not make its line taller. */
 .gooko-prose :is(sup, sub) {
@@ -554,7 +554,7 @@
 .gooko-prose--compact :not(pre) > code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--chip-hover);
-  font-family: var(--mono);
+  background: var(--gooko-chip-hover);
+  font-family: var(--gooko-mono);
   font-size: 0.9em;
 }

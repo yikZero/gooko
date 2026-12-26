@@ -64,7 +64,7 @@ export function useSidebarPane() {
           glide = setTimeout(() => setGliding(false), GLIDE_MS);
         }
         latest = next;
-        shellRef.current?.style.setProperty("--side-w", `${next.width}px`);
+        shellRef.current?.style.setProperty("--gooko-side-w", `${next.width}px`);
       };
       const finish = () => {
         window.removeEventListener("pointermove", onMove);
@@ -77,7 +77,7 @@ export function useSidebarPane() {
         setResizing(false);
         // Folded, it opens again as wide as it was before the drag, not at its narrowest.
         const width = latest.folded ? before.width : latest.width;
-        shellRef.current?.style.setProperty("--side-w", `${width}px`);
+        shellRef.current?.style.setProperty("--gooko-side-w", `${width}px`);
         save({ folded: latest.folded, width });
       };
       endDragRef.current = finish;

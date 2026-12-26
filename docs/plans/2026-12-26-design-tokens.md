@@ -1,86 +1,49 @@
-# One set of design tokens
+# One design system for the desktop app
 
-Status: proposed, waiting for the four decisions below. No issue yet.
+> No issue · Status: in progress (step 1 done)
 
-## Why
+## Goals and non-goals
 
-Colors, font sizes and stacking have tokens and a check in `scripts/guard.mjs`. The rest is written by hand on each
-screen, so two screens that mean the same differ by a pixel or two. Counted in `apps/desktop/src` on 2026-12-26
-(without the scroll lab):
+Two screens that mean the same look the same, because both read it from one place; and a theme can be added later by
+giving a few values. Before this only colors, font sizes and stacking had tokens and a check. Counted in
+`apps/desktop/src` on 2026-12-26: 302 spacings off any scale, about 29 line heights (13 px text alone had six), 44
+hand-written focus rings, about 80 hand-written hairlines, 143 hand-written durations, and fields 4 px higher than
+buttons of the same size.
 
-| | Token | In use |
-|---|---|---|
-| Spacing (padding, margin, gap) | none | 1,924 numbers, 44 different ones |
-| Line height | none | about 29 different ones; 13 px text alone has 20, 18, 19 px, 1.45, 1.5, 1.6 |
-| Focus ring | its color only | written out 44 times in 29 files |
-| Hairline edges | none | written out about 40 times |
-| Durations | 3 | 132 literals beside them, 39 different ones |
-| Corners | 6 | 75 literals beside them |
-| Control heights | none | a button is 24 · 28 · 32, a field 28 · 32 · 36: the same size name does not line up |
-
-A card with rows and hairlines was written three times in one pull request (#157). That is the other half of the
-problem: there are shared controls, but no shared card, row or text style.
-
-## What we take from others
-
-- **affectUI**: few steps, each with a use written beside it; one prefix; buttons and fields share heights; one focus
-  ring. We take the structure and rules, not its code.
-- **Tailwind**: a token's name starts with its kind (`color`, `space`, `radius`, `text`), and a text size brings its line
-  height. We do not move to Tailwind: StyleX already gives us typed tokens, and 187 files use it.
-- **StyleX**: `defineConsts` for what never changes with the theme (spacing, durations), CSS variables for what does.
-  `createTheme` stays for the parts a conversation recolors.
-
-## Tokens
-
-`apps/desktop/src/styles/tokens.css` stays the one source (iOS colors are generated from it). Its variables get a
-prefix: `--ink` becomes `--gooko-ink`, `--font` `--gooko-font`, `--focus` `--gooko-focus`. Components read
-`colors.ink` as before, so this touches the CSS files, `tokens.stylex.ts` and `scripts/colors.mjs`.
-
-**Spacing**, `space[n]`, a 2 px grid:
-
-| Step | For |
-|---|---|
-| 2 | within a pair: a title over its second line |
-| 4 | icon to label in a chip, between rows of a menu |
-| 6 | icon to label in a button or row |
-| 8 | between controls in a row, a heading and its card |
-| 10 | above and below the text of a row in a card |
-| 12 | the sides of a row, a field or a card of text |
-| 16 | between tabs and what they switch, around a panel |
-| 20 | the sides of a dialog |
-| 24 | between sections |
-| 32 | the end of a page |
-
-10, 20 and 32 are ours; affectUI has the other seven. With them 84% of today's numbers are on the grid already, without
-them 74%. What is left, about 300, is mostly 14, 5, 1, 3 and 7. An optical correction of 1 px stays possible, with a
-comment saying why.
-
-**Text**, size and line height together: `caption` 11/16, `small` 12/16, `body` 13/20, `title` 14/20, `message` 14/24,
-`heading` 16/24, `page` 20/28.
-
-**Others**: `focusRing.outside` and `focusRing.inside`; `shadows.hairline`, `hairlineStrong`, `hairlineInset`; durations 120,
-180, 220 and 320 ms; `size.control` 24 · 28 · 32 for buttons and fields alike.
-
-**Shared parts** in `components/ui`: `Card` (`edge` for what can be pressed, `quiet` for what is read) and `CardRow` with its
-hairline, wash and focus ring.
-
-## Steps, one pull request each
-
-1. **Foundation, nothing moves on screen.** The prefix, the new tokens, and a page in the dev app that shows them all in
-   light and dark. The guard counts numbers off the grid per file; a count may only go down.
-2. **Shared parts.** `Card`, `CardRow`, text styles and focus ring, used first in the assistant panel, scheduled tasks
-   and Settings. Differences of 1 or 2 px.
-3. **Screen by screen**, with comparison images: sidebar and header, dialogs, history and task details, onboarding.
-4. **Control heights.** Fields become as high as buttons. Visible in every form, so on its own.
-5. **The conversation last**: its line heights and margins must stay whole pixels
-   (`docs/guardrails/scroll-and-chat-list.md`), and the scroll lab must pass.
-
-iOS keeps its own text sizes (Dynamic Type) and already shares the colors. Its spacing can follow once the desktop's
-steps have held.
+Not now: themes in Settings, the iPhone's spacing (it keeps Dynamic Type and already shares the status colors), Tailwind.
 
 ## Decisions
 
-1. Prefix `--gooko-` for all variables. Recommended: yes.
-2. Ten spacing steps as above, or affectUI's seven. Recommended: ten; seven would move about 200 more places.
-3. Fields 24 · 28 · 32 like buttons. Recommended: yes, as its own step.
-4. A focus ring in our gray or in blue as affectUI's. Recommended: gray, it fits the black and white.
+| # | Decision | Why |
+|---|---|---|
+| D1 | StyleX stays; from Tailwind only the naming (by kind) and a size that brings its line height | 187 files use it, and its tokens are typed |
+| D2 | Every CSS variable starts with `--gooko-` | nothing of ours can clash with a library's |
+| D3 | Ten spacing steps: 2 4 6 8 10 12 16 20 24 32, written as plain numbers and checked by the guard | 85% of today's numbers are on it; a token `space[8]` would be 1,700 edits for the same 8 px |
+| D4 | Text by role: `fontSize.x` with `lineHeight.x` | the pair is what drifted. StyleX cannot spread a shared object, and shared classes would need an edit in every component |
+| D5 | Fields as high as buttons: 24 · 28 · 32 | one size name, one line |
+| D6 | One focus ring, gray; `focusRing.inside` for full-width rows and in what clips | `base.css` already draws the outside one, so most copies go |
+| D7 | Text, lines and washes are `--gooko-tone` at some strength | a theme gives about 16 values instead of 80 |
+| D8 | A theme sets the tone, grounds, accent, button and bubble; status colors keep their hue | they say something (`docs/design-system.md` §3) |
+| D9 | In a card, hairlines are 0.5 px and start and end with the words (12 px in) | as in the assistant panel; Settings follows |
+| D10 | Numbers that only fit together stay off the scale, with a comment | drawn pictures, room for a button, half of a mark, a virtual list's row height |
+
+## Steps
+
+| Step | What | How |
+|---|---|---|
+| 1 ✓ | Names, tokens, the page that shows them, the spacing check. Every color compared before and after, in the source and in a built app: no change | one pull request |
+| 2 | Shared controls: `Card` with `CardRow`, `Field`, `TextButton`; field heights with every row that lines up today; one focus ring | one worker, as every screen builds on it |
+| 3 | The screens, five at once: window with sidebar and tasks; Settings; projects and integrations; assistant panel with task details and routines; first-run setup | five workers, a worktree each, no file in two of them |
+| 4 | The conversation and `markdown.css`: whole pixels in every row (`docs/guardrails/scroll-and-chat-list.md` I11), scroll lab | alone, last |
+| 5 | Themes: a second value beside light and dark in the store, IPC and window state (`palette`, apart from `theme`), Electron's window color, code and diagrams, contrast checked for each theme, the picker | when wanted |
+
+In step 3 nobody edits `tokens.stylex.ts`, `shared.styles.ts`, `scripts/guard.mjs`, `biome.json` or the design system
+document, and no shared style key is renamed or removed; the counts in the guard are lowered once a branch is in.
+
+## Verification
+
+- Each step: `pnpm check`, `pnpm test:scroll`, pictures before and after at one window size in light and dark. There is no
+  automatic picture comparison, so a shift outside the conversation is only found by eye.
+- Step 2: menus and selects at the window's edge, the snooze menu with its calendar, text areas growing.
+- Step 4: every message row has a whole-pixel height; long chats read while a reply streams.
+- Themes are tried in a built app too: the build rewrites `light-dark()`, so it only works on `<html>`.

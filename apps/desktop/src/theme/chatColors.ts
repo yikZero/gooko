@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { AssistantTint } from "../../../../src/protocol.ts";
 import { assistantTint, seedHue } from "../../../../src/shared/assistant-color.ts";
 import { isMainId, parseAssistantConversationId } from "../../../../src/shared/conversation-ids.ts";
-import { bubbleColors, darkBubbleMain, lightBubbleMain, sendColors } from "./tokens.stylex";
+import { bubbleColors, mainBubble, sendColors } from "./tokens.stylex";
 
 const styles = stylex.create({
   tint: (bubble: string, hover: string, border: string, send: string, onSend: string) => ({
@@ -24,7 +24,7 @@ export function tintStyle(tint: AssistantTint, isDark: boolean) {
 
 /** `tint`: the assistant's from the server; without it (an assistant since deleted, a server from before 0.3.6) one of its own. */
 export function chatColors(conversationId: string, tint: AssistantTint | undefined, isDark: boolean) {
-  if (isMainId(conversationId)) return isDark ? darkBubbleMain : lightBubbleMain;
+  if (isMainId(conversationId)) return mainBubble;
   const assistant = parseAssistantConversationId(conversationId);
   return assistant && tintStyle(tint ?? assistantTint(seedHue(assistant)), isDark);
 }

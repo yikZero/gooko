@@ -188,7 +188,7 @@ export const sessionStyles = stylex.create({
 
   // Branch tab (SessionBranchTab)
   branchCard: {
-    "--card-muted": colors.text,
+    "--gooko-card-muted": colors.text,
     padding: 12,
     gap: 10,
   },
@@ -401,7 +401,7 @@ export const sessionStyles = stylex.create({
     gap: 6,
   },
   inspectorLabel: {
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     display: "flex",
     alignItems: "center",
     gap: 6,
@@ -538,7 +538,7 @@ export const sessionStyles = stylex.create({
     transitionTimingFunction: "ease",
   },
   inspectorDisclosureTitle: {
-    "--icon-stroke": 1.75,
+    "--gooko-icon-stroke": 1.75,
     display: "inline-flex",
     alignItems: "center",
     gap: 6,

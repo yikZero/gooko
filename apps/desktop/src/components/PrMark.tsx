@@ -23,7 +23,7 @@ const styles = stylex.create({
   merged: { color: colors.merged },
   failed: { color: colors.warn },
   closed: { textDecoration: "line-through" },
-  numbered: { "--icon-stroke": 1.75 },
+  numbered: { "--gooko-icon-stroke": 1.75 },
 });
 
 export function PrMark({

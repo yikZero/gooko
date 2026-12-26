@@ -8,7 +8,7 @@ export const shellStyles = stylex.create({
   shell: {
     position: "relative",
     display: "grid",
-    gridTemplateColumns: "var(--side-w, 268px) minmax(0, 1fr)",
+    gridTemplateColumns: "var(--gooko-side-w, 268px) minmax(0, 1fr)",
     height: "100%",
     transitionProperty: {
       default: "grid-template-columns",
@@ -27,12 +27,12 @@ export const shellStyles = stylex.create({
   },
   // One button for both: it rides from the sidebar's far corner to the traffic lights as the page glides over.
   sideToggle: {
-    "--side-w": "inherit",
+    "--gooko-side-w": "inherit",
     position: "absolute",
     zIndex: 4,
     top: 10,
     left: 0,
-    transform: "translateX(calc(var(--side-w, 268px) - 38px))",
+    transform: "translateX(calc(var(--gooko-side-w, 268px) - 38px))",
     transitionProperty: { default: "transform, background-color, color", [REDUCED_MOTION]: "none" },
     transitionDuration: `${motion.panel}, 140ms, 140ms`,
     transitionTimingFunction: `${layout.ease}, ease, ease`,
