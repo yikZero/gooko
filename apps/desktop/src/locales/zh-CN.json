@@ -2031,5 +2031,6 @@
   "assistants.soulEmpty": "还没有设定性格",
   "assistants.defaultsSection": "默认设置",
   "routines.lastFailed": "上次失败",
-  "routines.lastBlocked": "上次受阻"
+  "routines.lastBlocked": "上次受阻",
+  "assistants.memoryDay": "查看当天对话"
 }

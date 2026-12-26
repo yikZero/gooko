@@ -43,6 +43,8 @@ export interface AssistantPanelProps {
   models: ModelChoices;
   /** To the message a note came from. */
   onGoTo: (seq: number) => void;
+  /** To what was said on a day, for a note without one. */
+  onGoToDay: (day: string) => void;
   onOpenRun: (conversationId: string) => void;
   onDeleted: (conversationId: string) => void;
   /** To the list of all assistants. */
@@ -66,6 +68,7 @@ export function AssistantPanel({
   assistants,
   models,
   onGoTo,
+  onGoToDay,
   onOpenRun,
   onDeleted,
   onOpenAll,
@@ -105,7 +108,8 @@ export function AssistantPanel({
   let shown: ReactNode;
   if (tab === "routines")
     shown = <AssistantRoutines client={client} name={name} list={routines} allPaused={allPaused} onAdd={() => routines.setEditor({ assistant })} />;
-  else if (tab === "memory") shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onOpenFile={openFile} />;
+  else if (tab === "memory")
+    shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onGoToDay={onGoToDay} onOpenFile={openFile} />;
   else if (profile) {
     shown = <AssistantSoul client={client} soul={profile.soul} draft={draft} onDraft={setDraft} save={save} />;
   }

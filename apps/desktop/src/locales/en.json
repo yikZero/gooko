@@ -2031,5 +2031,6 @@
   "assistants.soulEmpty": "No personality yet",
   "assistants.defaultsSection": "Defaults",
   "routines.lastFailed": "Last run failed",
-  "routines.lastBlocked": "Last run blocked"
+  "routines.lastBlocked": "Last run blocked",
+  "assistants.memoryDay": "View that day’s messages"
 }

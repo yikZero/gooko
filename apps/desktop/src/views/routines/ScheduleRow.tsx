@@ -11,9 +11,10 @@ import { useRoutineText } from "./useRoutineText.ts";
 const NARROW = "@container routines (max-width: 580px)";
 const NARROWEST = "@container routines (max-width: 440px)";
 
-export function ScheduleList({ label, children }: { label: string; children: ReactNode }) {
+/** `brief`: its rows are brief ones on a card, apart by a hairline instead of a gap. */
+export function ScheduleList({ label, brief = false, children }: { label: string; brief?: boolean; children: ReactNode }) {
   return (
-    <ul aria-label={label} {...stylex.props(styles.list)}>
+    <ul aria-label={label} {...stylex.props(styles.list, brief && styles.briefList)}>
       {children}
     </ul>
   );
@@ -45,7 +46,7 @@ export function ScheduleRow({
   const amiss = last === "blocked" ? t("routines.lastBlocked") : last === "failed" ? t("routines.lastFailed") : undefined;
   const cadence = [schedule.cadence, schedule.owner].filter(Boolean).join(" · ");
   return (
-    <li {...stylex.props(styles.row)}>
+    <li {...stylex.props(styles.row, brief && styles.briefRow)}>
       <button
         type="button"
         aria-current={selected || undefined}
@@ -124,7 +125,9 @@ const styles = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: "120ms",
   },
-  brief: { minHeight: 48, paddingBlock: 6 },
+  briefList: { gap: 0 },
+  briefRow: { borderTopWidth: { default: 1, ":first-child": 0 }, borderTopStyle: "solid", borderTopColor: colors.line, paddingInlineEnd: 6 },
+  brief: { minHeight: 52, paddingBlock: 8, paddingInline: 14, borderRadius: 0 },
   amiss: { color: colors.warn },
   selected: { backgroundColor: { default: colors.select, ":hover": colors.select } },
   mark: {

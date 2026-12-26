@@ -82,10 +82,12 @@ export function AssistantSoul({
   if (!shown) return <EmptyState bare title={t("assistants.soulEmpty")} text={t("assistants.soulPlaceholder")} xstyle={styles.empty} action={edit} />;
   return (
     <PanelSection title={t("assistants.soul")} action={edit}>
-      <div dir="auto" className="gooko-panel-prose">
-        <Markdown client={client} document>
-          {shown}
-        </Markdown>
+      <div {...stylex.props(styles.card)}>
+        <div dir="auto" className={`gooko-panel-prose ${stylex.props(styles.prose).className}`}>
+          <Markdown client={client} document>
+            {shown}
+          </Markdown>
+        </div>
       </div>
     </PanelSection>
   );

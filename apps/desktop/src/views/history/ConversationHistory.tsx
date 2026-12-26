@@ -16,19 +16,20 @@ import type { RecordKind } from "../../../../../src/protocol.ts";
 import type { GookoClient } from "../../client.ts";
 import { modalIsOpen } from "../../components/focusTrap.ts";
 import { ImageLightbox } from "../../components/LazyImageLightbox.tsx";
-import { addDays, dayOf } from "../../days.ts";
+import { dayOf } from "../../days.ts";
 import { showFile } from "../../files/previewStore.ts";
 import { fileResolver, isVideoMime } from "../../files/resolver.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { isPrimaryModifier } from "../../keys.ts";
-import { dayHeading, fullDate, monthName } from "../../time.ts";
+import { fullDate, monthName } from "../../time.ts";
 import { galleryEntry } from "../conversation/galleryCatalog.ts";
 import { searchTerms, useSearchHighlights } from "../conversation/useSearchHighlights.ts";
 import { FileRow, LinkRow, MediaCell, MessageRow, sourceOf } from "./HistoryRows.tsx";
 import { historyStyles as styles } from "./history.styles.ts";
 import { byDay, byMonth, daySpan, EMPTY_SEARCH, type HistorySearch, isNarrowed } from "./historySearch.ts";
 import { type RecordOf, useConversationRecords } from "./useConversationRecords.ts";
+import { useDayName } from "./useDayName.ts";
 
 const TYPING_PAUSE_MS = 140;
 const KINDS = ["message", "media", "file", "link"] as const satisfies readonly RecordKind[];
@@ -66,6 +67,7 @@ export function ConversationHistory({
   onClose,
 }: ConversationHistoryProps) {
   const t = useT();
+  const dayName = useDayName();
   const [search, setSearch] = useState<HistorySearch>(() => remembered.current ?? EMPTY_SEARCH);
   const [text, setText] = useState(search.query);
   const [composing, setComposing] = useState(false);
@@ -157,11 +159,6 @@ export function ConversationHistory({
   const dayLabel = span ? fullDate(span.sinceMs) : undefined;
   const narrowed = isNarrowed(search);
 
-  const dayName = (at: number) => {
-    const day = dayOf(at);
-    const today = dayOf(Date.now());
-    return day === today ? t("routines.today") : day === addDays(today, -1) ? t("routines.yesterday") : dayHeading(at);
-  };
   const messageRow = (record: RecordOf<"message">) => (
     <MessageRow key={record.seq} record={record} assistantName={assistantName} active={record.seq === activeSeq} underDay={days !== undefined} onPick={pick} />
   );
@@ -281,7 +278,7 @@ export function ConversationHistory({
           ) : days && messages.length > 0 ? (
             days.map((group) => (
               <section key={group.at}>
-                <h2 {...stylex.props(styles.dayName)}>{dayName(group.at)}</h2>
+                <h2 {...stylex.props(styles.dayName)}>{dayName(dayOf(group.at))}</h2>
                 {group.records.map(messageRow)}
               </section>
             ))
