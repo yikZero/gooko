@@ -59,6 +59,9 @@ final class ChatEdgeBlurView: UIView {
 
         effectView.isUserInteractionEnabled = false
         effectView.backgroundColor = .clear
+        // It has no colour of its own. Following light and dark, the system puts its own blur back over the whole
+        // height each time that changes, after any callback here.
+        effectView.overrideUserInterfaceStyle = .light
         addSubview(effectView)
 
         scrimLayer.actions = [

@@ -63,6 +63,27 @@ struct ChatEdgeBlurTests {
         #expect(bottomView.isVariableBlurActive)
     }
 
+    @Test("Going from light to dark keeps the blur's gradient: the system does not put its even one back")
+    @MainActor
+    func keepsGradientInDark() async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIViewController()
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let blur = ChatEdgeBlurView(edge: .top)
+        blur.frame = CGRect(x: 0, y: 0, width: 390, height: 136)
+        window.rootViewController?.view.addSubview(blur)
+        for style in [UIUserInterfaceStyle.dark, .light, .dark] {
+            window.overrideUserInterfaceStyle = style
+            try await Task.sleep(for: .milliseconds(100))
+            let effect = try #require(blur.subviews.first { $0 is UIVisualEffectView })
+            let filters = effect.subviews.flatMap { $0.layer.filters ?? [] }.map { "\($0)" }
+            #expect(filters == ["variableBlur"])
+        }
+    }
+
     @Test("Floating date pill formats today, yesterday, same-year, and older dates")
     func floatingDatePillFormatting() {
         var cal = Calendar(identifier: .gregorian)
