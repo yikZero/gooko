@@ -9,7 +9,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Toaster } from "@/components/ui/Toaster";
 import { TooltipProvider } from "@/components/ui/Tooltip";
 import { colors, focusRing, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
-import { TRIAL_THEMES } from "@/theme/trialThemes";
+import { TRIAL_THEMES, themeValues } from "@/theme/trialThemes";
 import { setThemeMode, type ThemeMode, useThemeMode } from "../theme.ts";
 import { CONTROL_SECTIONS } from "./Controls.tsx";
 import { FOUNDATION_SECTIONS } from "./Foundations.tsx";
@@ -19,7 +19,8 @@ const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
 function useTrialTheme(name: string) {
   useEffect(() => {
-    const values = TRIAL_THEMES.find((theme) => theme.name === name)?.values ?? {};
+    const theme = TRIAL_THEMES.find((one) => one.name === name);
+    const values = theme && theme !== TRIAL_THEMES[0] ? themeValues(theme.choice) : {};
     const { style } = document.documentElement;
     for (const [token, value] of Object.entries(values)) style.setProperty(`--gooko-${token}`, value);
     return () => {
