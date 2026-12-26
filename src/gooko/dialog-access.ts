@@ -4,6 +4,7 @@
 
 import { projectOwner } from "../access.ts";
 import { clientError } from "../client-errors.ts";
+import type { ConversationHost } from "../conversations.ts";
 import type { GookoHome } from "../home.ts";
 import { mainOf } from "../people.ts";
 import type { BridgeMethodSpec } from "../shared/bridge-methods.ts";
@@ -26,6 +27,19 @@ export function otherGookos(home: Pick<GookoHome, "root">, store: Store, userId:
 /** A person's Gooko got a new name: the other people's Gookos list it (`send_to_member`), so they relaunch after their turn. */
 export function renewOtherGookos(store: Store, userId: string, recycle: (id: string) => Promise<unknown>): void {
   for (const p of otherPeople(store, userId)) void recycle(mainOf(p.id)).catch(() => undefined);
+}
+
+/** What a saved name or impression of a person's Gooko brings along: its conversation's title, and a relaunch, as both are in its prompt. */
+export function identitySaved(
+  store: Store,
+  host: Pick<ConversationHost, "listChanged" | "recycle">,
+  userId: string,
+  saved: { readonly name: string; readonly relaunch: boolean; readonly renamed: boolean },
+): void {
+  store.setTitle(mainOf(userId), saved.name);
+  host.listChanged();
+  if (saved.relaunch) void host.recycle(mainOf(userId)).catch(() => undefined);
+  if (saved.renamed) renewOtherGookos(store, userId, (id) => host.recycle(id));
 }
 
 /** One of `otherPeople` by name (any case) or id. */

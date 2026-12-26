@@ -14,38 +14,49 @@ import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { AssistantColorPicker } from "./AssistantColorPicker.tsx";
 
-type AvatarProps = Omit<ComponentProps<typeof AvatarPicker>, "owner">;
-
-const SIZE = 56;
+type AvatarProps = ComponentProps<typeof AvatarPicker>;
 
 export function AssistantLookPicker({
   conversationId,
   color,
   onColorChange,
+  centered = false,
   ...avatar
 }: AvatarProps & {
   conversationId: string | undefined;
   color: string | undefined;
-  onColorChange: ComponentProps<typeof AssistantColorPicker>["onChange"];
+  /** Left out for a person's own Gooko, whose chat has no color of its own. */
+  onColorChange?: ComponentProps<typeof AssistantColorPicker>["onChange"];
+  /** The head of a panel rather than a field of a form: the pencil comes under the pointer. */
+  centered?: boolean;
 }) {
   const t = useT();
-  const { name, seed, value } = avatar;
-  const src = value?.kind === "upload" ? value.url : avatarSrc(value, "assistant");
-  const label = t("assistants.look");
+  const { name, owner, seed, value } = avatar;
+  const src = value?.kind === "upload" ? value.url : avatarSrc(value, owner);
+  const label = t(onColorChange ? "assistants.look" : "avatar.label");
   return (
-    <Popover.Root>
-      <Popover.Trigger aria-label={label} title={label} className={() => sx(styles.trigger)}>
-        <Avatar name={name || "A"} seed={seed} shape="square" size={SIZE} src={src} aria-hidden="true" />
-        <span {...stylex.props(styles.badge)}>
+    // Modal, as in a drawer a press beside it would close the drawer too.
+    <Popover.Root modal>
+      <Popover.Trigger aria-label={label} title={label} className={() => sx(stylex.defaultMarker(), styles.trigger)}>
+        <Avatar name={name || "A"} seed={seed} shape="square" size={56} src={src} aria-hidden="true" />
+        <span {...stylex.props(styles.badge, centered && styles.badgeQuiet)}>
           <Icon icon={IconPencil} size={12} />
         </span>
       </Popover.Trigger>
       {/* Kept mounted: the picker holds the picture just cut until the dialog saves it. */}
       <Popover.Portal keepMounted>
-        <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={8} className={() => sx(floatingStyles.positioner)}>
+        <Popover.Positioner
+          side="bottom"
+          align={centered ? "center" : "start"}
+          sideOffset={8}
+          collisionPadding={8}
+          className={() => sx(floatingStyles.positioner)}
+        >
           <Popover.Popup aria-label={label} className={(s) => sx(floatingStyles.surface, styles.popup, away(s) && floatingStyles.away)}>
-            <AvatarPicker owner="assistant" {...avatar} />
-            <AssistantColorPicker conversationId={conversationId} avatar={value} name={name} seed={seed} src={src} value={color} onChange={onColorChange} />
+            <AvatarPicker {...avatar} />
+            {onColorChange && (
+              <AssistantColorPicker conversationId={conversationId} avatar={value} name={name} seed={seed} src={src} value={color} onChange={onColorChange} />
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
@@ -58,11 +69,11 @@ const styles = stylex.create({
     position: "relative",
     flex: "none",
     display: "block",
-    width: SIZE,
-    height: SIZE,
+    width: 56,
+    height: 56,
     padding: 0,
     borderWidth: 0,
-    borderRadius: SIZE / 4,
+    borderRadius: 14,
     backgroundColor: "transparent",
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: 2,
@@ -81,6 +92,11 @@ const styles = stylex.create({
     borderColor: colors.lineStrong,
     backgroundColor: colors.popover,
     color: colors.ink,
+  },
+  badgeQuiet: {
+    opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1, [stylex.when.ancestor(":focus-visible")]: 1, [stylex.when.ancestor("[data-popup-open]")]: 1 },
+    transitionProperty: "opacity",
+    transitionDuration: "120ms",
   },
   // Six avatars to a row.
   popup: { width: 352, maxWidth: "calc(100vw - 16px)", padding: 14, gap: 16, overflowY: "auto" },

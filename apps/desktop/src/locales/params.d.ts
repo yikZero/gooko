@@ -232,7 +232,6 @@ export interface MessageParams {
   "members.meta": { readonly count: number; readonly seen: string | number };
   "members.metaDevices": { readonly count: number };
   "members.disableTitle": { readonly name: string | number };
-  "settings.assistantDefaultHint": { readonly name: string | number };
   "settings.modelsMore": { readonly count: number };
   "modelAuth.viaPlan": { readonly plan: string | number };
   "modelAuth.viaEnv": { readonly name: string | number };
@@ -304,11 +303,8 @@ export interface MessageParams {
   "automation.leasedBy": { readonly who: string | number };
   "automation.openLoginRemoteTip": { readonly host: string | number };
   "automation.browserOpenedRemote": { readonly host: string | number };
-  "assistants.editTitle": { readonly name: string | number };
   "assistants.deleteTitle": { readonly name: string | number };
   "assistants.deleteBody": { readonly name: string | number };
-  "assistants.modelDefaultNamed": { readonly model: string | number };
-  "assistants.thinkingDefaultNamed": { readonly level: string | number };
   "history.clearDay": { readonly day: string | number };
   "search.createTask": { readonly query: string | number };
   "search.indexing": { readonly done: string | number; readonly total: string | number };
@@ -411,4 +407,5 @@ export interface MessageParams {
   "mcp.sameAddress": { readonly name: string | number };
   "machines.usable": { readonly device: string | number };
   "serverUpdate.behindVersions": { readonly count: number; readonly from: string | number; readonly to: string | number };
+  "assistants.memoryEmpty": { readonly name: string | number };
 }

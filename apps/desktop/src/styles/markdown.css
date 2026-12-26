@@ -525,6 +525,21 @@
   line-height: 0;
 }
 
+/* A text of an assistant's own (its personality, a memory file) in its panel: quieter than the panel's titles. */
+.gooko-panel-prose .gooko-prose {
+  font-size: 13px;
+  line-height: calc(20 / 13);
+}
+.gooko-panel-prose .gooko-prose :is(h1, h2, h3, h4, h5, h6) {
+  margin: 16px 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: calc(20 / 13);
+}
+.gooko-panel-prose .gooko-prose :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
 /* Compact prose inside ReceiptPreviewContent HoverCard: after the rules it overrides. */
 .gooko-prose--compact :is(h1, h2, h3, h4, h5, h6) {
   font-size: 13px;

@@ -736,6 +736,48 @@ export interface AssistantInfo {
   readonly updatedAt: number;
 }
 
+/**
+ * A long-term conversation's assistant as its panel shows it (`assistant_profile`), the person's own Gooko or another
+ * one alike. `save_assistant_profile` takes any of the fields and answers with the whole.
+ */
+export interface AssistantProfile {
+  readonly conversationId: string;
+  /** Its id, as a routine names it (`ScheduleInfo.assistant`); left out for the person's own Gooko, as there. */
+  readonly assistant?: string;
+  readonly name: string;
+  /** Left out for the person's own Gooko, which has none. */
+  readonly description?: string;
+  /** SOUL.md. */
+  readonly soul: string;
+  readonly avatar?: AvatarSpec;
+  readonly color?: string;
+  readonly tint?: AssistantTint;
+}
+
+/** What an assistant remembers (`assistant_memory`). */
+export interface AssistantMemory {
+  /** From its conversations lately, not yet sorted into a file; newest first. */
+  readonly notes: readonly MemoryNote[];
+  /** Last changed first. */
+  readonly files: readonly { readonly path: string; readonly title: string; readonly updatedAt: number }[];
+}
+
+export interface MemoryNote {
+  readonly text: string;
+  /** `YYYY-MM-DD`. */
+  readonly day?: string;
+  /** The message it came from. */
+  readonly seq?: number;
+}
+
+/** One of them, with `file` (`assistant_memory`). */
+export interface AssistantMemoryFile {
+  readonly path: string;
+  readonly title: string;
+  /** Markdown. */
+  readonly text: string;
+}
+
 export interface ProjectFolderInfo {
   readonly path: string;
   readonly name: string;

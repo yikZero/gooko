@@ -651,6 +651,7 @@ export class Gooko {
         ...{ createSession: this.createSession.bind(this), addSessionWorktree: this.addSessionWorktree.bind(this) },
         revive: sessionFolderHooks(() => this.#sessionCtx()).revive,
         saveAssistant: (input) => this.#saveAssistant(input),
+        assistantsChanged: () => this.#assistantsChanged(),
         deleteAssistant: (userId, id) => this.#deleteAssistant(userId, id),
         saveSchedule: (input) => this.#saveSchedule(input),
         project: (id) => this.#project(id),
@@ -944,13 +945,14 @@ export class Gooko {
       ...uses,
     });
     this.#store.setStatus(convId, "ready");
-    this.#store.setModel(convId, uses.model, uses.thinking);
     if (input.avatar !== undefined) syncAvatarRef(this.#home, this.#store, convId, assistant.avatar);
     this.#host.unretire(convId);
-    // Apply live model change when running, or recycle idle child so SOUL, MCP allowlist, model, and automation switches take effect on its next turn.
-    const running = this.#host.isRunning(convId);
-    void this.#host.setModel(convId, uses.model, uses.thinking).catch(() => undefined);
-    if (!running) void this.#host.recycle(convId).catch(() => undefined);
+    // Only when given: a rename must not put back the model that is just being changed in the chat.
+    if (input.model !== undefined || input.thinking !== undefined) {
+      void this.#host.setModel(convId, uses.model, uses.thinking).catch(() => undefined);
+    }
+    // Its Pi read SOUL.md as it started: it starts again before its next turn.
+    void this.#host.recycle(convId).catch(() => undefined);
     this.#assistantsChanged();
     this.#host.listChanged();
     if (created && this.#autoGreet) {

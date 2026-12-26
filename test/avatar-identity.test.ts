@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { avatarSvg, designAvatars, parseAvatarArt } from "../src/avatar.ts";
-import { avatarChoiceFiles, gookoIdentityRequest, identityAvatar, readIdentity, readSoul, saveIdentity, soulForPrompt } from "../src/gooko/identity.ts";
+import { avatarChoiceFiles, identityAvatar, readIdentity, readSoul, saveIdentity, saveIdentityFrom, soulForPrompt } from "../src/gooko/identity.ts";
 import { personGookoDir } from "../src/people.ts";
 import { scratch, TEST_USER, testHome, testStore, zhError } from "./helpers.ts";
 
@@ -49,27 +49,19 @@ test("a person shapes their own Gooko: name, avatar and impression, each kept un
   assert.equal(readIdentity(home, TEST_USER).avatar, undefined);
   assert.throws(() => saveIdentity(home, TEST_USER, { name: "   " }), zhError(/名字不能为空/));
 
-  const renamed: string[] = [];
-  const reply = (await gookoIdentityRequest(home, store, TEST_USER, { op: "save", name: "Pip" }, (saved) => renamed.push(saved.name))) as {
-    identity: { name: string };
-  };
-  assert.equal(reply.identity.name, "Pip");
-  assert.deepEqual(renamed, ["Pip"]);
-  const design = (await gookoIdentityRequest(home, store, TEST_USER, { op: "design", seed: "abc" }, () => {})) as { seed: string; options: unknown[] };
-  assert.equal(design.seed, "abc");
-  assert.equal(design.options.length, 6);
+  assert.deepEqual(await saveIdentityFrom(home, store, TEST_USER, { name: "Pip" }), { name: "Pip", relaunch: true, renamed: true });
   // The app sends an AvatarSpec: Starlight is anyone's; Gooko's picture is the default, so it is not stored.
-  await gookoIdentityRequest(home, store, TEST_USER, { op: "save", avatar: { kind: "preset", id: "starlight" } }, () => {});
+  await saveIdentityFrom(home, store, TEST_USER, { avatar: { kind: "preset", id: "starlight" } });
   assert.deepEqual(identityAvatar(home, TEST_USER), { avatar: { kind: "preset", id: "starlight" } });
-  await gookoIdentityRequest(home, store, TEST_USER, { op: "save", avatar: { kind: "preset", id: "gooko" } }, () => {});
+  await saveIdentityFrom(home, store, TEST_USER, { avatar: { kind: "preset", id: "gooko" } });
   assert.deepEqual(identityAvatar(home, TEST_USER), {});
-  await assert.rejects(() => gookoIdentityRequest(home, store, TEST_USER, { op: "save", avatar: { kind: "monogram" } }, () => {}), zhError(/头像设置无效/));
+  await assert.rejects(() => saveIdentityFrom(home, store, TEST_USER, { avatar: { kind: "monogram" } }), zhError(/头像设置无效/));
   // A preset Gooko no longer ships, still in identity.json, reads as Gooko's own picture; a client cannot choose it anew.
   const retired = { kind: "preset", id: "retired" };
   writeFileSync(join(personGookoDir(home, TEST_USER), "identity.json"), `${JSON.stringify({ name: "Pip", avatar: retired }, null, 2)}\n`);
   assert.deepEqual(readIdentity(home, TEST_USER), { name: "Pip" });
   assert.deepEqual(identityAvatar(home, TEST_USER), {});
-  await assert.rejects(() => gookoIdentityRequest(home, store, TEST_USER, { op: "save", avatar: retired }, () => {}), zhError(/头像设置无效/));
+  await assert.rejects(() => saveIdentityFrom(home, store, TEST_USER, { avatar: retired }), zhError(/头像设置无效/));
   assert.equal(JSON.parse(readFileSync(join(personGookoDir(home, TEST_USER), "identity.json"), "utf8")).avatar.id, "retired");
 
   const files = avatarChoiceFiles(personGookoDir(home, TEST_USER), "abc");
@@ -90,14 +82,12 @@ test("a rename reaches the template's lines of the impression and leaves what th
   saveIdentity(home, TEST_USER, { soul: "# Pip's notes\n" });
   saveIdentity(home, TEST_USER, { name: "Pea" });
   assert.equal(readSoul(home, TEST_USER), "# Pip's notes\n");
-  // The settings dialog sends the impression with the name: the template lines follow the new name there too.
-  await gookoIdentityRequest(
-    home,
-    testStore(join(home.root, "app.sqlite")),
-    TEST_USER,
-    { op: "save", name: "Fern", avatar: null, soul: "# Pea\n\nYou are Pea, kind.\nPea likes tea.\n" },
-    () => undefined,
-  );
+  // An app may send the impression with the name: the template lines follow the new name there too.
+  await saveIdentityFrom(home, testStore(join(home.root, "app.sqlite")), TEST_USER, {
+    name: "Fern",
+    avatar: null,
+    soul: "# Pea\n\nYou are Pea, kind.\nPea likes tea.\n",
+  });
   assert.equal(readSoul(home, TEST_USER), "# Fern\n\nYou are Fern, kind.\nPea likes tea.\n");
   // An impression a rename never reached reads with the current name in the prompt.
   assert.equal(soulForPrompt("# Gooko\nYou are Gooko, kind.", "Fern"), "# Fern\nYou are Fern, kind.");

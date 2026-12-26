@@ -24,6 +24,7 @@ export function ScheduleRow({
   next,
   now,
   selected,
+  brief = false,
   onOpen,
   onPause,
 }: {
@@ -32,6 +33,8 @@ export function ScheduleRow({
   next?: number;
   now: number;
   selected: boolean;
+  /** Two lines, in a panel: a last run that went wrong is said in words, the rest is in its details. */
+  brief?: boolean;
   onOpen: () => void;
   /** Without it the row has no switch (manual and ended routines). */
   onPause?: (paused: boolean) => void;
@@ -39,6 +42,7 @@ export function ScheduleRow({
   const { t, when, rel, outcome } = useRoutineText();
   const last = schedule.running ? "running" : schedule.last?.outcome;
   const nextText = next === undefined ? (schedule.paused ? t("routines.paused") : "") : when(next, now);
+  const amiss = last === "blocked" ? t("routines.lastBlocked") : last === "failed" ? t("routines.lastFailed") : undefined;
   const cadence = [schedule.cadence, schedule.owner].filter(Boolean).join(" · ");
   return (
     <li {...stylex.props(styles.row)}>
@@ -46,33 +50,39 @@ export function ScheduleRow({
         type="button"
         aria-current={selected || undefined}
         onClick={onOpen}
-        {...stylex.props(stylex.defaultMarker(), styles.main, selected && styles.selected)}
+        {...stylex.props(stylex.defaultMarker(), styles.main, brief && styles.brief, selected && styles.selected)}
       >
-        <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(schedule)])} />
-        <span {...stylex.props(styles.text)}>
-          <span dir="auto" title={schedule.name} {...stylex.props(styles.name, schedule.paused && styles.pausedName)}>
+        {!brief && <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(schedule)])} />}
+        <span {...stylex.props(styles.text, brief && styles.briefText)}>
+          <span dir="auto" title={schedule.name} {...stylex.props(styles.name, brief && styles.briefName, schedule.paused && styles.pausedName)}>
             {schedule.name}
           </span>
-          <span dir="auto" title={cadence} {...stylex.props(styles.cadence)}>
+          <span dir="auto" title={cadence} {...stylex.props(styles.cadence, brief && styles.briefCadence)}>
             {cadence}
+            {brief && (last === "running" ? ` · ${outcome(last)}` : amiss && <span {...stylex.props(styles.amiss)}> · {amiss}</span>)}
           </span>
-          {nextText && <span {...stylex.props(styles.nextLine)}>{next === undefined ? nextText : `${nextText} · ${rel(next, now)}`}</span>}
+          {nextText && !brief && <span {...stylex.props(styles.nextLine)}>{next === undefined ? nextText : `${nextText} · ${rel(next, now)}`}</span>}
         </span>
-        {schedule.builtin && <Badge xstyle={styles.wide}>{t("routines.builtin")}</Badge>}
-        <span {...stylex.props(styles.next, next === undefined && styles.faint)}>
-          {nextText}
-          {next !== undefined && <span {...stylex.props(styles.rel)}>{rel(next, now)}</span>}
-        </span>
-        <span {...stylex.props(styles.last)}>
-          {last && (
-            <Badge tone={outcomeTone[last]} dot={last === "running"} live={last === "running"}>
-              {outcome(last)}
-            </Badge>
-          )}
-        </span>
+        {!brief && schedule.builtin && <Badge xstyle={styles.wide}>{t("routines.builtin")}</Badge>}
+        {!brief && (
+          <>
+            <span {...stylex.props(styles.next, next === undefined && styles.faint)}>
+              {nextText}
+              {next !== undefined && <span {...stylex.props(styles.rel)}>{rel(next, now)}</span>}
+            </span>
+            <span {...stylex.props(styles.last)}>
+              {last && (
+                <Badge tone={outcomeTone[last]} dot={last === "running"} live={last === "running"}>
+                  {outcome(last)}
+                </Badge>
+              )}
+            </span>
+          </>
+        )}
       </button>
       {onPause ? (
         <Switch
+          size={brief ? "sm" : "md"}
           checked={!schedule.paused}
           onCheckedChange={(on) => onPause(!on)}
           aria-label={`${schedule.name}: ${schedule.paused ? t("routines.resume") : t("routines.pause")}`}
@@ -114,6 +124,8 @@ const styles = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: "120ms",
   },
+  brief: { minHeight: 48, paddingBlock: 6 },
+  amiss: { color: colors.warn },
   selected: { backgroundColor: { default: colors.select, ":hover": colors.select } },
   mark: {
     flex: "none",
@@ -152,6 +164,9 @@ const styles = stylex.create({
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   },
+  briefText: { flexDirection: "column", alignItems: "stretch", gap: 0 },
+  briefName: { maxWidth: "100%" },
+  briefCadence: { fontSize: 12, lineHeight: "16px" },
   nextLine: {
     display: { default: "none", [NARROWEST]: "block" },
     color: colors.muted,

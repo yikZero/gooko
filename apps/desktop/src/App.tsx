@@ -26,7 +26,7 @@ import { ContextMenu } from "@/components/ui/Menu";
 import { Toaster, toast } from "@/components/ui/Toaster";
 import { Tooltip, TooltipProvider } from "@/components/ui/Tooltip";
 import { IconSidebarSimpleLeftWide } from "@/icons/central";
-import { type AssistantInfo, type ConnectionStatus, GookoClient, useClient } from "./client.ts";
+import { type ConnectionStatus, GookoClient, useClient } from "./client.ts";
 import { modalIsOpen } from "./components/focusTrap.ts";
 import { GookoIdentityContext, gookoIdentityOf } from "./components/GookoIdentity.tsx";
 import { buildMainContextItems } from "./components/LinkHoverPreview.tsx";
@@ -38,6 +38,7 @@ import { useT } from "./i18n.ts";
 import { isPrimaryModifier } from "./keys.ts";
 import { mentionTargets } from "./mentions.ts";
 import { resetModels, useModels } from "./models.ts";
+import { ASSISTANT_DETAILS_KEY } from "./views/conversation/detailsPanel.ts";
 import "./theme.ts";
 import { homeIdOf } from "./navigation.ts";
 import { syncNotificationAvatars } from "./notificationAvatars.ts";
@@ -46,6 +47,7 @@ import { serverCompat } from "./protocolCompat.ts";
 import { queryClient } from "./queryClient.ts";
 import { useSidebarPane } from "./sidebarPane.ts";
 import { stopConversation } from "./takeBack.ts";
+import { soulDrafts } from "./views/assistant/soulDrafts.ts";
 import { ConversationPage, clearLostSends } from "./views/ConversationPage.tsx";
 import { clearExpandStore } from "./views/conversation/expandState.tsx";
 import { clearScrollMemory } from "./views/conversation/scrollMemory.ts";
@@ -116,6 +118,7 @@ export function App() {
       clearExpandStore();
       clearScrollMemory();
       clearTurnIdMemory();
+      soulDrafts.clear();
       draftStore.clearAll();
       queryClient.clear();
     }
@@ -211,7 +214,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   );
   const backFromSettings = useCallback(() => commitPage(pageHistory.leaveSettings()), [commitPage, pageHistory]);
   const [addProjectOpen, setAddProjectOpen] = useState(false);
-  const [assistantModal, setAssistantModal] = useState<{ mode: "create" } | { mode: "edit"; assistant: AssistantInfo } | null>(null);
+  const [newAssistant, setNewAssistant] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<{ readonly id: string; readonly title: string }>();
   const sidebar = useSidebarPane();
@@ -296,13 +299,25 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const onOpenCommand = useCallback(() => setCommandOpen(true), []);
   const onCloseCommand = useCallback(() => setCommandOpen(false), []);
   const onOpenAddProject = useCallback(() => setAddProjectOpen(true), []);
-  const onOpenAddAssistant = useCallback(() => setAssistantModal({ mode: "create" }), []);
+  const onOpenAddAssistant = useCallback(() => setNewAssistant(true), []);
+  // An assistant is changed in the panel beside its chat.
+  const [detailsAsked, setDetailsAsked] = useState(0);
   const onOpenEditAssistant = useCallback(
     (id: string) => {
-      const found = assistants.find((a) => a.id === id);
-      if (found) setAssistantModal({ mode: "edit", assistant: found });
+      localStorage.setItem(ASSISTANT_DETAILS_KEY, "1");
+      setDetailsAsked((n) => n + 1);
+      setPage({ kind: "conversation", id });
     },
-    [assistants],
+    [setPage],
+  );
+  const onAssistantDeleted = useCallback(
+    (id: string) => {
+      const homeId = homeIdOf(client.conversations);
+      setKeptConv((prev) => (prev?.id === id ? null : prev));
+      pageHistory.forget(id, homeId);
+      setPage({ kind: "conversation", id: homeId });
+    },
+    [setPage, pageHistory.forget],
   );
   const onOpenConversation = useCallback((id: string, title?: string) => setPage({ kind: "conversation", id, ...(title ? { title } : {}) }), [setPage]);
   const onEditProject = useCallback((id: string) => setPage({ kind: "settings", section: `project:${id}` }), [setPage]);
@@ -463,8 +478,9 @@ function Workspace({ status }: { status: ConnectionStatus }) {
                 collapsed={collapsed}
                 onRename={onRename}
                 onOpenSettings={onOpenSettings}
-                onEditAssistant={onOpenEditAssistant}
                 onSelectConversation={onOpenConversation}
+                detailsAsked={detailsAsked}
+                onAssistantDeleted={onAssistantDeleted}
               />
             </Activity>
           )}
@@ -562,25 +578,14 @@ function Workspace({ status }: { status: ConnectionStatus }) {
           />
         </Suspense>
       )}
-      {assistantModal && (
+      {newAssistant && (
         <Suspense fallback={null}>
           <AssistantDialog
-            key={assistantModal.mode === "edit" ? assistantModal.assistant.id : "new"}
             client={client}
-            models={models}
-            editing={assistantModal.mode === "edit" ? assistantModal.assistant : null}
-            onClose={() => setAssistantModal(null)}
-            onSaved={(saved, created) => {
-              setAssistantModal(null);
-              if (created) setPage({ kind: "conversation", id: saved.conversationId });
-            }}
-            onDeleted={(deletedConvId) => {
-              setAssistantModal(null);
-              setKeptConv((prev) => (prev?.id === deletedConvId ? null : prev));
-              pageHistory.forget(deletedConvId, homeIdOf(client.conversations));
-              if (page.kind === "conversation" && page.id === deletedConvId) {
-                setPage({ kind: "conversation", id: homeIdOf(client.conversations) });
-              }
+            onClose={() => setNewAssistant(false)}
+            onCreated={(created) => {
+              setNewAssistant(false);
+              setPage({ kind: "conversation", id: created.conversationId });
             }}
           />
         </Suspense>

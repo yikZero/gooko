@@ -1,7 +1,11 @@
 // Whether a session's details panel starts open. It shows the session's branch, changes and PR, so it opens by itself
 // only for a session with a git worktree; a session in a plain folder starts with it closed. The person's last
 // open/close choice (`gooko.details`) still decides for worktree sessions, and a toggle on the page always wins.
+// An assistant's panel is about the assistant, not about what is going on: it opens only where it was left open.
 import type { ConversationInfo } from "../../client.ts";
+
+/** Where an assistant's panel is remembered as open, apart from the tasks'. */
+export const ASSISTANT_DETAILS_KEY = "gooko.assistantDetails";
 
 /** The session works in a git worktree of its own: its branch, or a worktree in one of its folders. */
 export function sessionHasWorktree(info: Pick<ConversationInfo, "branch" | "workspaces"> | undefined): boolean {

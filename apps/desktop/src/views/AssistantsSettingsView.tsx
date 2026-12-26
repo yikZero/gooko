@@ -1,115 +1,61 @@
-// Settings -> Assistants: shows main Gooko (chief of staff) and built-in specialist assistants,
-// with the model and thinking level of each (either follows the assistants' default or is its own).
+// Settings -> Assistants: what all assistants start from, the person's own Gooko and the others. Each is changed in the
+// panel beside its chat, and may be given another model in the chat itself.
 
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Select } from "@/components/ui/Select";
-import { toast } from "@/components/ui/Toaster";
-import { IconPlusLarge, IconRobot2 } from "@/icons/central";
+import { IconChevronRightMedium, IconPlusLarge, IconRobot2 } from "@/icons/central";
+import { colors } from "@/theme/tokens.stylex";
 import type { AssistantInfo, GookoClient } from "../client.ts";
 import { useGookoIdentity } from "../components/GookoIdentity.tsx";
 import { AssistantAvatar, SpecialistAvatar } from "../components/StatusMark.tsx";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { assistantChoices, type ModelChoices } from "../models.ts";
+import type { ModelChoices } from "../models.ts";
 import { homeIdOf } from "../navigation.ts";
-import { GookoIdentityDialog } from "./settings/GookoIdentityDialog.tsx";
 import { SettingsPageHeader, SettingsSectionHeader } from "./settings/SettingsHeader.tsx";
 import { settingsStyles } from "./settings/settings.styles.ts";
-import type { SettingsSnapshotController } from "./settings/useSettingsSnapshot.ts";
-
-/** What one assistant uses of its own; empty: the assistants' default. */
-type Own = { readonly model: string; readonly thinking: string };
 
 export interface AssistantsSettingsViewProps {
   client: GookoClient;
   assistants: readonly AssistantInfo[];
   models: ModelChoices;
-  controller: SettingsSnapshotController;
-  onOpenConversation: (id: string) => void;
   onAddAssistant: () => void;
-  onEditAssistant: (id: string) => void;
+  /** With its conversation. */
+  onEditAssistant: (conversationId: string) => void;
+  /** To where the default model is chosen. */
+  onOpenModels: () => void;
 }
 
-export function AssistantsSettingsView({
-  client,
-  assistants,
-  models,
-  controller,
-  onOpenConversation,
-  onAddAssistant,
-  onEditAssistant,
-}: AssistantsSettingsViewProps) {
+export function AssistantsSettingsView({ client, assistants, models, onAddAssistant, onEditAssistant, onOpenModels }: AssistantsSettingsViewProps) {
   const t = useT();
   const own = useGookoIdentity();
-  const [identityOpen, setIdentityOpen] = useState(false);
-  const [savingId, setSavingId] = useState<string | null>(null);
-  const settings = controller.snapshot?.settings;
-
-  const choices = assistantChoices(models, t);
-
-  const saveMain = ({ model, thinking }: Partial<Own>) => {
-    setSavingId("main");
-    void controller
-      .enqueuePatch(() => controller.patchServer({ mainModel: model, mainThinkingLevel: thinking }))
-      .finally(() => setSavingId((cur) => (cur === "main" ? null : cur)));
-  };
-
-  const saveSpecialist = async (assistant: AssistantInfo, change: Partial<Own>) => {
-    if (savingId === assistant.id) return;
-    setSavingId(assistant.id);
-    try {
-      await client.request("save_assistant", {
-        id: assistant.id,
-        name: assistant.name,
-        ...change,
-      });
-    } catch (reason) {
-      toast.error(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setSavingId((cur) => (cur === assistant.id ? null : cur));
-    }
-  };
-
-  const modelRow = (name: string, { model, thinking }: Own, busy: boolean, save: (change: Partial<Own>) => void) => {
-    const levels = choices.thinkingOptions(model, thinking);
-    return (
-      <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
-        <span {...stylex.props(settingsStyles.label)}>
-          <b {...stylex.props(settingsStyles.labelTitle)}>{t(levels.length > 0 ? "assistants.modelAndThinking" : "assistants.model")}</b>
-        </span>
-        <span {...stylex.props(settingsStyles.modelControls)}>
-          <Select
-            xstyle={[settingsStyles.field, settingsStyles.selectModelBeside]}
-            aria-label={`${name} ${t("assistants.model")}`}
-            value={model}
-            disabled={busy || models.models.length === 0}
-            options={choices.modelOptions(model)}
-            onChange={(next) => save(choices.switchTo(next, thinking))}
-          />
-          {levels.length > 0 && (
-            <Select
-              xstyle={settingsStyles.selectThinkingNamed}
-              aria-label={`${name} ${t("settings.defaultThinking")}`}
-              value={thinking}
-              disabled={busy || models.models.length === 0}
-              options={levels}
-              onChange={(next) => save({ thinking: next })}
-            />
-          )}
-        </span>
-      </div>
-    );
-  };
-
+  const byDefault = models.assistantFallback ?? models.fallback;
+  const defaultName = models.models.find((m) => m.id === byDefault)?.name ?? byDefault?.split("/").pop();
   return (
     <>
       <SettingsPageHeader title={t("assistants.title")} description={t("assistants.subtitle")} />
 
-      <SettingsSectionHeader title={t("assistants.mainSection")} first />
+      <SettingsSectionHeader title={t("assistants.defaultsSection")} first />
+      <section {...stylex.props(settingsStyles.card)} aria-label={t("assistants.defaultsSection")}>
+        <button
+          type="button"
+          {...stylex.props(settingsStyles.row, settingsStyles.rowBtn, settingsStyles.rowBtnFirst, settingsStyles.rowBtnLast)}
+          onClick={onOpenModels}
+        >
+          <span {...stylex.props(settingsStyles.label)}>
+            <b {...stylex.props(settingsStyles.labelTitle)}>{t("settings.defaultsSection")}</b>
+            <small {...stylex.props(settingsStyles.labelDesc)}>{t("settings.assistantDefaultHint")}</small>
+          </span>
+          <span {...stylex.props(styles.rowActions, styles.value)}>
+            {defaultName}
+            <Icon icon={IconChevronRightMedium} size={12} className={stylex.props(settingsStyles.rowChevron).className} />
+          </span>
+        </button>
+      </section>
+
+      <SettingsSectionHeader title={t("assistants.mainSection")} />
       <section {...stylex.props(settingsStyles.card)} aria-label={t("assistants.mainSection")}>
         <div {...stylex.props(settingsStyles.row)}>
           <span {...stylex.props(settingsStyles.rowMain)}>
@@ -122,20 +68,11 @@ export function AssistantsSettingsView({
             </span>
           </span>
           <span {...stylex.props(styles.rowActions)}>
-            <Button size="sm" variant="secondary" onClick={() => onOpenConversation(homeIdOf(client.conversations))}>
-              {t("assistants.openChat")}
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => setIdentityOpen(true)}>
-              {t("gookoIdentity.edit")}
+            <Button size="sm" variant="secondary" onClick={() => onEditAssistant(homeIdOf(client.conversations))}>
+              {t("assistants.edit")}
             </Button>
           </span>
         </div>
-        {modelRow(
-          own.name,
-          { model: settings?.mainModel ?? "", thinking: settings?.mainThinkingLevel ?? "" },
-          controller.loading || savingId === "main",
-          saveMain,
-        )}
       </section>
 
       <SettingsSectionHeader
@@ -174,23 +111,19 @@ export function AssistantsSettingsView({
               </span>
             </span>
             <span {...stylex.props(styles.rowActions)}>
-              <Button size="sm" variant="secondary" onClick={() => onOpenConversation(a.conversationId)}>
-                {t("assistants.openChat")}
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => onEditAssistant(a.id)}>
+              <Button size="sm" variant="secondary" onClick={() => onEditAssistant(a.conversationId)}>
                 {t("assistants.edit")}
               </Button>
             </span>
           </div>
-          {modelRow(a.name, { model: a.model ?? "", thinking: a.thinking ?? "" }, savingId === a.id, (change) => void saveSpecialist(a, change))}
         </section>
       ))}
-      <GookoIdentityDialog client={client} open={identityOpen} onOpenChange={setIdentityOpen} />
     </>
   );
 }
 
 const styles = stylex.create({
+  value: { color: colors.muted },
   rowActions: {
     display: "inline-flex",
     alignItems: "center",

@@ -53,9 +53,11 @@ import { handleTaskRequest } from "../tasks/requests.ts";
 import type { Tasks } from "../tasks/tasks.ts";
 import { handleSecretRequest } from "../vault/requests.ts";
 import type { SecretVault } from "../vault/secrets.ts";
+import { assistantMemory, assistantMemoryFile, assistantProfile, keepAssistantModel, saveAssistantProfile } from "./assistant-profile.ts";
 import type { FirstModel } from "./first-model.ts";
 import { type CreateSession, makeParamHelpers, unknownRequest } from "./helpers.ts";
-import { handleSettingsRequest } from "./settings-requests.ts";
+import { avatarChoices } from "./identity.ts";
+import { handleSettingsRequest, saveSettingsRequest } from "./settings-requests.ts";
 import { handleSkillRequest } from "./skill-requests.ts";
 
 export interface GookoRequestContext {
@@ -87,6 +89,8 @@ export interface GookoRequestContext {
   readonly revive: (id: string) => LocalText | undefined; // sets a finished session's folder up again (src/sessions/revive.ts)
   readonly addSessionWorktree: (id: string, options: AddSessionWorktreeOptions) => Promise<AddedSessionWorktree>;
   readonly saveAssistant: (input: SaveAssistantInput) => Promise<AssistantInfo>;
+  /** Tells the apps after an assistant was changed without it. */
+  readonly assistantsChanged: () => void;
   readonly deleteAssistant: (userId: string, id: string) => Promise<void>;
   readonly saveSchedule: (input: ScheduleInput) => ScheduleInfo;
   readonly project: (id: string) => Project;
@@ -170,6 +174,16 @@ async function handleCoreRequest(ctx: GookoRequestContext, method: MethodsIn<"co
       });
       return { assistant: withTint(ctx.home, assistant) };
     }
+    case "assistant_profile":
+      return assistantProfile(ctx, need("conversation"));
+    case "save_assistant_profile":
+      return await saveAssistantProfile(ctx, need("conversation"), params);
+    case "assistant_memory": {
+      const file = str("file");
+      return file ? assistantMemoryFile(ctx, need("conversation"), file) : assistantMemory(ctx, need("conversation"));
+    }
+    case "design_avatars":
+      return avatarChoices(str("seed")?.slice(0, 40) || undefined);
     case "delete_assistant": {
       await ctx.deleteAssistant(client.userId, need("id"));
       return { ok: true };
@@ -184,9 +198,12 @@ async function handleCoreRequest(ctx: GookoRequestContext, method: MethodsIn<"co
       const outcome = ctx.reads.markRead(client.userId, client.deviceId, need("conversation"));
       return outcome === "kept" ? { pending: true } : {};
     }
-    case "set_model":
-      await ctx.host.setModel(need("conversation"), need("model"), str("thinking") || undefined);
+    case "set_model": {
+      const [conversation, model, thinking] = [need("conversation"), need("model"), str("thinking") || undefined];
+      await ctx.host.setModel(conversation, model, thinking);
+      if (keepAssistantModel(ctx, conversation, model, thinking)) ctx.assistantsChanged();
       return {};
+    }
     case "list_models": {
       const settings = settingsFor(ctx.home, client.userId);
       // Only providers Gooko's Pi is logged in to (auth.json's keys; nothing else is read from it) or that its

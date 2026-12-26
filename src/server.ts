@@ -12,13 +12,10 @@ import { REFUSALS } from "./command-refusals.ts";
 import type { ConversationHost } from "./conversations.ts";
 import { handleFilesHttpRequest } from "./files/http.ts";
 import { MAX_MESSAGE_FILES, MAX_UPLOAD_BYTES } from "./files/types.ts";
-import { renewOtherGookos } from "./gooko/dialog-access.ts";
-import { gookoIdentityRequest } from "./gooko/identity.ts";
 import type { Gooko } from "./gooko.ts";
 import { hostDisplayName } from "./hostname.ts";
 import { handleMembers } from "./members.ts";
 import { isLocalConnection, isLoopbackBind, pairingUrls, reachableLanAddresses } from "./pairing.ts";
-import { mainOf } from "./people.ts";
 import type {
   ClientContext,
   ClientMessage,
@@ -577,7 +574,6 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
             // The requests that need this socket. A missing entry is a compile error; `undefined` passes the request on.
             const params = message.params;
             const client = clientCtx;
-            const homeRoot = options.homeRoot;
             const connection = {
               update_proxy: () => ({ proxy: client.isLocal ? (options.hostProxy?.() ?? null) : null }),
               set_client_state: () => {
@@ -603,18 +599,6 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
                 await readyForPairing(client.role);
                 return desk.invite(client.userId);
               },
-              // Without a home this server keeps no identity of its own: the request goes on to `options.gooko`.
-              gooko_identity: homeRoot
-                ? () => {
-                    const userId = client.userId;
-                    return gookoIdentityRequest({ root: homeRoot }, options.store, userId, params, (saved) => {
-                      options.store.setTitle(mainOf(userId), saved.name);
-                      options.host.listChanged();
-                      if (saved.relaunch) void options.host.recycle(mainOf(userId)).catch(() => undefined);
-                      if (saved.renamed) renewOtherGookos(options.store, userId, (id) => options.host.recycle(id));
-                    });
-                  }
-                : undefined,
               members: async () => {
                 if (client.role === "owner" && (params.op === "create" || params.op === "invite")) await readyForPairing(client.role);
                 return handleMembers(options.store, client.role, params, desk.invite, disconnectUser);

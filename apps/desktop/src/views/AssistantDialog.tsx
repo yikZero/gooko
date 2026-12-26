@@ -1,76 +1,51 @@
-// Create or edit a specialist assistant: name, avatar, description, SOUL.md persona, optional model and thinking level, and delete.
+// A new assistant: name, look, what it is good at and personality. Changed later in the panel beside its chat
+// (assistant/AssistantPanel.tsx); its model is chosen in the chat.
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { AlertDialog, Dialog } from "@/components/ui/Dialog";
-import { Select } from "@/components/ui/Select";
+import { Dialog } from "@/components/ui/Dialog";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { sharedStyles } from "@/theme/shared.styles";
 import { colors } from "@/theme/tokens.stylex";
+import type { AssistantColor } from "../../../../src/shared/assistant-color.ts";
 import type { AssistantInfo, GookoClient } from "../client.ts";
-import { type AvatarDraft, avatarForSave, sameAvatar } from "../components/AvatarPicker.tsx";
-import { useGookoIdentity } from "../components/GookoIdentity.tsx";
+import { type AvatarDraft, avatarForSave } from "../components/AvatarPicker.tsx";
 import { useT } from "../i18n.ts";
-import { assistantChoices, type ModelChoices } from "../models.ts";
 import { homeIdOf } from "../navigation.ts";
 import { AssistantLookPicker } from "./AssistantLookPicker.tsx";
 
 export interface AssistantDialogProps {
   client: GookoClient;
-  models: ModelChoices;
-  editing?: AssistantInfo | null;
   onClose: () => void;
-  onSaved: (assistant: AssistantInfo, created: boolean) => void;
-  /** With the deleted assistant's conversation id. */
-  onDeleted?: (conversationId: string) => void;
+  onCreated: (assistant: AssistantInfo) => void;
 }
 
-export function AssistantDialog({ client, models, editing, onClose, onSaved, onDeleted }: AssistantDialogProps) {
+export function AssistantDialog({ client, onClose, onCreated }: AssistantDialogProps) {
   const t = useT();
-  const own = useGookoIdentity();
-  const isEdit = Boolean(editing);
-  const canDelete = Boolean(editing);
-  const [name, setName] = useState(editing?.name ?? "");
-  const [description, setDescription] = useState(editing?.description ?? "");
-  const [avatar, setAvatar] = useState<AvatarDraft>(editing?.avatar);
-  const [color, setColor] = useState(editing?.color);
-  const [soul, setSoul] = useState(editing?.soul ?? "");
-  const [model, setModel] = useState(editing?.model ?? "");
-  const [thinking, setThinking] = useState(editing?.thinking ?? "");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [avatar, setAvatar] = useState<AvatarDraft>();
+  const [color, setColor] = useState<AssistantColor>();
+  const [soul, setSoul] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
-  const choices = assistantChoices(models, t);
-  const thinkingLevels = choices.thinkingOptions(model, thinking);
-  const chooseModel = (next: string) => {
-    const change = choices.switchTo(next, thinking);
-    setModel(change.model);
-    setThinking(change.thinking);
-  };
 
   const save = async () => {
     const trimmedName = name.trim();
-    if (!trimmedName || saving || deleting) return;
+    if (!trimmedName || saving) return;
     setError("");
     setSaving(true);
     try {
-      // A new assistant has no conversation yet: its picture goes up with its person's Gooko's uploads.
-      const avatarChanged = !sameAvatar(avatar, editing?.avatar);
-      const uploadTo = editing?.conversationId ?? homeIdOf(client.conversations);
       const res = await client.request<{ assistant: AssistantInfo }>("save_assistant", {
-        ...(editing ? { id: editing.id } : {}),
         name: trimmedName,
         description: description.trim(),
-        ...(avatarChanged ? { avatar: await avatarForSave(client, uploadTo, avatar) } : {}),
-        ...(color !== editing?.color ? { color: color ?? null } : {}),
+        // It has no conversation yet: its picture goes up with its person's Gooko's uploads.
+        ...(avatar ? { avatar: await avatarForSave(client, homeIdOf(client.conversations), avatar) } : {}),
+        ...(color ? { color } : {}),
         soul,
-        model,
-        thinking,
       });
-      onSaved(res.assistant, !isEdit);
+      onCreated(res.assistant);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -78,31 +53,7 @@ export function AssistantDialog({ client, models, editing, onClose, onSaved, onD
     }
   };
 
-  const remove = async () => {
-    if (!editing || !canDelete || saving || deleting) return;
-    setError("");
-    setDeleting(true);
-    try {
-      await client.request("delete_assistant", { id: editing.id });
-      setConfirmDelete(false);
-      onDeleted?.(editing.conversationId);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-      setConfirmDelete(false);
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const busy = saving || deleting;
-  const isDirty =
-    name !== (editing?.name ?? "") ||
-    description !== (editing?.description ?? "") ||
-    !sameAvatar(avatar, editing?.avatar) ||
-    color !== editing?.color ||
-    soul !== (editing?.soul ?? "") ||
-    model !== (editing?.model ?? "") ||
-    thinking !== (editing?.thinking ?? "");
+  const isDirty = Boolean(name || description || avatar || color || soul);
 
   const onFormKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) {
@@ -112,134 +63,75 @@ export function AssistantDialog({ client, models, editing, onClose, onSaved, onD
   };
 
   return (
-    <>
-      <Dialog
-        error={error}
-        open
-        closeOnBackdrop={!isDirty}
-        onOpenChange={(open) => !open && !busy && onClose()}
-        title={editing ? t("assistants.editTitle", { name: editing.name }) : t("assistants.addTitle")}
-        size="lg"
-        closeLabel={t("common.close")}
-        footer={
-          <div {...stylex.props(styles.footer)}>
-            <div {...stylex.props(styles.footerGroup)}>
-              {canDelete && (
-                <Button variant="destructive" disabled={busy} onClick={() => setConfirmDelete(true)}>
-                  {t("assistants.delete")}
-                </Button>
-              )}
-            </div>
-            <div {...stylex.props(styles.footerGroup)}>
-              <Button variant="secondary" disabled={busy} onClick={onClose}>
-                {t("common.cancel")}
-              </Button>
-              <Button variant="primary" disabled={!name.trim() || deleting} loading={saving} onClick={() => void save()}>
-                {t("settings.save")}
-              </Button>
-            </div>
-          </div>
-        }
-      >
-        <form {...stylex.props(sharedStyles.form)} onSubmit={(e) => e.preventDefault()} onKeyDown={onFormKeyDown}>
-          <div {...stylex.props(styles.formRow)}>
-            <AssistantLookPicker
-              client={client}
-              name={name.trim()}
-              seed={editing?.id ?? (name.trim().toLowerCase() || "new")}
-              current={editing?.avatar}
-              value={avatar}
-              onChange={setAvatar}
-              conversationId={editing?.conversationId}
-              color={color}
-              onColorChange={setColor}
-            />
-            <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-              <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-name">
-                {t("assistants.name")}
-              </label>
-              <TextField
-                id="asst-name"
-                data-autofocus={!isEdit ? "" : undefined}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("assistants.namePlaceholder")}
-              />
-            </div>
-          </div>
-
-          <div {...stylex.props(styles.formRow)}>
-            <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-              <span {...stylex.props(styles.fieldLabel)}>{t("assistants.model")}</span>
-              <Select aria-label={t("assistants.model")} value={model} options={choices.modelOptions(model)} onChange={chooseModel} />
-            </div>
-            {thinkingLevels.length > 0 && (
-              <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-                <span {...stylex.props(styles.fieldLabel)}>{t("settings.defaultThinking")}</span>
-                <Select aria-label={t("settings.defaultThinking")} value={thinking} options={thinkingLevels} onChange={setThinking} />
-              </div>
-            )}
-          </div>
-
-          <div {...stylex.props(styles.formField)}>
-            <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-desc">
-              {t("assistants.description")}
+    <Dialog
+      error={error}
+      open
+      closeOnBackdrop={!isDirty}
+      onOpenChange={(open) => !open && !saving && onClose()}
+      title={t("assistants.addTitle")}
+      size="lg"
+      closeLabel={t("common.close")}
+      footer={
+        <>
+          <Button variant="secondary" disabled={saving} onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" disabled={!name.trim()} loading={saving} onClick={() => void save()}>
+            {t("settings.save")}
+          </Button>
+        </>
+      }
+    >
+      <form {...stylex.props(sharedStyles.form)} onSubmit={(e) => e.preventDefault()} onKeyDown={onFormKeyDown}>
+        <div {...stylex.props(styles.formRow)}>
+          <AssistantLookPicker
+            client={client}
+            owner="assistant"
+            name={name.trim()}
+            seed={name.trim().toLowerCase() || "new"}
+            current={undefined}
+            value={avatar}
+            onChange={setAvatar}
+            conversationId={undefined}
+            color={color}
+            onColorChange={setColor}
+          />
+          <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
+            <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-name">
+              {t("assistants.name")}
             </label>
-            <TextField
-              id="asst-desc"
-              data-autofocus={isEdit ? "" : undefined}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t("assistants.descriptionPlaceholder")}
-            />
+            <TextField id="asst-name" data-autofocus="" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("assistants.namePlaceholder")} />
           </div>
+        </div>
 
-          <div {...stylex.props(styles.formField)}>
-            <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-soul">
-              {t("assistants.soul")}
-            </label>
-            <TextArea
-              id="asst-soul"
-              minRows={6}
-              maxRows={14}
-              value={soul}
-              onChange={(e) => setSoul(e.target.value)}
-              onSubmitShortcut={() => void save()}
-              placeholder={t("assistants.soulPlaceholder")}
-            />
-            <small {...stylex.props(styles.fieldHint)}>{t("assistants.soulHint")}</small>
-          </div>
-        </form>
-      </Dialog>
-      {editing && (
-        <AlertDialog
-          open={confirmDelete}
-          onOpenChange={(open) => !open && !deleting && setConfirmDelete(false)}
-          danger
-          title={t("assistants.deleteTitle", { name: editing.name })}
-          description={t("assistants.deleteBody", { name: own.name })}
-          confirmLabel={t("assistants.deleteConfirm")}
-          cancelLabel={t("common.cancel")}
-          onConfirm={remove}
-        />
-      )}
-    </>
+        <div {...stylex.props(styles.formField)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-desc">
+            {t("assistants.description")}
+          </label>
+          <TextField id="asst-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("assistants.descriptionPlaceholder")} />
+        </div>
+
+        <div {...stylex.props(styles.formField)}>
+          <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-soul">
+            {t("assistants.soul")}
+          </label>
+          <TextArea
+            id="asst-soul"
+            minRows={6}
+            maxRows={14}
+            value={soul}
+            onChange={(e) => setSoul(e.target.value)}
+            onSubmitShortcut={() => void save()}
+            placeholder={t("assistants.soulPlaceholder")}
+          />
+          <small {...stylex.props(styles.fieldHint)}>{t("assistants.soulHint")}</small>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
 const styles = stylex.create({
-  footer: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-    width: "100%",
-  },
-  footerGroup: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 8,
-  },
   formRow: {
     display: "flex",
     alignItems: "flex-end",

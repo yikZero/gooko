@@ -17,7 +17,6 @@ import { sharedStyles } from "@/theme/shared.styles";
 import { recommendedModels } from "../../../../../src/shared/recommended-model.ts";
 import { nearestThinkingLevel, USUAL_THINKING_LEVEL } from "../../../../../src/shared/thinking.ts";
 import { type GookoClient, useClient } from "../../client.ts";
-import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
 import { ProviderMark, providerLabel } from "../../components/ProviderMark.tsx";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -40,7 +39,6 @@ export interface ModelsSettingsSectionProps {
 export function ModelsSettingsSection({ client, controller, loadError }: ModelsSettingsSectionProps) {
   const t = useT();
   const queryClient = useQueryClient();
-  const own = useGookoIdentity();
   const { snapshot, snapshotRef, loading, enqueuePatch, patchServer, modelsChanged } = controller;
   const settings = snapshot?.settings;
   // A member's defaults are their own; the model list is the owner's (docs/multi-user.md §0).
@@ -295,7 +293,7 @@ export function ModelsSettingsSection({ client, controller, loadError }: ModelsS
               <span {...stylex.props(settingsStyles.label)}>
                 <b {...stylex.props(settingsStyles.labelTitle)}>{t("settings.assistantDefault")}</b>
                 <small {...stylex.props(settingsStyles.labelDesc, modelGone(assistantModelRef) && settingsStyles.errorText)}>
-                  {modelGone(assistantModelRef) ? t("settings.modelUnavailable") : t("settings.assistantDefaultHint", { name: own.name })}
+                  {modelGone(assistantModelRef) ? t("settings.modelUnavailable") : t("settings.assistantDefaultHint")}
                 </small>
               </span>
               <span {...stylex.props(settingsStyles.modelControls)}>

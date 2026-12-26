@@ -2,7 +2,7 @@
 // the mapping between Pi's thinking levels and the picker's thinking switch + effort.
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { nearestThinkingLevel, supportedThinkingLevels, USUAL_THINKING_LEVEL } from "../../../src/shared/thinking.ts";
+import { nearestThinkingLevel, supportedThinkingLevels } from "../../../src/shared/thinking.ts";
 import type { GookoClient } from "./client.ts";
 import { providerIcon, providerLabel } from "./components/ProviderMark.tsx";
 import { language, type Translate } from "./i18n.ts";
@@ -47,8 +47,6 @@ export interface ModelChoices {
   fallback?: string;
   /** provider/id of the model an assistant without one of its own uses. */
   assistantFallback?: string;
-  /** The thinking level of an assistant without one of its own; unset: the usual one. */
-  assistantThinking?: string;
   thinking?: string;
 }
 
@@ -78,9 +76,7 @@ export function useModels(client: GookoClient, connected: boolean): ModelChoices
   const { data } = useQuery({
     queryKey: [...MODELS_KEY, lang],
     queryFn: async (): Promise<ModelChoices> => {
-      const answer = await client.request<{ models: PiModel[]; default: string; assistantDefault?: string; assistantThinking?: string; thinking?: string }>(
-        "list_models",
-      );
+      const answer = await client.request<{ models: PiModel[]; default: string; assistantDefault?: string; thinking?: string }>("list_models");
       return {
         models: byProvider(answer.models).map((m) => {
           const levels = resolveThinkingLevels(m);
@@ -96,7 +92,6 @@ export function useModels(client: GookoClient, connected: boolean): ModelChoices
         }),
         fallback: answer.default,
         ...(answer.assistantDefault ? { assistantFallback: answer.assistantDefault } : {}),
-        assistantThinking: answer.assistantThinking,
         thinking: answer.thinking,
       };
     },
@@ -171,29 +166,4 @@ export const contextSize = (tokens: number): string => (tokens < 1_000_000 ? `${
 /** `level` for another model: kept where it takes it (or is not on the list), else "" (follow the default). */
 export function thinkingFor(model: PickerModel | undefined, level: string): string {
   return !model || levelsOf(model).includes(level) ? level : "";
-}
-
-/** What an assistant may run on, in the settings page and its dialog. An empty choice follows the assistants' default
- *  (Models → Assistants) and says what that is. */
-export function assistantChoices(models: ModelChoices, t: Translate) {
-  const byDefault = models.assistantFallback ?? models.fallback;
-  const listed = (id: string | undefined) => models.models.find((m) => m.id === id);
-  const modelOf = (own: string) => listed(own || byDefault);
-  const defaultName = listed(byDefault)?.name ?? byDefault?.split("/").pop();
-  return {
-    modelOptions: (own: string): { value: string; label: string; icon?: ReactNode }[] => [
-      { value: "", label: defaultName ? t("assistants.modelDefaultNamed", { model: defaultName }) : t("assistants.modelDefault") },
-      ...models.models.map((m) => ({ value: m.id, label: m.name, icon: m.icon })),
-      ...(own && !listed(own) ? [{ value: own, label: own }] : []),
-    ],
-    /** None for a model that does not think. The default is the level this model makes of it. */
-    thinkingOptions: (own: string, thinking: string) => {
-      const model = modelOf(own);
-      const wanted = models.assistantThinking ?? USUAL_THINKING_LEVEL;
-      const level = model ? nearestThinkingLevel(levelsOf(model), wanted) : wanted;
-      return thinkingOptions(model, thinking, t("assistants.thinkingDefaultNamed", { level: levelLabel(level, t) }), t);
-    },
-    /** The change to another model: a level it does not take goes back to the default. */
-    switchTo: (own: string, thinking: string) => ({ model: own, thinking: thinkingFor(modelOf(own), thinking) }),
-  };
 }

@@ -9,7 +9,7 @@ import { resolveAssistantSender } from "../sender-tag.ts";
 import { briefWithPersonWords, requestNote } from "../sessions/news.ts";
 import type { ConversationRow } from "../store.ts";
 import type { DialogTools, GookoDialogContext } from "./dialog.ts";
-import { findPerson, memberMessage, memberMessageAllowed, renewOtherGookos } from "./dialog-access.ts";
+import { findPerson, identitySaved, memberMessage, memberMessageAllowed } from "./dialog-access.ts";
 import { clip, lastAssistantFromEntries, MAIN } from "./helpers.ts";
 import { readIdentity, saveIdentity } from "./identity.ts";
 
@@ -169,11 +169,7 @@ export async function handleAssistantDialog(
         ...(nextName ? { name: nextName } : {}),
         ...(hasSoul ? { soul: input.soul as string } : {}),
       });
-      ctx.store.setTitle(row.id, identity.name);
-      ctx.host.listChanged();
-      // Name and SOUL.md are baked into Pi's launch prompt, so recycle after this turn settles to apply them next turn.
-      if (nextName || hasSoul) void ctx.host.recycle(row.id).catch(() => undefined);
-      if (identity.name !== before) renewOtherGookos(ctx.store, row.userId, (id) => ctx.host.recycle(id));
+      identitySaved(ctx.store, ctx.host, row.userId, { name: identity.name, relaunch: Boolean(nextName) || hasSoul, renamed: identity.name !== before });
       return {
         name: identity.name,
         note: "Saved. Your new name shows in the apps now; the impression applies from your next turn.",
