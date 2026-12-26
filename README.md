@@ -82,7 +82,8 @@ still running stays out of the way, and the rest can wait until the day you choo
 
 The app keeps itself up to date.
 
-**On a Linux machine** that stays on, the server runs without the app, and your Mac connects to it:
+**On a machine that stays on**, Linux or a Mac, the server runs without the app, and your Mac and iPhone
+connect to it:
 
 ```bash
 curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
@@ -113,7 +114,7 @@ connect over your own network, encrypted, and each device is paired once.
 | I want to | Read |
 |---|---|
 | Install or remove Gooko, or see where my data lives | [docs/install.md](docs/install.md) |
-| Run the server on Linux | [docs/server.md](docs/server.md) |
+| Run the server without the app | [docs/server.md](docs/server.md) |
 | Know how updates work | [docs/update.md](docs/update.md) |
 | Understand what it remembers | [docs/memory.md](docs/memory.md) |
 | Know how it follows up on tasks | [docs/follow-ups.md](docs/follow-ups.md) |

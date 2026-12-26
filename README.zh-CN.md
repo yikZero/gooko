@@ -74,7 +74,7 @@ Gooko 把私人助手和编程智能体放在一台常开的电脑上，你在�
 
 应用会自动更新。
 
-**在常开的 Linux 机器上**，可以只装服务，再用 Mac 连接它：
+**在常开的 Linux 机器或 Mac 上**，可以只装服务，再用 Mac 和 iPhone 连接它：
 
 ```bash
 curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
@@ -101,7 +101,7 @@ Gooko 还在早期开发阶段，变化会比较频繁。
 | 我想 | 看这里 |
 |---|---|
 | 安装、卸载，或者查看数据存在哪里 | [docs/install.md](docs/install.md) |
-| 在 Linux 上运行服务 | [docs/server.md](docs/server.md) |
+| 不装应用，只运行服务 | [docs/server.md](docs/server.md) |
 | 了解怎么更新 | [docs/update.md](docs/update.md) |
 | 了解它会记住什么 | [docs/memory.md](docs/memory.md) |
 | 了解它怎么跟进任务 | [docs/follow-ups.md](docs/follow-ups.md) |
