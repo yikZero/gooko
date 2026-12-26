@@ -18,7 +18,8 @@ const SECOND_CHARS = 120;
 interface SidebarItemProps extends Omit<ComponentPropsWithRef<"button">, "className" | "style" | "type" | "title" | "children"> {
   /** A 28 px picture, centered on both lines. */
   avatar?: ReactNode;
-  /** Without a picture: a mark in the 16 px slot before the name. */
+  /** Without a picture: a mark in a 16 px slot before the name. Leave it out in a list whose rows rarely have one, or all
+   *  the same: an empty slot reads as something missing. */
   mark?: ReactNode;
   name: string;
   time?: ReactNode;
@@ -53,7 +54,7 @@ export function SidebarItem({ avatar, mark, name, time, second, tag, muted, curr
           {...stylex.props(styles.navItem, styles.navSession, second ? local.two : local.one)}
           aria-current={current ? "page" : undefined}
         >
-          {avatar ?? <span {...stylex.props(local.mark)}>{mark}</span>}
+          {avatar ?? (mark !== undefined && <span {...stylex.props(local.mark)}>{mark}</span>)}
           <span {...stylex.props(local.lines)}>
             <span {...stylex.props(local.top)}>
               <span dir="auto" {...stylex.props(styles.navTitle, local.name, muted && local.muted)}>
@@ -101,7 +102,7 @@ const local = stylex.create({
   top: { display: "flex", alignItems: "center", gap: 8, minWidth: 0, height: 18 },
   name: { fontWeight: 500, lineHeight: "18px" },
   muted: { fontWeight: 400, color: colors.muted },
-  time: { display: "inline-flex", fontSize: 11, lineHeight: "18px" },
+  time: { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, lineHeight: "18px" },
   second: {
     overflow: "hidden",
     whiteSpace: "nowrap",

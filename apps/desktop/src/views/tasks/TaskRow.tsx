@@ -73,10 +73,13 @@ export function TaskRow({
       data-inbox-row=""
       data-conversation-id={task.id}
       data-task-id={done ? undefined : task.id}
+      // Set aside or done, all of its list is: no mark would tell one from another.
       mark={
-        <span role="img" aria-label={label}>
-          <TaskMark mark={markOf(task)} />
-        </span>
+        done || task.attention === "parked" ? undefined : (
+          <span role="img" aria-label={label}>
+            <TaskMark mark={markOf(task)} />
+          </span>
+        )
       }
       name={task.title}
       muted={done}

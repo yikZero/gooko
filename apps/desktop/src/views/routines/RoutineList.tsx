@@ -57,17 +57,18 @@ export const RoutineList = memo(function RoutineList({ client, page, projects, a
     return (
       <SidebarItem
         key={raw.id}
-        mark={
-          mark !== "none" &&
-          last !== "none" && (
-            <span role="img" aria-label={outcome(last)}>
-              <TaskMark mark={mark} />
-            </span>
-          )
-        }
         name={raw.name}
         muted={ui.paused}
-        time={ui.paused ? t("routines.paused") : raw.nextRunAt ? rel(raw.nextRunAt, now) : undefined}
+        time={
+          <>
+            {mark !== "none" && last !== "none" && (
+              <span role="img" aria-label={outcome(last)} {...stylex.props(local.mark)}>
+                <TaskMark mark={mark} />
+              </span>
+            )}
+            {ui.paused ? t("routines.paused") : raw.nextRunAt && rel(raw.nextRunAt, now)}
+          </>
+        }
         second={ui.cadence}
         current={picked === raw.id}
         where={ui.owner}
@@ -112,4 +113,6 @@ export const RoutineList = memo(function RoutineList({ client, page, projects, a
 
 const local = stylex.create({
   section: { marginTop: 16 },
+  // Beside the time: most rows have none, and room kept for it before the names would stand empty.
+  mark: { display: "inline-flex" },
 });

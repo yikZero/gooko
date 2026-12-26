@@ -36,7 +36,9 @@ between its icons and its list; what scrolls there fades at its edges.
 - **A row in the sidebar** is 30 px with one line: what leads it (an icon, a mark) is centered 26 px from the list's
   edge, and its title starts at 42 px. **An assistant's row** is 44 px with two: name and time, then one line of its last
   message (or of a draft). Its 28 px avatar starts where the icons do and has 8 px on every side, to the words too. The
-  rows of "For you" and of the schedules are the same (`SidebarItem`), with a mark in place of the avatar. The row that was
+  rows of "For you" and of the schedules are the same (`SidebarItem`), with a mark in place of the avatar. Where rows
+  rarely have a mark (schedules) or would all have the same (set aside, done), no room is kept for it: the names stand under
+  their heading, and a schedule's mark is beside its time. The row that was
   picked stays where it is while it is open, even when opening it reads it.
 - **An edge one can drag** (the sidebar's, the panel's) is its hairline: under the pointer the line itself darkens, fading
   out at both ends (`colors.edgeActive`). No bar beside it.
