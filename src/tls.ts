@@ -27,6 +27,9 @@ export function ensureTlsIdentity(dir: string): TlsIdentity {
         "ec",
         "-pkeyopt",
         "ec_paramgen_curve:prime256v1",
+        // By its name: macOS's own openssl spells the curve out, and Apple's network code refuses such a certificate.
+        "-pkeyopt",
+        "ec_param_enc:named_curve",
         "-nodes",
         "-days",
         "3650",
