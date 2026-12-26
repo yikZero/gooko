@@ -11,8 +11,10 @@ import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
 import type { Shades } from "@/theme/palette";
 import { bubbleColors, colors, fontSize, lineHeight, radii, sendColors, shadows } from "@/theme/tokens.stylex";
+import { TRIAL_THEMES } from "@/theme/trialThemes";
+import type { Section } from "./Foundations.tsx";
 
-export type Mode = "light" | "dark";
+type Mode = "light" | "dark";
 
 /** Every custom property the stylesheets give the root, for light or dark: a scope has to say them all again. */
 function rootDeclarations(mode: Mode): string {
@@ -30,7 +32,7 @@ function rootDeclarations(mode: Mode): string {
 }
 
 /** What is inside is in this theme and in this mode, whatever the page itself is in. */
-export function ThemeScope({ mode, shades, children }: { readonly mode: Mode; readonly shades: Shades; readonly children: ReactNode }) {
+function ThemeScope({ mode, shades, children }: { readonly mode: Mode; readonly shades: Shades; readonly children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const scope = ref.current;
@@ -53,7 +55,7 @@ const TASKS = [
 ] as const;
 
 /** A window of the app with the shared controls, made-up content. */
-export function AppPreview() {
+function AppPreview() {
   const [tab, setTab] = useState("routines");
   const [on, setOn] = useState(true);
   return (
@@ -136,31 +138,34 @@ export function AppPreview() {
   );
 }
 
-/** The same window drawn small, in the palette's own colors. */
-export function MiniWindow({ shades }: { readonly shades: Shades }) {
-  const fill = (token: string) => ({ backgroundColor: shades[token] });
-  const faint = { backgroundColor: shades.tone, opacity: 0.2 };
+function Themes() {
   return (
-    <span aria-hidden="true" {...stylex.props(styles.mini)} style={fill("page")}>
-      <span {...stylex.props(styles.miniSide)}>
-        <span {...stylex.props(styles.miniLine)} style={fill("tray-hover")} />
-        <span {...stylex.props(styles.miniLine)} style={faint} />
-        <span {...stylex.props(styles.miniLine)} style={faint} />
-      </span>
-      <span {...stylex.props(styles.miniMain)} style={fill("panel")}>
-        <span {...stylex.props(styles.miniBubble)} style={fill("bubble")} />
-        <span {...stylex.props(styles.miniLine)} style={{ backgroundColor: shades.tone, opacity: 0.7 }} />
-        <span {...stylex.props(styles.miniLine, styles.miniShort)} style={{ backgroundColor: shades.tone, opacity: 0.4 }} />
-        <span {...stylex.props(styles.miniTray)} style={fill("tray")}>
-          <span {...stylex.props(styles.miniButton)} style={fill("button")} />
-          <span {...stylex.props(styles.miniDot)} style={fill("accent")} />
-        </span>
-      </span>
-    </span>
+    <div {...stylex.props(styles.themes)}>
+      {TRIAL_THEMES.map(({ name, light, dark }) => (
+        <div key={name} {...stylex.props(styles.theme)}>
+          <h3 {...stylex.props(styles.themeName)}>{name}</h3>
+          <ThemeScope mode="light" shades={light}>
+            <AppPreview />
+          </ThemeScope>
+          <ThemeScope mode="dark" shades={dark}>
+            <AppPreview />
+          </ThemeScope>
+        </div>
+      ))}
+    </div>
   );
 }
 
+export const THEMES_SECTION: Section = {
+  title: "Themes",
+  note: "The same steps from ground to ground in each; only the hue and its strength differ. Color stays at the edges, and what is read is on white or nearly white.",
+  Body: Themes,
+};
+
 const styles = stylex.create({
+  themes: { display: "grid", gap: 32 },
+  theme: { display: "grid", gap: 12 },
+  themeName: { margin: 0, fontSize: fontSize.title, lineHeight: lineHeight.title, fontWeight: 500, color: colors.strong },
   scope: { minWidth: 0, color: colors.ink },
   app: {
     display: "grid",
@@ -225,13 +230,4 @@ const styles = stylex.create({
     lineHeight: lineHeight.small,
     color: colors.text,
   },
-  mini: { display: "flex", width: "100%", height: 56, overflow: "hidden" },
-  miniSide: { display: "grid", alignContent: "start", gap: 4, width: "30%", padding: 6 },
-  miniMain: { display: "grid", alignContent: "start", flex: 1, gap: 4, padding: 6 },
-  miniLine: { display: "block", height: 4, borderRadius: 2 },
-  miniShort: { width: "60%" },
-  miniBubble: { display: "block", justifySelf: "end", width: "50%", height: 10, borderRadius: 5 },
-  miniTray: { display: "flex", alignItems: "center", justifyContent: "space-between", paddingBlock: 4, paddingInline: 4, borderRadius: 4 },
-  miniButton: { display: "block", width: 20, height: 8, borderRadius: 2 },
-  miniDot: { display: "block", width: 6, height: 6, borderRadius: "50%" },
 });

@@ -627,7 +627,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
       // The traffic lights sit on the centerline of the 48px top row (sidebar head and page header).
       titleBarStyle: "hiddenInset",
       trafficLightPosition: TRAFFIC_LIGHT_POS,
-      backgroundColor: nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f8",
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f9",
       webPreferences: {
         preload: path.join(dirname, "preload.cjs"),
         contextIsolation: true,

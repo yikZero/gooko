@@ -76,6 +76,15 @@ button 6, a field 6 · 7 · 8 (sm · md · lg), a menu or select 12 with 8 on it
 | Status | `link`, `ok`, `warn`, `danger`, `merged`, `dot-*` | the same hue in every theme: they say something |
 | Fixed | `qr-*`, `brand-*`, `link-icon-*`, `overlay` | never |
 
+How a theme's colors are found (`theme/palette.ts`), after Radix Colors, Tailwind and Linear's theme generator:
+
+- One set of lightness steps for the grounds of every theme, in OKLCH, where equal steps look equal.
+- A ground holds little of its hue: a chroma of 0.002 to 0.01 in light, about twice that in dark. Black and white has a
+  trace of a cool one (286) in both. More reads as a color, and takes the eye from states.
+- Color stays at the edges (sidebar, trays, a button); what is read lies on white or nearly white.
+- Second words have 4.5:1 by WCAG and Lc 50 by APCA. The first is too kind to gray words on black, so in dark the second decides.
+- Blue is no theme's accent, as it says "link"; nor is a red near `danger`.
+
 So a color that is black or white at some strength is written from `--gooko-tone`, not as `rgba(0, 0, 0, …)`.
 
 **Neutral by default, on both clients.** A screen where nothing has stopped has no color in it but its links:

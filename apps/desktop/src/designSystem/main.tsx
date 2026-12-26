@@ -13,14 +13,15 @@ import { TRIAL_THEMES, themeValues } from "@/theme/trialThemes";
 import { setThemeMode, type ThemeMode, useThemeMode } from "../theme.ts";
 import { CONTROL_SECTIONS } from "./Controls.tsx";
 import { FOUNDATION_SECTIONS } from "./Foundations.tsx";
+import { THEMES_SECTION } from "./Themes.tsx";
 
-const SECTIONS = [...FOUNDATION_SECTIONS, ...CONTROL_SECTIONS];
+const SECTIONS = [THEMES_SECTION, ...FOUNDATION_SECTIONS, ...CONTROL_SECTIONS];
 const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
 function useTrialTheme(name: string) {
   useEffect(() => {
     const theme = TRIAL_THEMES.find((one) => one.name === name);
-    const values = theme && theme !== TRIAL_THEMES[0] ? themeValues(theme.choice) : {};
+    const values = theme ? themeValues(theme) : {};
     const { style } = document.documentElement;
     for (const [token, value] of Object.entries(values)) style.setProperty(`--gooko-${token}`, value);
     return () => {
