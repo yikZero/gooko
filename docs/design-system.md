@@ -322,9 +322,8 @@ A long-lived assistant (`main`, `assistant`) is a continuous conversation that l
 | `status` | Actionable strip | Extension errors (`gooko-extension-error`) and interrupted-message recovery |
 
 **Each thing once.** The result’s line says which task, its pictures show the outcome, the reply says what to
-make of it. How the work went (`Worked for 52s ›`) stands over the latest reply only. A newer turn takes the line away,
-unless the reader has scrolled up, where nothing may move; the steps of an earlier reply then open under it, from the
-button beside its time (desktop) or its menu (iPhone). A line that also says how the turn began or ended stays.
+make of it. How the work went (`Worked for 52s ›`) stands over every reply and opens there: one place for it, and
+nothing moves when a newer turn begins.
 
 Live operational state (such as running background commands) belongs in a transient header pill that disappears once
 settled, not in chat messages.

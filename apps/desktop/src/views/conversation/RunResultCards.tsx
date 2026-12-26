@@ -109,7 +109,7 @@ function ResultCard({
     const showPreview = Boolean(card.preview) && !open && !answered;
     return (
       <div {...stylex.props(styles.compactCard)}>
-        <div {...stylex.props(styles.compactHead, rowHoverMarker)}>
+        <div {...stylex.props(styles.compactHead, rowHoverMarker)} title={clock.time(card.at)}>
           <button
             ref={toggle}
             type="button"
@@ -119,7 +119,6 @@ function ResultCard({
               !hasDetail && styles.compactStatic,
               hasDetail && turnHeadMarker,
             )}
-            title={clock.time(card.at)}
             aria-expanded={hasDetail ? open : undefined}
             disabled={!hasDetail}
             onClick={() => hasDetail && setOpen((v) => !v)}

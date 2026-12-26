@@ -60,9 +60,6 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
     /// Step keys of draft disclosures the reader opened, handed to the stored row that replaces the draft.
     private var draftStepKeys = Set<String>()
     private var hadDraft = false
-    private var heldLines = ChatHeldLines()
-    /// Steps just opened under this reply: brought on screen with the next commit, when they start below it.
-    var revealAside: String?
     private var palette = ChatPalette.resolve(UITraitCollection.current)
 
     private let tailWake = ProcessTailWake()
@@ -406,7 +403,7 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             // Only rows a picture has loaded for have a version; skip scanning every other row's text for one.
             imageVersion: rowImageVersions[row.id].map { row.showsImages ? $0 : 0 } ?? 0,
             ownerTodo: row.ownerTodo, quickReplies: row.quickReplies, decisionAnswers: row.decisionAnswers,
-            isLatestTurn: row.isLatestTurn, settled: row.settled, stepsAside: row.stepsAside,
+            isLatestTurn: row.isLatestTurn, settled: row.settled,
             answered: row.answered, pendingNote: row.pendingNote,
             indicatorBelow: row.indicatorBelow,
             lead: ProcessLive.leadThought(row.stored, expanded: expanded),
@@ -441,7 +438,6 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             next: next,
             replySent: next.map { $0.callId == quickReplySent } ?? false,
             waitingForAnswer: isGenerating && viewModel.pendingDecisions?.holdsTurn == true)
-        heldLines.update(&rows, reading: !reader.sticksToBottom)
         // What waits at the tail while the conversation compacts says so (it goes in once that ends).
         if viewModel.state.isCompacting {
             for index in rows.indices where rows[index].id.hasPrefix("sending-") {
@@ -724,9 +720,6 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             scrollToRowAndPulse(id: resolved, animated: true)
         } else if let reveal {
             revealTop(of: reveal)
-        } else if let id = revealAside, let top = displayed[id]?.asideTop {
-            revealAside = nil
-            revealSteps(of: id, top: top)
         }
         prepared = prepared.filter { keep.contains($0.key) }
         reportEdges()
@@ -1246,7 +1239,6 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             } else {
                 opening = !expanded.contains(key)
                 if opening { expanded.insert(key) } else { expanded.remove(key) }
-                if !opening, key.hasPrefix("proc:") { heldLines.hold(rowId) }
             }
             if key.hasPrefix("proc:draft-"), let draft = rows.last(where: { $0.id == "live-draft" }),
                 case .assistant(let segments, _, _, _, _, _, _, _) = draft.kind

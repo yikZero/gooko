@@ -202,6 +202,8 @@ export function useRoutineList({
           schedule={selected.raw}
           runs={runsQuery.data}
           runsLoading={runsQuery.isLoading}
+          runsError={runsQuery.isError ? errorText(runsQuery.error) : ""}
+          allPaused={allPaused}
           running={selected.running}
           targetName={assistantName(selected.raw.assistant) ?? own.name}
           onRunNow={() => void runNow(selected.raw)}

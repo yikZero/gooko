@@ -48,8 +48,6 @@ extension ChatHistoryController {
                 text, copying: { row.readableText ?? text }, quoting: row.quotableText ?? text, of: row, press?.target)
             children.append(UIMenu(options: .displayInline, preferredElementSize: .medium, children: actions))
         }
-        let steps = row.stepsMenu(expanded: expanded) { [weak self] in self?.showSteps(of: row) }
-        if let steps { children.append(steps) }
         return UIMenu(children: children)
     }
 

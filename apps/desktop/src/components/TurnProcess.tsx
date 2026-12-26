@@ -54,7 +54,7 @@ const RUNNING_ACTIVITY_KEY: Record<Exclude<RunningToolActivity, "generic">, Plai
 };
 
 /** What the head of a finished turn says of its steps: how long they took, else what they were. */
-export function settledStepsLabel(steps: readonly ProcessStep[], durationMs: number | undefined, t: ReturnType<typeof useT>): string {
+function settledStepsLabel(steps: readonly ProcessStep[], durationMs: number | undefined, t: ReturnType<typeof useT>): string {
   if (durationMs !== undefined && durationMs >= 1000) return t("chat.workedFor", { duration: formatTurnDuration(durationMs, language()) });
   const tools = steps.filter((step) => step.kind === "tool").length;
   if (tools === 0) return t("chat.thought");
@@ -62,7 +62,6 @@ export function settledStepsLabel(steps: readonly ProcessStep[], durationMs: num
 }
 
 export const TurnProcess = memo(function TurnProcess({
-  headless,
   steps,
   durationMs,
   client,
@@ -77,8 +76,6 @@ export const TurnProcess = memo(function TurnProcess({
   unanswered = false,
   scopeKey,
 }: {
-  /** Its head is a button in the turn's footer, or in the strip of what it did: this is only what opens under that. */
-  headless?: "footer" | "strip";
   steps: readonly ProcessStep[];
   durationMs?: number;
   client?: GookoClient;
@@ -125,9 +122,15 @@ export const TurnProcess = memo(function TurnProcess({
   // Live and not pinned open by the user: the steps grow up to a fixed height, then scroll inside it with faded edges.
   // A turn that stopped half-way opens the same way, on its last steps.
   const windowed = open && liveAutoExpanded;
+  const windowRef = useRef<HTMLDivElement>(null);
   // Every open timeline stays within the window's height and scrolls inside it; only the live (or just stopped) one
   // follows its end.
   const capped = open;
+  // It keeps that height while it folds, and with it its place; opened again by hand it begins at the top.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when it opens
+  useLayoutEffect(() => {
+    if (open && !windowed && windowRef.current) windowRef.current.scrollTop = 0;
+  }, [open]);
   const runs = useMemo(() => {
     const folded = attachThoughtsToNarration(foldThoughts(steps)) as ProcessStep[];
     const shown = visibleSteps(
@@ -136,7 +139,6 @@ export const TurnProcess = memo(function TurnProcess({
     );
     return groupStepRuns(shown, (step) => (step.kind === "tool" && step.status === "success" ? step.label.group : undefined));
   }, [steps]);
-  const windowRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const [fade, setFade] = useState({ top: false, bottom: false });
   const measure = () => {
@@ -245,38 +247,27 @@ export const TurnProcess = memo(function TurnProcess({
 
   return (
     <div {...stylex.props(styles.root)} data-active={active || undefined}>
-      {!headless && (
-        <button
-          type="button"
-          {...stylex.props(styles.head, !expandable && styles.headStatic, turnHeadMarker)}
-          aria-expanded={expandable ? open : undefined}
-          disabled={!expandable}
-          onClick={() => expandable && setManualOpen(!open, segmentKey)}
-        >
-          {active && (
-            <span {...stylex.props(styles.thinkingMark)} aria-hidden="true">
-              {PIXEL_DELAYS.map((delay, i) => (
-                <i key={i} {...stylex.props(styles.thinkingPixel, styles.thinkingPixelDelay(delay))} />
-              ))}
-            </span>
-          )}
-          {!active && triggerFailed && <span {...stylex.props(styles.triggerDot)} aria-hidden="true" />}
-          <span {...stylex.props(styles.label, active && styles.labelActive)}>{label}</span>
-          <FoldChevron open={open} xstyle={[styles.chevron, !expandable && styles.chevronHidden]} />
-        </button>
-      )}
+      <button
+        type="button"
+        {...stylex.props(styles.head, !expandable && styles.headStatic, turnHeadMarker)}
+        aria-expanded={expandable ? open : undefined}
+        disabled={!expandable}
+        onClick={() => expandable && setManualOpen(!open, segmentKey)}
+      >
+        {active && (
+          <span {...stylex.props(styles.thinkingMark)} aria-hidden="true">
+            {PIXEL_DELAYS.map((delay, i) => (
+              <i key={i} {...stylex.props(styles.thinkingPixel, styles.thinkingPixelDelay(delay))} />
+            ))}
+          </span>
+        )}
+        {!active && triggerFailed && <span {...stylex.props(styles.triggerDot)} aria-hidden="true" />}
+        <span {...stylex.props(styles.label, active && styles.labelActive)}>{label}</span>
+        <FoldChevron open={open} xstyle={[styles.chevron, !expandable && styles.chevronHidden]} />
+      </button>
       <Fold open={open}>
         {everOpened && (
-          <div
-            ref={windowRef}
-            onScroll={onWindowScroll}
-            {...stylex.props(
-              styles.timeline,
-              headless === "footer" && styles.underFooter,
-              capped && styles.window,
-              capped && styles.windowFade(fade.top, fade.bottom),
-            )}
-          >
+          <div ref={windowRef} onScroll={onWindowScroll} {...stylex.props(styles.timeline, styles.window, styles.windowFade(fade.top, fade.bottom))}>
             {runs.map((run, index) => {
               const step = run.items[0]!;
               if (step.kind === "trigger") {

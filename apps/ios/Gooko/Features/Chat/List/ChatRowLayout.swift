@@ -82,8 +82,6 @@ struct ChatRow: Sendable, Equatable {
     /// False while this row's turn still runs (what it writes now may be the row below): what the turn kept for good is
     /// said once, under its answer, when it has settled.
     var settled = true
-    /// An earlier reply: the line of its steps is not over it (`ChatRow+Aside.swift`).
-    var stepsAside = false
     /// A result the assistant has replied to: a closed card leaves out its preview.
     var answered = false
     /// A compaction label follows this live turn: its process block leaves out the line under its steps.
@@ -143,7 +141,7 @@ struct ChatRow: Sendable, Equatable {
         case .thinking: return []
         case .assistant(let segments, _, let stop, _, _, _, _, let triggers):
             let hasError: Bool = if case .error = stop { true } else { false }
-            var keys: [String] = (hasError ? ["err:\(id)"] : []) + [asideKey]
+            var keys: [String] = hasError ? ["err:\(id)"] : []
             if !triggers.isEmpty, !segments.contains(where: { if case .process = $0 { true } else { false } }) {
                 keys.append("proc:triggers:\(id)")
             }
@@ -320,7 +318,7 @@ struct ChatRow: Sendable, Equatable {
                     gapAbove: draft.isEmpty ? draftGap : 6))
         }
         if atLatest, let notes = PendingNotesRow.row(pendingNotes, assistantName: assistantName) { rows.append(notes) }
-        Self.putAside(&rows)
+        Self.markAnswered(&rows)
         return rows
     }
 }
@@ -491,11 +489,8 @@ final class ChatRowLayout: @unchecked Sendable {
     let height: CGFloat
     let nodes: [ChatNode]
     let regions: [Region]
-    /// Where the steps opened under an earlier reply start.
-    let asideTop: CGFloat?
 
-    init(height: CGFloat, nodes: [ChatNode], regions: [Region] = [], asideTop: CGFloat? = nil) {
-        self.asideTop = asideTop
+    init(height: CGFloat, nodes: [ChatNode], regions: [Region] = []) {
         self.height = height
         self.nodes = nodes
         self.regions = regions
@@ -577,8 +572,7 @@ enum ChatRowLayoutEngine {
                 rowId: row.id, segments: segments, toolImages: toolImages, stop: stop,
                 files: files, streaming: streaming, settled: row.settled, durationMs: durationMs, folded: folded,
                 decisionAnswers: row.decisionAnswers, isLatest: row.isLatestTurn, indicator: row.indicatorBelow,
-                lead: ProcessLive.leadThought(row.stored, expanded: context.expanded), triggers: triggers,
-                asideKey: row.stepsAside ? row.asideKey : nil)
+                lead: ProcessLive.leadThought(row.stored, expanded: context.expanded), triggers: triggers)
             // What a settled turn kept for good, above the line that says what the owner has to do. Not while it runs:
             // between two rounds the row is not streaming, and the receipts would show above what is written next.
             if row.settled, !streaming { builder.receipts(TurnReceipts.of(segments)) }
@@ -605,8 +599,7 @@ enum ChatRowLayoutEngine {
             }()
             builder.thinkingPlaceholder(label: resolvedLabel, detail: detail)
         }
-        return ChatRowLayout(
-            height: ceil(builder.y), nodes: builder.nodes, regions: builder.regions, asideTop: builder.asideTop)
+        return ChatRowLayout(height: ceil(builder.y), nodes: builder.nodes, regions: builder.regions)
     }
 
     struct Builder {
@@ -614,7 +607,6 @@ enum ChatRowLayoutEngine {
         var nodes: [ChatNode] = []
         var regions: [ChatRowLayout.Region] = []
         var y: CGFloat = 0
-        var asideTop: CGFloat?
 
         static func measureWidth(_ text: String, font: UIFont) -> CGFloat {
             let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
@@ -824,8 +816,7 @@ enum ChatRowLayoutEngine {
             isLatest: Bool = false,
             indicator: Bool = false,
             lead: String? = nil,
-            triggers: [SystemTriggerItem] = [],
-            asideKey: String? = nil
+            triggers: [SystemTriggerItem] = []
         ) -> Bool {
             let isAborted: Bool = if case .aborted = stop { true } else { false }
             let isTruncated: Bool = if case .length = stop { true } else { false }
@@ -848,7 +839,6 @@ enum ChatRowLayoutEngine {
             var previousWasProcess: Bool? = nil
             var usedDuration = false
             var attachedTriggers = false
-            var aside: AsideSteps?
             if !triggers.isEmpty, processCount == 0 {
                 process(
                     key: "proc:triggers:\(rowId)", steps: [], files: files, streaming: false,
@@ -860,10 +850,6 @@ enum ChatRowLayoutEngine {
             for (segIndex, segment) in segments.enumerated() {
                 switch segment {
                 case .process(let segmentId, let steps):
-                    if asideKey != nil, !isOpen("proc:\(segmentId)") {
-                        aside = (steps, imagesBySegment[segmentId] ?? [])
-                        continue
-                    }
                     if let prev = previousWasProcess {
                         y += ChatRow.intraTurnSegmentGap(previousWasProcess: prev, nextIsProcess: true)
                     }
@@ -898,7 +884,6 @@ enum ChatRowLayoutEngine {
                 }
             }
 
-            asideSteps(aside, key: asideKey, files: files, durationMs: durationMs, folded: folded)
             // Pictures go with the steps of the call that returned them; any other (no step shows its call) under the turn.
             if !unplaced.isEmpty {
                 y += 8

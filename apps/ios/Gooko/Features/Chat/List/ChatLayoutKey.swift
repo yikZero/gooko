@@ -20,7 +20,6 @@ struct ChatLayoutKey: Sendable, Equatable {
     let decisionAnswers: [AnsweredItem]
     let isLatestTurn: Bool
     let settled: Bool
-    let stepsAside: Bool
     let answered: Bool
     let pendingNote: String?
     let indicatorBelow: Bool

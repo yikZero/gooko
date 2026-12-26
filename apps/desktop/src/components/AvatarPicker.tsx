@@ -74,7 +74,6 @@ export function AvatarPicker({
   useEffect(() => {
     void design().catch(() => undefined);
   }, [design]);
-  useEffect(() => () => (upload ? URL.revokeObjectURL(upload.url) : undefined), [upload]);
 
   const pick = (file: File | undefined) => {
     if (file?.type.startsWith("image/") && file.type !== "image/svg+xml") setCropping(file);
@@ -104,6 +103,8 @@ export function AvatarPicker({
         onCancel={() => setCropping(null)}
         onDone={(file) => {
           const next = { kind: "upload", file, url: URL.createObjectURL(file) } as const;
+          // Only once another takes its place: a panel that is hidden for a while still shows it when it is back.
+          if (upload) URL.revokeObjectURL(upload.url);
           setUpload(next);
           setCropping(null);
           onChange(next);
