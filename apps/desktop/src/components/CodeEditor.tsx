@@ -2,7 +2,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { mergeStylexClass } from "@/theme/shared.styles";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 export interface CodeEditorProps {
   value: string;
@@ -107,7 +107,7 @@ const styles = stylex.create({
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
     boxShadow: {
-      default: `inset 0 0 0 0.5px ${colors.line}`,
+      default: shadows.hairlineInset,
       ":focus-within": `inset 0 0 0 1px ${colors.accent}, 0 0 0 2px color-mix(in srgb, ${colors.accent} 16%, transparent)`,
     },
     overflow: "hidden",
@@ -130,8 +130,8 @@ const styles = stylex.create({
     borderRightColor: colors.line,
     color: colors.muted,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     fontVariantNumeric: "tabular-nums",
     textAlign: "right",
     userSelect: "none",
@@ -153,8 +153,8 @@ const styles = stylex.create({
       color: colors.faint,
     },
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     tabSize: 2,
     whiteSpace: "pre",
     overflow: "auto",

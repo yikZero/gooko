@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { away, floatingStyles } from "@/components/ui/floating";
 import { sx } from "@/components/ui/sx";
 import { IconPencil } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, motion, radii } from "@/theme/tokens.stylex";
 import { AvatarPicker } from "../components/AvatarPicker.tsx";
 import { avatarSrc } from "../components/GookoIdentity.tsx";
 import { useT } from "../i18n.ts";
@@ -75,8 +75,6 @@ const styles = stylex.create({
     borderWidth: 0,
     borderRadius: 12,
     backgroundColor: "transparent",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   badge: {
     position: "absolute",
@@ -96,8 +94,8 @@ const styles = stylex.create({
   badgeQuiet: {
     opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1, [stylex.when.ancestor(":focus-visible")]: 1, [stylex.when.ancestor("[data-popup-open]")]: 1 },
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
-  // Six avatars to a row.
+  // Six avatars of 44 to a row, 12 apart, and 14 at either side: 352.
   popup: { width: 352, maxWidth: "calc(100vw - 16px)", padding: 14, gap: 16, overflowY: "auto" },
 });

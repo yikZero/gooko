@@ -134,7 +134,7 @@ const styles = stylex.create({
   formRow: {
     display: "flex",
     alignItems: "flex-end",
-    gap: 14,
+    gap: 12,
     flexWrap: "wrap",
   },
   formFieldGrow: {

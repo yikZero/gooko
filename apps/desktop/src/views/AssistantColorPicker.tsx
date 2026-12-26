@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { IconArrowUp } from "@/icons/central";
 import { tintStyle } from "@/theme/chatColors";
-import { bubbleColors, colors, radii, sendColors, themePreview } from "@/theme/tokens.stylex";
+import { bubbleColors, colors, fontSize, lineHeight, radii, sendColors, shadows, themePreview } from "@/theme/tokens.stylex";
 import {
   ASSISTANT_COLORS,
   type AssistantColor,
@@ -130,8 +130,8 @@ const DOT = 22;
 const styles = stylex.create({
   root: { minWidth: 0, margin: 0, padding: 0, borderWidth: 0 },
   head: { display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 },
-  label: { fontSize: 13, fontWeight: 500, color: colors.ink },
-  current: { fontSize: 12, color: colors.muted },
+  label: { fontSize: fontSize.body, lineHeight: lineHeight.body, fontWeight: 500, color: colors.ink },
+  current: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   // The dots line up with the avatars' edges; the ring of the first and the last reaches past them.
   choices: { display: "flex", justifyContent: "space-between", marginInline: -4 },
   choice: {
@@ -145,8 +145,6 @@ const styles = stylex.create({
     borderColor: "transparent",
     borderRadius: radii.pill,
     backgroundColor: "transparent",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   picked: { borderColor: colors.ink },
   dot: { width: DOT, height: DOT, borderRadius: radii.pill },
@@ -156,12 +154,10 @@ const styles = stylex.create({
     gridTemplateColumns: "1fr 1fr",
     marginTop: 12,
     borderRadius: radii.md,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.line,
+    boxShadow: shadows.hairline,
     overflow: "hidden",
   },
-  half: { display: "flex", flexDirection: "column", gap: 5, minWidth: 0, padding: 10 },
+  half: { display: "flex", flexDirection: "column", gap: 6, minWidth: 0, padding: 10 },
   halfLight: { backgroundColor: themePreview.lightCanvas },
   halfDark: { backgroundColor: themePreview.darkCanvas },
   // A small chat: the person's message, the reply, and the composer with its send button.
@@ -175,8 +171,8 @@ const styles = stylex.create({
     backgroundColor: bubbleColors.bg,
     color: bubbleColors.ink,
     boxShadow: `inset 0 0 0 0.5px ${bubbleColors.border}`,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
@@ -189,7 +185,7 @@ const styles = stylex.create({
     display: "flex",
     justifyContent: "flex-end",
     marginTop: 6,
-    padding: 3,
+    padding: 4,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderStyle: "solid",

@@ -15,7 +15,7 @@ import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconDotGrid1x3Horizontal, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import type { GookoClient, ScheduleInfo, ScheduleRunInfo, ScheduleRunStatus } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
 import { language } from "../../i18n.ts";
@@ -291,8 +291,8 @@ const styles = stylex.create({
     gap: 8,
     minWidth: 0,
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontVariantNumeric: "tabular-nums",
   },
   mark: { flex: "none", width: 8, height: 8, borderRadius: 2 },
@@ -302,18 +302,19 @@ const styles = stylex.create({
     WebkitBoxOrient: "vertical",
     WebkitLineClamp: 2,
     color: colors.text,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   actions: { marginTop: 12 },
   tabs: { flexShrink: 0, marginTop: 12, paddingInline: 20 },
   scroll: { flex: 1, minHeight: 0 },
   inner: { paddingTop: 16, paddingBottom: 20, paddingInline: 20 },
-  meta: { margin: 0, marginBottom: 12, color: colors.muted, fontSize: 12, lineHeight: "16px" },
+  meta: { margin: 0, marginBottom: 12, color: colors.muted, fontSize: fontSize.small, lineHeight: lineHeight.small },
   prompt: { padding: 12 },
   loading: { display: "flex", flexDirection: "column", gap: 12 },
+  // Past the scale: the only words of a tab stand well clear of it.
   empty: { paddingBlock: 48 },
   runText: { display: "grid", flex: 1, minWidth: 0 },
-  summary: { overflow: "hidden", color: colors.ink, fontSize: 13, lineHeight: "20px", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  faint: { color: colors.muted, fontSize: 12, lineHeight: "16px", fontVariantNumeric: "tabular-nums" },
+  summary: { overflow: "hidden", color: colors.ink, fontSize: fontSize.body, lineHeight: lineHeight.body, textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  faint: { color: colors.muted, fontSize: fontSize.small, lineHeight: lineHeight.small, fontVariantNumeric: "tabular-nums" },
 });

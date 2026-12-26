@@ -2,8 +2,9 @@
 // busy the past was, a dot at now, and a line saying what runs next. Each mark opens its routine.
 import * as stylex from "@stylexjs/stylex";
 import { useId } from "react";
+import { Card } from "@/components/ui/Card";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion } from "@/theme/tokens.stylex";
 import { markOf, markTone, type ScheduleItem } from "./schedule.ts";
 import { useRoutineText } from "./useRoutineText.ts";
 
@@ -52,7 +53,7 @@ export function ScheduleTimeline({ schedules, now, onOpen }: { schedules: Schedu
   const next = marks.filter((m) => !m.ran && !m.item.paused).sort((a, b) => a.at - b.at)[0];
 
   return (
-    <section aria-labelledby={headId} {...stylex.props(styles.card)}>
+    <Card as="section" aria-labelledby={headId}>
       <div {...stylex.props(styles.head)}>
         <span id={headId}>{t("routines.aroundNow")}</span>
         <span {...stylex.props(styles.count)}>{t("routines.runsInWindow", { count: marks.length })}</span>
@@ -113,7 +114,7 @@ export function ScheduleTimeline({ schedules, now, onOpen }: { schedules: Schedu
           <span {...stylex.props(styles.sayTime)}>{t("routines.nothingNext")}</span>
         )}
       </p>
-    </section>
+    </Card>
   );
 }
 
@@ -123,18 +124,7 @@ const glow = stylex.keyframes({
 });
 
 const styles = stylex.create({
-  card: {
-    display: "grid",
-    gap: 12,
-    paddingBlock: 16,
-    paddingInline: 16,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.line,
-    borderRadius: 12,
-    backgroundColor: colors.card,
-  },
-  head: { display: "flex", justifyContent: "space-between", gap: 12, color: colors.muted, fontSize: 13, lineHeight: "18px" },
+  head: { display: "flex", justifyContent: "space-between", gap: 12, color: colors.muted },
   count: { fontVariantNumeric: "tabular-nums" },
   chart: { position: "relative", height: BASE + 22, marginTop: 4 },
   svg: { position: "absolute", top: 0, left: 0, width: "100%", height: BASE + 1, overflow: "visible" },
@@ -164,7 +154,7 @@ const styles = stylex.create({
     width: 6,
     height: 6,
     transitionProperty: "transform",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transform: { default: null, [stylex.when.ancestor(":hover")]: "scale(1.4)" },
   },
   tipRan: { borderRadius: 1 },
@@ -173,6 +163,7 @@ const styles = stylex.create({
     position: "absolute",
     width: 7,
     height: 7,
+    // Half its size: its middle is on the point.
     marginTop: -3.5,
     marginLeft: -3.5,
     borderRadius: "50%",
@@ -193,13 +184,13 @@ const styles = stylex.create({
     position: "absolute",
     top: BASE + 6,
     color: colors.muted,
-    fontSize: 11,
-    lineHeight: "14px",
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontVariantNumeric: "tabular-nums",
     transform: "translateX(-50%)",
     pointerEvents: "none",
   },
-  say: { display: "flex", alignItems: "baseline", gap: 6, minWidth: 0, margin: 0, color: colors.text, fontSize: 13, lineHeight: "18px" },
+  say: { display: "flex", alignItems: "baseline", gap: 6, minWidth: 0, margin: 0, color: colors.text },
   sayLabel: { flex: "none", color: colors.ink, fontWeight: 500 },
   sayTime: { color: colors.muted, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
 });

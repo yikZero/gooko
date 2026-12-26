@@ -8,8 +8,9 @@ export const panelStyles = stylex.create({
   inner: { paddingTop: 16, paddingBottom: 32, paddingInline: 24 },
   outset: { marginInline: -12 },
   groups: { display: "flex", flexDirection: "column", gap: 24 },
+  // Past the scale: the only words of a tab stand well clear of it.
   empty: { paddingBlock: 48 },
-  quiet: { margin: 0, color: colors.muted, lineHeight: "20px" },
+  quiet: { margin: 0, color: colors.muted, lineHeight: lineHeight.body },
 
   head: { position: "relative", flexShrink: 0, paddingTop: 24, paddingInline: 20 },
   headActions: { position: "absolute", top: 10, insetInlineEnd: 14, display: "flex", gap: 2 },
@@ -40,7 +41,8 @@ export const panelStyles = stylex.create({
   },
   ownLine: { margin: 0, paddingBlock: 2, textAlign: "center", textWrap: "balance" },
   name: { fontSize: fontSize.page, fontWeight: 600, lineHeight: lineHeight.page, color: colors.strong },
-  description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
+  // Closer than other text of its size: two centered lines under a name read as one.
+  description: { fontSize: fontSize.body, lineHeight: "18px", color: colors.muted },
 
   section: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
   sectionTitle: {

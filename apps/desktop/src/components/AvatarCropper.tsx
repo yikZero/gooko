@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { useT } from "../i18n.ts";
 
 const VIEW = 208;
@@ -184,12 +184,11 @@ const styles = stylex.create({
   canvas: {
     display: "block",
     touchAction: "none",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     borderRadius: VIEW / 4,
   },
-  failed: { paddingInline: 16, fontSize: 12, color: colors.muted, textAlign: "center" },
+  failed: { paddingInline: 16, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, textAlign: "center" },
   side: { display: "flex", flexDirection: "column", gap: 12, flex: 1, minWidth: 0 },
-  hint: { fontSize: 12, lineHeight: "17px", color: colors.muted },
+  hint: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   actions: { display: "flex", justifyContent: "flex-end", gap: 8 },
 });
