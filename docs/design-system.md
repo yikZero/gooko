@@ -162,7 +162,8 @@ costs, percentages, line numbers) uses `fontVariantNumeric: "tabular-nums"`. Cod
 ## 5. Motion
 
 - Durations: 0–140 ms for what the person does often (hover, press, menus), 150–220 ms for panels and dialogs,
-  250 ms at most (`motion` in the tokens). The easing is `layout.ease`. The command palette opens at once.
+  250 ms at most (`motion` in the tokens). The easing is `layout.ease`. The command palette takes
+  120 ms and closes at once.
 - Animate only `transform`, `opacity`, `color`, `background-color` and `border-color`. The guard refuses
   `transition: all` and transitions on `box-shadow`, `width` or `height`: scale a progress bar with
   `transform: scaleX()` instead.
