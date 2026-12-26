@@ -6,6 +6,7 @@ const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 // Shared StyleX layout primitives for the App Shell frame, main panel, page headers, body/column containers, and error banner.
 export const shellStyles = stylex.create({
   shell: {
+    position: "relative",
     display: "grid",
     gridTemplateColumns: "var(--side-w, 268px) minmax(0, 1fr)",
     height: "100%",
@@ -24,6 +25,20 @@ export const shellStyles = stylex.create({
   shellFollowing: {
     transitionProperty: "none",
   },
+  // One button for both: it rides from the sidebar's far corner to the traffic lights as the page glides over.
+  sideToggle: {
+    "--side-w": "inherit",
+    position: "absolute",
+    zIndex: 4,
+    top: 10,
+    left: 0,
+    transform: "translateX(calc(var(--side-w, 268px) - 38px))",
+    transitionProperty: { default: "transform, background-color, color", [REDUCED_MOTION]: "none" },
+    transitionDuration: `${motion.panel}, 140ms, 140ms`,
+    transitionTimingFunction: `${layout.ease}, ease, ease`,
+    WebkitAppRegion: "no-drag",
+  },
+  sideToggleFolded: { transform: "translateX(92px)" },
   shellCollapsed: {
     gridTemplateColumns: "0 minmax(0, 1fr)",
   },
@@ -63,11 +78,14 @@ export const shellStyles = stylex.create({
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
+    transitionProperty: { default: "padding-left", [REDUCED_MOTION]: "none" },
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
     WebkitAppRegion: "drag",
   },
-  // Clear of the traffic lights.
+  // Clear of the traffic lights and the button beside them.
   pageHeadCollapsed: {
-    paddingLeft: 92,
+    paddingLeft: 128,
   },
   pageHeadBare: {
     borderBottomColor: "transparent",

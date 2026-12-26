@@ -1,7 +1,7 @@
 // Conversation top bar: title, project/branch breadcrumbs, live PR/changes pills, contextual next action, and open-in menu.
 
 import * as stylex from "@stylexjs/stylex";
-import { memo, type Ref, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, type ReactNode, type Ref, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
@@ -17,12 +17,11 @@ import {
   IconFinder,
   IconMagnifyingGlass,
   IconSettingsGear2,
-  IconSidebarSimpleLeftWide,
   IconSidebarSimpleRightWide,
   IconSquareBehindSquare1,
   IconTextEdit,
 } from "@/icons/central";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii, typography } from "@/theme/tokens.stylex";
 import { isLongTermId, isMainId } from "../../../../../src/shared/conversation-ids.ts";
 import { type AssistantInfo, type ConnectionStatus, type ConversationInfo, type GookoClient, useClient } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
@@ -38,6 +37,8 @@ import { useTaskListName, useTaskText } from "../tasks/taskText.ts";
 import { HeaderJobsPill } from "./HeaderJobsPill.tsx";
 import { HeaderPrPill } from "./HeaderPrPill.tsx";
 import { type OpenInRow, openInRows, rememberedOpenInApps, rememberOpenInApps, sameOpenInApps } from "./openInMenu.ts";
+
+const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
 const pillStyles = stylex.create({
   headPill: {
@@ -85,6 +86,17 @@ const pillStyles = stylex.create({
   diffDel: {
     color: colors.danger,
   },
+  // What stands before the title while the sidebar is folded makes its room as the page glides, so the title never jumps.
+  reveal: {
+    flexShrink: 0,
+    display: "inline-grid",
+    gridTemplateColumns: "1fr",
+    transitionProperty: { default: "grid-template-columns, margin-right, opacity", [REDUCED_MOTION]: "none" },
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
+  },
+  revealGone: { gridTemplateColumns: "0fr", marginRight: -8, opacity: 0 },
+  revealInner: { display: "flex", alignItems: "center", gap: 6, minWidth: 0, overflow: "hidden" },
   projectCrumb: {
     flexShrink: 0,
     maxWidth: 132,
@@ -99,7 +111,6 @@ const pillStyles = stylex.create({
     flexShrink: 0,
     fontSize: 12,
     color: colors.faint,
-    marginInline: -2,
   },
   titleText: {
     flexGrow: 0,
@@ -123,6 +134,14 @@ const pillStyles = stylex.create({
     flexShrink: 0,
   },
 });
+
+function HeaderReveal({ shown, children }: { shown: boolean; children: ReactNode }) {
+  return (
+    <span {...stylex.props(pillStyles.reveal, !shown && pillStyles.revealGone)} aria-hidden={!shown || undefined}>
+      <span {...stylex.props(pillStyles.revealInner)}>{children}</span>
+    </span>
+  );
+}
 
 export interface ConversationHeaderProps {
   client: GookoClient;
@@ -148,7 +167,6 @@ export interface ConversationHeaderProps {
   details: boolean;
   history: boolean;
   detailsToggleRef?: Ref<HTMLButtonElement>;
-  onExpand: () => void;
   onToggleDetails: () => void;
   onToggleHistory: () => void;
   onOpenDetailsOn: (tab: SessionDetailsTab) => void;
@@ -181,7 +199,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   details,
   history,
   detailsToggleRef,
-  onExpand,
   onToggleDetails,
   onToggleHistory,
   onOpenDetailsOn,
@@ -316,15 +333,6 @@ export const ConversationHeader = memo(function ConversationHeader({
       </button>
     ) : null;
 
-  const expandButton = collapsed && (
-    <>
-      <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
-        <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={onExpand} />
-      </Tooltip>
-      {offlineBadge}
-    </>
-  );
-
   const historyButton = (
     <Tooltip content={t("history.title")} shortcut="⌘F" side="bottom">
       <IconButton icon={IconMagnifyingGlass} label={t("history.title")} title="" pressed={history} onClick={onToggleHistory} />
@@ -335,10 +343,11 @@ export const ConversationHeader = memo(function ConversationHeader({
     const assistantName = specialist?.name ?? (isMainId(id) ? own.name : pageTitleText);
     return (
       <header data-drag-region="" {...stylex.props(shellStyles.pageHead, collapsed && shellStyles.pageHeadCollapsed)}>
-        {expandButton}
+        {offlineBadge}
         <div {...stylex.props(shellStyles.pageTitle)}>
-          {collapsed &&
-            (specialist ? <SpecialistAvatar id={specialist.id} name={specialist.name} avatar={specialist.avatar} size={20} /> : <AssistantAvatar size={20} />)}
+          <HeaderReveal shown={collapsed}>
+            {specialist ? <SpecialistAvatar id={specialist.id} name={specialist.name} avatar={specialist.avatar} size={20} /> : <AssistantAvatar size={20} />}
+          </HeaderReveal>
           <Tooltip content={specialist?.description} side="bottom">
             {/* A part that drags the window gets no hover. */}
             <h1
@@ -366,7 +375,6 @@ export const ConversationHeader = memo(function ConversationHeader({
     );
   }
 
-  const showProjectCrumb = Boolean(projectTitle && info && (collapsed || readOnly || finished));
   const prBranch = livePr?.headRef ?? activeBranch;
   const prBase = livePr?.baseRef ?? sessionInfo?.base;
   const dirtyCount = git?.dirty ?? 0;
@@ -379,17 +387,17 @@ export const ConversationHeader = memo(function ConversationHeader({
 
   return (
     <header data-drag-region="" {...stylex.props(shellStyles.pageHead, collapsed && shellStyles.pageHeadCollapsed)}>
-      {expandButton}
+      {offlineBadge}
       <div {...stylex.props(shellStyles.pageTitle)}>
-        {showProjectCrumb && (
-          <>
+        {projectTitle && info && (
+          <HeaderReveal shown={collapsed || readOnly || finished}>
             <span {...stylex.props(pillStyles.projectCrumb)} title={projectTitle}>
               {projectTitle}
             </span>
             <span {...stylex.props(pillStyles.projectSlash)} aria-hidden="true">
               /
             </span>
-          </>
+          </HeaderReveal>
         )}
         <Tooltip content={pageTitleText} side="bottom" align="start" delay={350} disabled={!titleTruncated}>
           <h1 ref={titleRef} {...stylex.props(shellStyles.pageTitleHeading, pillStyles.titleText)}>

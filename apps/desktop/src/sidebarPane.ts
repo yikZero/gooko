@@ -91,8 +91,6 @@ export function useSidebarPane() {
 
   const actions = useMemo(
     () => ({
-      fold: () => save({ ...paneRef.current, folded: true }),
-      open: () => save({ ...paneRef.current, folded: false }),
       toggle: () => save({ ...paneRef.current, folded: !paneRef.current.folded }),
       reset: () => save({ folded: false, width: SIDEBAR_DEFAULT }),
       step: (delta: number) => save({ folded: false, width: clamp(paneRef.current.width + delta) }),

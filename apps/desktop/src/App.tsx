@@ -216,6 +216,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const [renameTarget, setRenameTarget] = useState<{ readonly id: string; readonly title: string }>();
   const sidebar = useSidebarPane();
   const { folded: collapsed, resizing } = sidebar;
+  const following = resizing && !sidebar.gliding;
   const [lastProject, setLastProject] = useState<string | undefined>(() => localStorage.getItem(LAST_PROJECT) ?? undefined);
   const selected = page.kind === "conversation" ? page.id : undefined;
   const current = conversations.find((c) => c.id === selected);
@@ -365,14 +366,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         </Badge>
       </button>
     ) : null;
-  const expand = collapsed ? (
-    <>
-      <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
-        <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={sidebar.open} />
-      </Tooltip>
-      {offlineBadge}
-    </>
-  ) : null;
   const errorBanner = error ? (
     <div {...stylex.props(shellStyles.banner)} role="alert">
       <span>{error}</span>
@@ -411,7 +404,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         shellStyles.shell,
         collapsed && shellStyles.shellCollapsed,
         resizing && shellStyles.shellResizing,
-        resizing && !sidebar.gliding && shellStyles.shellFollowing,
+        following && shellStyles.shellFollowing,
       )}
       data-collapsed={collapsed || undefined}
       data-resizing={resizing || undefined}
@@ -439,7 +432,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         onNewTask={onNewTask}
         onPage={setPage}
         onBackFromSettings={backFromSettings}
-        onCollapse={sidebar.fold}
         onOpenCommand={onOpenCommand}
         onEditAssistant={onOpenEditAssistant}
         onAddProject={onOpenAddProject}
@@ -469,7 +461,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
                 jumpNonce={activeConvPage.jumpNonce}
                 models={models}
                 collapsed={collapsed}
-                onExpand={sidebar.open}
                 onRename={onRename}
                 onOpenSettings={onOpenSettings}
                 onEditAssistant={onOpenEditAssistant}
@@ -486,7 +477,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
             >
               <div {...stylex.props(shellStyles.pageCol)}>
                 <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadBare, collapsed && shellStyles.pageHeadCollapsed)}>
-                  {expand}
+                  {offlineBadge}
                   <div {...stylex.props(shellStyles.pageTitle)} />
                 </header>
                 {errorBanner}
@@ -526,6 +517,16 @@ function Workspace({ status }: { status: ConnectionStatus }) {
           )}
         </main>
       </ContextMenu>
+      {/* Last, or the header under it would drag the window instead of taking the click. */}
+      <Tooltip content={t(collapsed ? "nav.expand" : "nav.collapse")} shortcut="⌘B" side="bottom">
+        <IconButton
+          icon={IconSidebarSimpleLeftWide}
+          label={t(collapsed ? "nav.expand" : "nav.collapse")}
+          title=""
+          xstyle={[shellStyles.sideToggle, collapsed && shellStyles.sideToggleFolded, following && shellStyles.shellFollowing]}
+          onClick={sidebar.toggle}
+        />
+      </Tooltip>
       {newTaskMounted && (
         <Suspense fallback={null}>
           <NewTaskDialog

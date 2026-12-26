@@ -69,7 +69,6 @@ export interface ConversationPageProps {
   jumpNonce?: number;
   models: ModelChoices;
   collapsed: boolean;
-  onExpand: () => void;
   onRename: (id: string, title: string) => void;
   onOpenSettings?: (section: SettingsSection) => void;
   onEditAssistant?: (id: string) => void;
@@ -87,7 +86,6 @@ export function ConversationPage({
   jumpNonce,
   models,
   collapsed,
-  onExpand,
   onRename,
   onOpenSettings,
   onEditAssistant,
@@ -413,7 +411,6 @@ export function ConversationPage({
         details={detailsShown}
         history={historyOpen}
         detailsToggleRef={detailsToggleRef}
-        onExpand={onExpand}
         onToggleDetails={toggleDetails}
         onToggleHistory={historyOpen ? closeHistory : openHistory}
         onOpenDetailsOn={openDetailsOn}

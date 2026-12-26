@@ -16,6 +16,8 @@ const sideFade = stylex.keyframes({
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
 export const styles = stylex.create({
   side: {
+    // It is not inherited by itself (base.css): handed down to `content`, which keeps the open width.
+    "--side-w": "inherit",
     position: "relative",
     zIndex: 3,
     display: "flex",
@@ -34,31 +36,17 @@ export const styles = stylex.create({
     },
   },
   // Folding slides the page over the sidebar: what is in it keeps its width and its place.
-  clip: { flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  clip: { "--side-w": "inherit", flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
   content: {
+    "--side-w": "inherit",
     flex: "none",
     display: "flex",
     flexDirection: "column",
     width: "var(--side-w, 268px)",
     minHeight: 0,
   },
-  // In line with the traffic lights (center y = 24px) and the page's header.
-  head: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 2,
-    height: layout.headHeight,
-    paddingTop: 0,
-    paddingRight: 10,
-    paddingBottom: 0,
-    paddingLeft: 78,
-    flexShrink: 0,
-    WebkitAppRegion: "drag",
-  },
-  noDrag: {
-    WebkitAppRegion: "no-drag",
-  },
+  // The traffic lights and the button that folds the sidebar (App.tsx) lie on it.
+  head: { height: layout.headHeight, flexShrink: 0, WebkitAppRegion: "drag" },
   leadSlot: {
     flexShrink: 0,
     width: 16,

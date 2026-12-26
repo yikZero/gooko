@@ -14,12 +14,11 @@ import {
   ViewTransition,
 } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { IconButton } from "@/components/ui/IconButton";
 import { Kbd } from "@/components/ui/Kbd";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
+import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconStopCircle } from "@/icons/central";
 import type { TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
 import { cut } from "../../../../src/shared/message-format.ts";
 import type { AssistantInfo, ConnectionStatus, ConversationInfo, ProjectInfo } from "../client.ts";
@@ -96,7 +95,6 @@ export interface SidebarProps {
   onNewTask: (project?: string) => void;
   onPage: (page: Page) => void;
   onBackFromSettings: () => void;
-  onCollapse: () => void;
   onOpenCommand: () => void;
   onEditAssistant: (id: string) => void;
   onAddProject: () => void;
@@ -134,7 +132,6 @@ export const Sidebar = memo(function Sidebar({
   onNewTask,
   onPage,
   onBackFromSettings,
-  onCollapse,
   onOpenCommand,
   onEditAssistant,
   onAddProject,
@@ -300,11 +297,7 @@ export const Sidebar = memo(function Sidebar({
     <aside {...stylex.props(styles.side)} inert={sidebarCollapsed || undefined} aria-hidden={sidebarCollapsed || undefined}>
       <div {...stylex.props(styles.clip)}>
         <div {...stylex.props(styles.content)}>
-          <div data-drag-region="" {...stylex.props(styles.head)}>
-            <Tooltip content={t("nav.collapse")} shortcut="⌘B" side="bottom">
-              <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.collapse")} title="" xstyle={styles.noDrag} onClick={onCollapse} />
-            </Tooltip>
-          </div>
+          <div data-drag-region="" {...stylex.props(styles.head)} />
           {!isSettings && (
             <div {...stylex.props(styles.inboxWrap)}>
               <button type="button" data-shot="nav-search" {...stylex.props(styles.search)} aria-haspopup="dialog" onClick={onOpenCommand}>
