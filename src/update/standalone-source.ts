@@ -72,7 +72,7 @@ export const packageCopies = (installed: string): Copies =>
 export function standaloneSource(parts: StandaloneSourceParts): ReleaseSource {
   const { run, platform } = parts;
   const mac = platform.startsWith("darwin-");
-  const copies = mac ? helperCopies(parts.installed) : packageCopies(parts.installed);
+  const copies = mac ? helperCopies(parts.installed, "the release") : packageCopies(parts.installed);
   const archive = `${copies.next}.tar.gz`;
   /**
    * curl, for its proxy support: `run` gives it the server's (src/home.ts `serverEnv`), and `-q` keeps a ~/.curlrc from

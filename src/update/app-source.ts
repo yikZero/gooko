@@ -45,15 +45,16 @@ export function newerApp(serverRoot: string, running: string | undefined, helper
   const carried = readReleaseFile(serverDir(helper));
   if (!carried) return undefined;
   const id = running ? /^(.+)\+(\d+)$/.exec(running) : null;
-  // A server from before release ids, or one that does not answer: the app's plan compares it with the copy in place.
-  if (!id) return helper;
-  return (compareReleases(carried, { version: id[1]!, build: Number(id[2]) }) ?? 0) > 0 ? helper : undefined;
+  // One that does not answer, or from before release ids: the copy in place says what it is.
+  const current = id ? { version: id[1]!, build: Number(id[2]) } : readReleaseFile(serverDir(join(serverRoot, "Gooko Server.app")));
+  if (!current) return helper;
+  return (compareReleases(carried, current) ?? 0) > 0 ? helper : undefined;
 }
 
 const nodeOf = (helper: string) => join(helper, "Contents", "Resources", "node");
 
-/** The Mac's copy at `installed` and the ones beside it. */
-export const helperCopies = (installed: string): Copies => sideBySide({ installed, target: "the app's server", serverDir, nodeOf });
+/** The Mac's copy at `installed` and the ones beside it; `target` is what a reason calls the one to come. */
+export const helperCopies = (installed: string, target = "the app's server"): Copies => sideBySide({ installed, target, serverDir, nodeOf });
 
 /** `candidate` has the same signer as the installed copy (an ad-hoc build has none to compare: then only that it is intact). */
 export async function verifySigner(run: Run, installed: string, candidate: string): Promise<string> {

@@ -64,7 +64,7 @@ test("the app starts its server's update only for a newer build it has not faile
   process.env.HOME = join(root, "user");
   process.env.GOOKO_HOME = join(root, "user", ".gooko");
   try {
-    const { failedBefore, syncServer } = require("../apps/desktop/electron/server-install.ts");
+    const { failedBefore, newerInPlace, syncServer } = require("../apps/desktop/electron/server-install.ts");
     const server = join(root, "user", ".gooko", "server");
     const installed = helper(join(server, "Gooko Server.app"), 117);
     mkdirSync(join(root, "user", "Library", "LaunchAgents"), { recursive: true });
@@ -79,7 +79,9 @@ test("the app starts its server's update only for a newer build it has not faile
     bundle(116);
     assert.equal(syncServer(app), undefined);
     assert.ok(!existsSync(appJson), "an older app does not become where updates come from");
+    assert.equal(newerInPlace(app)?.id, "0.1.0+117", "nor does its Repair put its older server in place");
     bundle(117);
+    assert.equal(newerInPlace(app), undefined);
     assert.equal(syncServer(app), undefined);
     assert.ok(existsSync(appJson));
 

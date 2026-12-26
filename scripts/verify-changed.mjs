@@ -127,6 +127,7 @@ const MAC_NATIVE = [
   "apps/desktop/build/",
   "apps/desktop/package.json",
   "src/update/",
+  "src/standalone/",
   "scripts/launchd.sh",
   "pnpm-lock.yaml",
   "mise.toml",

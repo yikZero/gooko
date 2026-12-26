@@ -21,7 +21,7 @@ function helper(path: string, build: number): string {
 }
 const buildAt = (path: string) => (JSON.parse(readFileSync(join(helperParts(path).server, "release.json"), "utf8")) as { build: number }).build;
 
-function mac(name: string, answers: { signedIn?: boolean; stops?: boolean } = {}) {
+function mac(name: string, answers: { signedIn?: boolean; stops?: boolean; loads?: (build: number) => boolean } = {}) {
   const userHome = scratch(name);
   const home = gookoHome({ GOOKO_HOME: join(userHome, ".gooko") });
   const installed = join(home.root, "server", "Gooko Server.app");
@@ -40,7 +40,10 @@ function mac(name: string, answers: { signedIn?: boolean; stops?: boolean } = {}
     if (call === "launchctl print gui/501") return { status: answers.signedIn === false ? 125 : 0, output: "" };
     if (call.startsWith("launchctl print ")) return { status: running === undefined ? 113 : 0, output: "" };
     if (args[0] === "bootout" && answers.stops !== false) running = undefined;
-    if (args[0] === "bootstrap") running = buildAt(installed);
+    if (args[0] === "bootstrap") {
+      if (answers.loads?.(buildAt(installed)) === false) return { status: 5, output: "Bootstrap failed: 5: Input/output error" };
+      running = buildAt(installed);
+    }
     return { status: 0, output: "" };
   };
   const service = (build: number) =>
@@ -91,8 +94,9 @@ test("a checkout's service is neither replaced nor removed", onMac, async () => 
   writeFileSync(plist, checkout);
   await assert.rejects(service(300).install(), /runs from a checkout/);
   await assert.rejects(async () => service(300).uninstall(), /runs from a checkout/);
+  assert.throws(() => service(300).restart(), /runs from a checkout/);
   assert.equal(readFileSync(plist, "utf8"), checkout);
-  assert.ok(!calls.some((call) => /bootout|bootstrap|enable/.test(call)), calls.join("\n"));
+  assert.ok(!calls.some((call) => /bootout|bootstrap|enable|kick|kill/.test(call)), calls.join("\n"));
 });
 
 test("with nobody signed in at the Mac nothing is installed, and what to do is said", onMac, async () => {
@@ -106,6 +110,23 @@ test("a server that does not stop is not replaced under its feet", onMac, async 
   await service(300).install();
   await assert.rejects(service(301).install(), /did not stop/);
   assert.equal(buildAt(installed), 300);
+});
+
+test("when the new server's service does not load, the one before runs again", onMac, async () => {
+  const { installed, service, running } = mac("launchd-back", { loads: (build) => build !== 301 });
+  await service(300).install();
+  await assert.rejects(service(301).install(), /Bootstrap failed/);
+  assert.equal(running(), 300);
+  assert.equal(buildAt(installed), 300);
+});
+
+test("a ~/.local/bin that cannot be written to does not keep the server from running", onMac, async () => {
+  const { userHome, said, service, running } = mac("launchd-link");
+  mkdirSync(join(userHome, ".local"), { recursive: true });
+  writeFileSync(join(userHome, ".local", "bin"), "a file");
+  await service(300).install();
+  assert.equal(running(), 300);
+  assert.match(said.join("\n"), /The server runs without it/);
 });
 
 test("removing it leaves the data", onMac, async () => {
@@ -138,4 +159,9 @@ test("a Mac's update comes from an app that carries a newer server, and otherwis
   assert.equal(newerApp(root, "0.7.0+301", app), undefined, "the app has nothing newer");
   assert.equal(newerApp(root, "0.8.0+290", app), undefined, "an app left behind");
   assert.equal(newerApp(root, "0.7.0+300", join(root, "deleted.app")), undefined);
+  // The server does not answer: a fix it needs may be in the release only.
+  helper(join(root, "Gooko Server.app"), 301);
+  assert.equal(newerApp(root, undefined, app), undefined);
+  helper(join(root, "Gooko Server.app"), 300);
+  assert.equal(newerApp(root, undefined, app), app);
 });

@@ -110,6 +110,8 @@ test("a Mac's server updates from the release too, and only to a package signed 
   await source.switchBack(planned.plan);
   assert.equal(build(installed), 300);
 
+  assert.match(JSON.stringify(await source.plan({}, "0.4.0+302")), /the release \(0\.4\.0\+301\) is older/, "no app is named: there may be none");
+
   const other = setup("standalone-mac-signer", "darwin-arm64", false);
   const plan = await other.source.plan({}, "0.4.0+300");
   assert.ok(plan.ok);

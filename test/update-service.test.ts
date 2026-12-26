@@ -2,7 +2,7 @@
 // confirmation of the commit he was shown.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseUpdateArgs } from "../src/update/cli.ts";
@@ -110,8 +110,10 @@ test("the app starts only the target it was shown", async () => {
 });
 
 test("the app's copy updates from the app this Mac runs, from that app's own Node, to the release shown", async () => {
-  const helper = "/Applications/Gooko.app/Contents/Helpers/Gooko Server.app";
   const { service, launched, runners, world, home } = setup({ app: true });
+  const helper = `${home.root}/Gooko.app/Contents/Helpers/Gooko Server.app`;
+  mkdirSync(`${helper}/Contents/Resources/server`, { recursive: true });
+  writeFileSync(`${helper}/Contents/Resources/server/release.json`, JSON.stringify({ version: "0.1.0", build: 118 }));
   writeFileSync(`${home.root}/server/app.json`, JSON.stringify({ helper }));
   world.plan = { ok: true, plan: { from: "0.1.0+117", to: "0.1.0+118", source: "/Applications/Gooko.app", commits: [] } };
   const state = await service.check();

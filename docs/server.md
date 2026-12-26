@@ -66,15 +66,18 @@ gooko-server devices                # and: revoke <id>
 ```
 
 **Update** beside the server in Settings → Updates & about updates it from a paired device. Either way the new
-release is downloaded beside the running one, checked, started once on a copy of the data, and switched to; when it does not come up, the
-release before is put back ([update.md](update.md#the-standalone-server)). Running the installer again repairs an install.
+release is downloaded beside the running one, checked, started once on a copy of the data, and switched to; when it does
+not come up, the release before is put back ([update.md](update.md#the-standalone-server)). Running the installer again
+repairs an install.
 
 Settings go in `~/.gooko/server/gooko.env`, one `KEY=value` per line
 ([the variables](install.md#environment-variables)); `gooko-server service restart` applies them. The data is in `~/.gooko`, as
-[on a Mac](install.md#where-your-data-lives). The master key of saved secrets is a file, `~/.gooko/server/vault.key`: back it
-up apart from the data, or give the key in the environment.
+[on a Mac](install.md#where-your-data-lives). The master key of saved secrets is a file on Linux,
+`~/.gooko/server/vault.key`: back it up apart from the data, or give the key in the environment. On a Mac it is in the
+[login Keychain](install.md#where-your-data-lives).
 
-To remove it: `gooko-server service uninstall` (on a Mac it takes the program along), then `rm -rf ~/.gooko` to delete the program and your data as well.
+To remove it: `gooko-server service uninstall` (on a Mac it takes the program along), then `rm -rf ~/.gooko` to delete
+the program and your data as well. On a Mac the key stays in the Keychain until you [delete it too](install.md#uninstall).
 
 ## On a Mac
 

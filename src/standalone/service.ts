@@ -56,6 +56,21 @@ export function holdUpdates(serverDir: string): () => void {
   return unlock;
 }
 
+/**
+ * From here on a closed window, a dropped SSH session or Ctrl-C does not end this process: between the stop and the
+ * start that would leave the machine without a server. Returns what makes them count again.
+ */
+export function finishRegardless(): () => void {
+  const ignore = () => undefined;
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+  for (const signal of signals) process.on(signal, ignore);
+  // A terminal that is gone refuses every write, which would throw.
+  for (const stream of [process.stdout, process.stderr]) stream.on("error", ignore);
+  return () => {
+    for (const signal of signals) process.off(signal, ignore);
+  };
+}
+
 export async function waitForRelease({
   live,
   id,

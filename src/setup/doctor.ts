@@ -304,7 +304,7 @@ export function doctorChecks({
           detail: l("Not managed as a background service (won’t restart automatically)", "未由系统后台服务管理（退出后不会自动重启）"),
           hint:
             server.mode === "standalone"
-              ? l("Run gooko-server service install", "运行 gooko-server service install")
+              ? l(`Run ${cliCommand()} service install`, `运行 ${cliCommand()} service install`)
               : l("Install it from the app, or scripts/launchd.sh install from a checkout", "在 App 里安装，或在源码目录运行 scripts/launchd.sh install"),
         },
   );

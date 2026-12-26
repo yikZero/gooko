@@ -279,7 +279,18 @@ let busy = false;
 // Between stopping the old service and starting the new one: quitting then would leave the Mac without a server.
 let stopping = false;
 
-/** Installs (or repairs) the app's server as the background service and waits until it answers. */
+/** The release of the server in place, when it is newer than this app's: an older one may not read its data. */
+export function newerInPlace(app: PackagedApp): ServerRelease | undefined {
+  const bundled = bundledServer(app);
+  const installed = installedServer();
+  if (!bundled || installed?.mode !== "app" || !installed.release) return undefined;
+  return (compareReleases(bundled.release, installed.release) ?? -1) < 0 ? installed.release : undefined;
+}
+
+/**
+ * Installs (or repairs) the app's server as the background service and waits until it answers. A newer server in place
+ * is kept, and only its service is set up again.
+ */
 async function installServer(app: PackagedApp, onProgress?: InstallProgress): Promise<{ release: string }> {
   if (busy) throw new Error(say("alreadyInstalling"));
   const bundled = bundledServer(app);
@@ -292,7 +303,9 @@ async function installServer(app: PackagedApp, onProgress?: InstallProgress): Pr
   try {
     fs.mkdirSync(path.join(serverDir(), "logs"), { recursive: true, mode: 0o700 });
     onProgress?.("copying");
-    staged = await stageHelper(bundled.helper);
+    const keep = newerInPlace(app);
+    if (keep) await run("/usr/bin/codesign", ["--verify", "--deep", "--strict", installedHelper()]);
+    else staged = await stageHelper(bundled.helper);
     onProgress?.("configuring");
     const plist = plistFor(LABEL);
     tmp = `${plist}.tmp.${process.pid}`;
@@ -303,15 +316,17 @@ async function installServer(app: PackagedApp, onProgress?: InstallProgress): Pr
     await bootout();
     const live = installedHelper();
     const previous = `${live}.prev.${process.pid}`;
-    if (fs.existsSync(live)) fs.renameSync(live, previous);
-    try {
-      fs.renameSync(staged, live);
-    } catch (error) {
-      if (fs.existsSync(previous)) fs.renameSync(previous, live);
-      throw error;
+    if (staged) {
+      if (fs.existsSync(live)) fs.renameSync(live, previous);
+      try {
+        fs.renameSync(staged, live);
+      } catch (error) {
+        if (fs.existsSync(previous)) fs.renameSync(previous, live);
+        throw error;
+      }
+      staged = undefined;
+      fs.rmSync(previous, { recursive: true, force: true });
     }
-    staged = undefined;
-    fs.rmSync(previous, { recursive: true, force: true });
     removePlist();
     fs.renameSync(tmp, plist);
     tmp = undefined;
@@ -324,7 +339,7 @@ async function installServer(app: PackagedApp, onProgress?: InstallProgress): Pr
     unlock();
     unlock = () => undefined;
     syncServer(app);
-    return { release: bundled.release.id };
+    return { release: (keep ?? bundled.release).id };
   } finally {
     busy = false;
     stopping = false;
