@@ -1,27 +1,22 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
-
-const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
-
-const fileIn = stylex.keyframes({
-  from: { opacity: 0, transform: "translateX(12px)" },
-});
+import { colors, radii, shadows } from "@/theme/tokens.stylex";
 
 export const panelStyles = stylex.create({
-  panel: { position: "relative" },
   whole: { display: "flex", flexDirection: "column", height: "100%" },
-  behind: { visibility: "hidden" },
   scroll: { flex: 1, minHeight: 0 },
-  inner: { paddingTop: 16, paddingBottom: 32, paddingInline: 20 },
+  // Every heading, row and button starts 24 px in and ends 24 px in; boxes reach 12 px past that (`outset`).
+  inner: { paddingTop: 16, paddingBottom: 32, paddingInline: 24 },
+  outset: { marginInline: -12 },
   groups: { display: "flex", flexDirection: "column", gap: 24 },
   empty: { paddingBlock: 48 },
   quiet: { margin: 0, color: colors.muted, lineHeight: "20px" },
 
-  head: { position: "relative", flexShrink: 0, paddingTop: 22, paddingInline: 20 },
-  headActions: { position: "absolute", top: 10, insetInlineEnd: 10, display: "flex", gap: 2 },
-  identity: { display: "flex", flexDirection: "column", alignItems: "center", gap: 10 },
+  head: { position: "relative", flexShrink: 0, paddingTop: 24, paddingInline: 20 },
+  headActions: { position: "absolute", top: 10, insetInlineEnd: 14, display: "flex", gap: 2 },
+  identity: { display: "flex", flexDirection: "column", alignItems: "center", gap: 12 },
   names: { display: "flex", flexDirection: "column", alignItems: "center", gap: 2, width: "100%", minWidth: 0 },
-  tabs: { flexShrink: 0, alignSelf: "center", marginTop: 14 },
+  // Nearer to what they switch (16) than to who it is (20); the field above and the track have 2 px of their own.
+  tabs: { flexShrink: 0, alignSelf: "center", marginTop: 18, marginBottom: -2 },
   // Reads as text; the wash says it can be changed. Its words stay in line with what is around it.
   inlineField: {
     display: "block",
@@ -47,103 +42,125 @@ export const panelStyles = stylex.create({
   name: { fontSize: 20, fontWeight: 600, lineHeight: "28px", color: colors.strong },
   description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
 
-  section: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
-  sectionHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 24 },
-  sectionTitle: { margin: 0, fontSize: 12, fontWeight: 500, lineHeight: "20px", color: colors.muted },
-  // Rows light up past the text's edge, so their words stay in line with the tabs; the switches at their end too.
-  routines: { marginInlineStart: -12, marginInlineEnd: -8 },
-  ended: { marginInlineStart: 10 },
+  section: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
+  sectionTitle: { margin: 0, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: colors.strong, fontVariantNumeric: "tabular-nums" },
+  // Rows to press lie on a white card with an edge, what is only read on a grey one without (`readOnly`).
+  card: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    marginBlock: 0,
+    marginInline: -12,
+    padding: 0,
+    borderRadius: radii.md,
+    backgroundColor: colors.card,
+    boxShadow: shadows.card,
+    overflow: "clip",
+    listStyle: "none",
+  },
+  readOnly: { display: "block", backgroundColor: colors.tray, boxShadow: "none" },
+  // One device pixel, from the words to the far end's mark; the wash under the pointer still fills the row.
+  divided: {
+    position: "relative",
+    "::before": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      insetInline: 12,
+      borderTopWidth: 0.5,
+      borderTopStyle: "solid",
+      borderTopColor: colors.lineStrong,
+      pointerEvents: "none",
+    },
+  },
+  prose: { paddingBlock: 12, paddingInline: 12 },
+
   add: {
     display: "flex",
     alignItems: "center",
     gap: 8,
-    width: "calc(100% - 4px)",
-    minHeight: 36,
-    marginTop: 4,
+    width: "100%",
+    minHeight: 40,
     paddingInline: 12,
     borderWidth: 0,
-    borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     font: "inherit",
     fontSize: 13,
+    lineHeight: "20px",
     color: { default: colors.muted, ":hover": colors.ink },
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: -2,
   },
 
-  edit: { marginInlineEnd: -8 },
+  // Over the corner of the text while the pointer is on it or the keys are, and in sight however far down it is read.
+  // It takes no room, so the text runs under it.
+  edit: {
+    position: "sticky",
+    // Below the fade at the edge of what scrolls.
+    top: 16,
+    zIndex: 1,
+    display: "flex",
+    justifyContent: "flex-end",
+    height: 0,
+    paddingInlineEnd: 8,
+    opacity: { default: 0, ":focus-within": 1, [stylex.when.ancestor(":hover")]: 1 },
+    transform: "translateY(8px)",
+    transitionProperty: "opacity",
+    transitionDuration: "120ms",
+  },
   soulActions: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 },
   more: {
     alignSelf: "flex-start",
-    marginTop: 4,
+    marginTop: 8,
     padding: 0,
     borderWidth: 0,
     borderRadius: radii.xs,
     backgroundColor: "transparent",
     font: "inherit",
     fontSize: 12,
+    fontWeight: 500,
+    lineHeight: "16px",
     color: { default: colors.muted, ":hover": colors.ink },
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: 2,
   },
 
   group: { display: "flex", flexDirection: "column", gap: 8 },
-  list: { display: "grid", margin: 0, marginInline: -12, padding: 0, listStyle: "none" },
   item: {
     display: "flex",
     gap: 12,
     width: "100%",
     minWidth: 0,
-    paddingBlock: 6,
+    paddingBlock: 10,
     paddingInline: 12,
     borderWidth: 0,
-    borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     font: "inherit",
     lineHeight: "20px",
+    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
+    outlineOffset: -2,
     textAlign: "start",
     color: colors.ink,
   },
-  still: { backgroundColor: "transparent" },
-  note: { alignItems: "baseline" },
+  note: { alignItems: "flex-start" },
   noteText: {
     display: "-webkit-box",
     flex: 1,
     minWidth: 0,
     overflow: "hidden",
     WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 3,
+    WebkitLineClamp: 2,
     overflowWrap: "anywhere",
   },
-  fileRow: { alignItems: "center", "--icon-stroke": 1.75 },
+  noteOpen: { WebkitLineClamp: "unset" },
+  noteArrow: { marginTop: 4 },
+  source: { marginTop: -2, marginBottom: 12, marginInlineStart: 12, color: colors.ink },
+  fileRow: { alignItems: "center", gap: 8, "--icon-stroke": 1.75 },
+  fileIcon: { flexShrink: 0, color: colors.muted },
   fileTitle: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  fileArrow: { color: colors.muted },
-  fileMeta: { flexShrink: 0, fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
+  // The arrow is drawn 2 px inside its box: it ends where the hairline does.
+  rowArrow: { flexShrink: 0, marginInlineEnd: -2, color: colors.muted },
+  endedToggle: { paddingInline: 0 },
 
-  file: {
-    outline: "none",
-    position: "absolute",
-    inset: 0,
-    zIndex: 1,
-    display: "flex",
-    flexDirection: "column",
-    backgroundColor: colors.panel,
-    animationName: { default: fileIn, [REDUCED_MOTION]: "none" },
-    animationDuration: motion.panel,
-    animationTimingFunction: layout.ease,
-  },
-  fileHead: {
-    display: "flex",
-    flexShrink: 0,
-    alignItems: "center",
-    gap: 6,
-    // As high as the tabs it lies over.
-    height: 36,
-    paddingInline: 10,
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: colors.line,
-  },
-  fileName: { margin: 0, minWidth: 0, overflow: "hidden", fontSize: 13, fontWeight: 600, textOverflow: "ellipsis", whiteSpace: "nowrap", color: colors.strong },
-  fileBody: { paddingBlock: 12, paddingInline: 16 },
+  // From the very top of the dialog's body: taking the focus must not scroll its padding away.
+  file: { marginTop: -12, paddingTop: 12, outline: "none" },
 });

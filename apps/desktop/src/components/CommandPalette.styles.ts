@@ -1,5 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, shadows, typography, zIndex } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii, shadows, typography, zIndex } from "@/theme/tokens.stylex";
+
+const fadeIn = stylex.keyframes({ from: { opacity: 0 } });
+const cardIn = stylex.keyframes({ from: { opacity: 0, transform: "scale(0.98)" } });
 
 export const styles = stylex.create({
   scrim: {
@@ -19,6 +22,8 @@ export const styles = stylex.create({
     inset: 0,
     zIndex: zIndex.overlay,
     backgroundColor: colors.cmdBackdrop,
+    animationName: fadeIn,
+    animationDuration: motion.fast,
     WebkitAppRegion: "no-drag",
   },
   card: {
@@ -35,6 +40,10 @@ export const styles = stylex.create({
     boxShadow: shadows.pop,
     overflow: "hidden",
     outline: "none",
+    // Short, and the field takes what is typed from the first frame: it is opened often, and in a hurry.
+    animationName: cardIn,
+    animationDuration: motion.fast,
+    animationTimingFunction: layout.ease,
     WebkitAppRegion: "no-drag",
   },
   searchHeader: {

@@ -1,7 +1,7 @@
 import { AlertDialog as BaseAlert } from "@base-ui/react/alert-dialog";
 import { Dialog as Base } from "@base-ui/react/dialog";
 import * as stylex from "@stylexjs/stylex";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconCrossMedium } from "@/icons/central";
 import { colors, layout, overlay, shadows, zIndex } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
@@ -44,6 +44,8 @@ export type DialogProps = Shared & {
 };
 
 const shows = (v: ReactNode) => v != null && typeof v !== "boolean" && v !== "";
+const OPEN_DIALOGS = "[data-modal][data-open]:not([data-ending-style])";
+
 type Status = { transitionStatus?: "starting" | "ending" | "idle" | undefined };
 const away = (s: Status) => s.transitionStatus === "starting" || s.transitionStatus === "ending";
 const leaving = (s: Status) => s.transitionStatus === "ending";
@@ -73,6 +75,17 @@ function focusTarget(popup: HTMLElement | null) {
     firstControl(popup.querySelector("[data-dialog-foot]")) ??
     popup
   );
+}
+
+/**
+ * Base UI lets a dialog that is open from its first render appear at once, without its opening animation: most are
+ * rendered only while they are wanted. So it is closed for that render, and opens before anything is painted. Not one
+ * that takes another's place (a routine's details, then its form) or lies over it: the dimmed window would flash.
+ */
+function useOpens(open: boolean) {
+  const [mounted, setMounted] = useState(() => document.querySelector(OPEN_DIALOGS) !== null);
+  useLayoutEffect(() => setMounted(true), []);
+  return open && mounted;
 }
 
 function Card({
@@ -145,7 +158,7 @@ function Card({
  */
 export function notMyEscape(popup: HTMLElement | null, event: Event) {
   if (event.defaultPrevented) return true;
-  const open = document.querySelectorAll("[data-modal][data-open]:not([data-ending-style])");
+  const open = document.querySelectorAll(OPEN_DIALOGS);
   const last = open[open.length - 1];
   return Boolean(popup && last && last !== popup);
 }
@@ -155,7 +168,7 @@ export function Dialog({ open, onOpenChange, closeOnBackdrop = true, closeButton
   const popupRef = useRef<HTMLDivElement>(null);
   return (
     <Base.Root
-      open={open}
+      open={useOpens(open)}
       onOpenChange={(next, details) => {
         if (!next && details.reason === "escape-key" && notMyEscape(popupRef.current, details.event)) return details.cancel();
         onOpenChange(next);
@@ -227,7 +240,7 @@ export function AlertDialog({ open, onOpenChange, confirmLabel, cancelLabel, onC
   };
   return (
     <BaseAlert.Root
-      open={open}
+      open={useOpens(open)}
       onOpenChange={(next, details) => {
         if (next) return onOpenChange(true);
         // Busy, or a dialog opened over this one: it stays.

@@ -1225,7 +1225,6 @@
   "routines.paused": "Paused",
   "routines.pause": "Pause",
   "routines.resume": "Resume",
-  "routines.nextRuns": "Upcoming",
   "routines.lastRuns": "Recent runs",
   "routines.whatItDoes": "Instructions",
   "routines.minutesUnit": "min",
@@ -2031,5 +2030,6 @@
   "assistants.soulEmpty": "No personality yet",
   "assistants.defaultsSection": "Defaults",
   "routines.lastFailed": "Last run failed",
-  "routines.lastBlocked": "Last run blocked"
+  "routines.lastBlocked": "Last run blocked",
+  "assistants.memoryDay": "View that day’s messages"
 }

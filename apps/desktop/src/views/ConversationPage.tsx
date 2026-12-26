@@ -37,7 +37,7 @@ import { isReadOnly } from "./conversation/readOnly.ts";
 import { SideDrawer } from "./conversation/SideDrawer.tsx";
 import { usePanelGlide } from "./conversation/usePanelGlide.ts";
 import { useSessionInfo } from "./conversation/useSessionInfo.ts";
-import type { HistorySearch } from "./history/historySearch.ts";
+import { EMPTY_SEARCH, type HistorySearch } from "./history/historySearch.ts";
 import type { SettingsSection } from "./Sidebar.tsx";
 import type { SessionDetailsTab } from "./session/sessionInfo.ts";
 import { useTaskActions } from "./tasks/taskText.ts";
@@ -263,6 +263,14 @@ export function ConversationPage({
     [handleLocalJump, showDetails],
   );
 
+  const goToDay = useCallback(
+    (day: string) => {
+      historySearch.current = { ...EMPTY_SEARCH, day };
+      openHistory();
+    },
+    [openHistory],
+  );
+
   const infoPr = effectiveInfo?.pr;
   // What `session_info` words its next step by, beside the folder: its pull request, and whether its task is finished or
   // proposed as finished.
@@ -398,6 +406,7 @@ export function ConversationPage({
             assistants={assistants}
             models={models}
             onGoTo={goToNote}
+            onGoToDay={goToDay}
             onOpenRun={onSelectConversation ?? noop}
             onDeleted={onAssistantDeleted}
             onOpenAll={openAssistants}

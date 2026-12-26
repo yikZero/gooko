@@ -1225,7 +1225,6 @@
   "routines.paused": "已暂停",
   "routines.pause": "暂停",
   "routines.resume": "恢复",
-  "routines.nextRuns": "即将运行",
   "routines.lastRuns": "最近运行",
   "routines.whatItDoes": "任务指令",
   "routines.minutesUnit": "分钟",
@@ -2031,5 +2030,6 @@
   "assistants.soulEmpty": "还没有设定性格",
   "assistants.defaultsSection": "默认设置",
   "routines.lastFailed": "上次失败",
-  "routines.lastBlocked": "上次受阻"
+  "routines.lastBlocked": "上次受阻",
+  "assistants.memoryDay": "查看当天对话"
 }

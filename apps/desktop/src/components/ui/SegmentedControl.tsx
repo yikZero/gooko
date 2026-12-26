@@ -267,7 +267,7 @@ const styles = stylex.create({
   countSm: { minWidth: 14, height: 14, paddingInline: 3, borderRadius: 4, fontSize: 11, lineHeight: "14px" },
   countOn: { backgroundColor: colors.card, boxShadow: `0 0 0 0.5px ${colors.line}`, color: colors.ink },
   pill: { position: "absolute", left: 0, zIndex: 0, pointerEvents: "none" },
-  pillBare: { top: 0, bottom: 0, borderRadius: radii.pill, backgroundColor: colors.hover },
+  pillBare: { top: 0, bottom: 0, borderRadius: radii.pill, backgroundColor: colors.select },
   pillTray: { top: 0, bottom: 0, borderRadius: 6, backgroundColor: colors.raised, boxShadow: shadows.control },
   pillUnderline: { bottom: 0, height: 1.5, borderRadius: "1.5px 1.5px 0 0", backgroundColor: colors.ink },
   // The width follows the glide, so the pill never shows a jump between options of different widths.

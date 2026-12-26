@@ -133,16 +133,6 @@ export const IconArrowUpWall: IconComponent = (props) => (
   </Svg>
 );
 
-export const IconArrowsRepeat: IconComponent = (props) => (
-  <Svg {...props}>
-    <path d="M3.75 13.25V6.75C3.75 5.64543 4.64543 4.75 5.75 4.75H15.1071" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M12.6455 1.75L15.7527 4.75L12.6455 7.75" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M20.2502 10.75V17.25C20.2502 18.3546 19.3548 19.25 18.2502 19.25H8.89307" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M11.3542 22.25L8.24707 19.25L11.3542 16.25" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
-
-// Drawn for this app in the set's style (round, outlined, stroke 1.5).
 export const IconBell: IconComponent = (props) => (
   <Svg {...props}>
     <path
