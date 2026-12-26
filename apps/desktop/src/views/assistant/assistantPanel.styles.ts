@@ -88,7 +88,8 @@ export const panelStyles = stylex.create({
   },
 
   group: { display: "flex", flexDirection: "column", gap: 8 },
-  list: { display: "grid", margin: 0, marginInline: -12, padding: 0, listStyle: "none" },
+  // As wide as the panel: a long title is cut, it does not widen the rows.
+  list: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", margin: 0, marginInline: -12, padding: 0, listStyle: "none" },
   item: {
     display: "flex",
     gap: 12,
