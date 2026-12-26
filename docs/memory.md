@@ -205,10 +205,16 @@ enough: the tidy-up almost never deletes lines, because its attention is on the 
 edits are sent. Meanwhile the conversation itself also writes straight into `memory/`, including progress logs that
 never pass the tidy-up's bar. So topic files only grew, and large files were mostly records of finished work such as
 merged PRs. When one topic file is over 12,000 characters, the tidy-up gets one more explicit task: it is told the
-file's name and asks of each line "a few months from now, without this line, would the assistant do worse, or have to
-ask the person again?". Lines that fail are deleted, mixed ones cut down, repeats merged; when it deletes a line that
-closed something, it also deletes older lines still waiting for it (otherwise a "waiting for review" stays behind and
-becomes wrong).
+file's name and asks of each sentence "a few months from now, without this, would the assistant do worse, or have to
+ask the person again?". Sentences that fail are deleted, repeats merged; when it deletes a line that closed something,
+it also deletes older lines still waiting for it (otherwise a "waiting for review" stays behind and becomes wrong).
+What the ticket, PR, document or code named in the line holds itself fails too: the conclusion, the figure it rests on
+and the way to the rest stay. The question used to be asked of each line, and answered yes for nearly all of them: a
+file of domain knowledge is long lines of several facts each, one of them always worth keeping. One assistant's three
+files over budget grew from 49,000 to 71,000 characters in twelve days with one of them named nearly every night.
+Asked of each sentence, a pass takes out about twice as much; over six nights in a replay each round of the three files
+found half of what the one before did (4,100 characters, then 1,800), so what is left is mostly knowledge, and such a
+file stays over the budget (2026-12-26, opus).
 
 - One file is named per pass. With several over budget they take turns (the least recently cleaned first, then the
   largest), recorded in kv under `dream:pruned:<conversation id>`. A pass that leaves the file exactly as it was

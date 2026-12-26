@@ -274,18 +274,26 @@ export function memoryFilesBlock(workDir: string, maxChars = WHOLE_MEMORY_CHARS,
 }
 
 /**
- * The ask to prune one file in this pass (the rules for what goes are in the brief). It says what passes and what does
- * not, and no more: a sentence pressing for many deletions ("a pass that takes out only a handful has not gone through
- * it") made no difference once the pass thought at `high` (replayed 2026-12-13: 76 and 78 lines out of a work log
- * without it, 72 and 73 with it).
+ * The ask to prune one file in this pass (the rules for what goes are in the brief). It asks sentence by sentence: the
+ * files over the budget are long lines of several facts each, and asked line by line a pass found something worth
+ * keeping in nearly every line (replayed on a file of 35,000 characters, 2026-12-26, opus: 787 and 1,474 characters a
+ * pass, whole lines with a decision among them, against 2,047 to 2,300 asked this way, mostly constants, field names
+ * and steps that the ticket or the code holds). It does not press for many deletions: that made no difference once the
+ * pass thought at `high` (replayed 2026-12-13).
  */
 function pruneFocusBlock(focus: PruneFocus): string {
   const count = (chars: number) => chars.toLocaleString("en-US");
   return [
     "<prune-focus>",
-    `${focus.path} has grown to ${count(focus.chars)} characters; a topic file should stay under ${count(FILE_BUDGET_CHARS)}. This pass, once the notes are folded, go through ${focus.path} from its first line to its last and prune it by the rules above. This is a task of this pass, not something to do only if you happen to notice.`,
-    'For each line ask: months from now, would the assistant act worse, or have to ask its person again, without this line? These do not pass, however detailed: what a pull request or a session did, and that it was merged or shipped; who was waiting for what at the time; a status or a count as it stood then, once newer lines or time have overtaken it; what the repository, the pull request or the ticket itself holds now and can be looked up there. Delete them, and with a line that settled something also the earlier lines that were still waiting for it (a line left saying "waiting for review" when the one saying it was merged is gone is now wrong). These pass: a decision or preference of a person that still binds later work, a stable fact about a person or a system, a rule for next time, a pitfall and how to avoid it, where something is kept. When a line holds both, cut it down to the part that passes, keeping its wording. Merge lines that repeat each other.',
-    `Where every line passes, take nothing out: a file of lasting facts may stay over the budget, and leaving it as it is is the right result. Stay within ${PRUNE_SHARE} of its lines (the clearest first; the rest waits for the next pass). When you cannot tell whether a fact is still true, keep it. Count the lines you took out or cut down as pruned in your last line.`,
+    `${focus.path} has grown to ${count(focus.chars)} characters; a topic file should stay under ${count(FILE_BUDGET_CHARS)}. This pass, once the notes are folded, go through ${focus.path} from its first line to its last, section by section, and prune it by the rules above. This is the main task of this pass, not something to do only if you happen to notice.`,
+    [
+      "Its size is in long lines that hold several facts each, so judge sentence by sentence, not line by line. For each ask: months from now, would the assistant act worse, or have to ask its person again, without this sentence? These do not pass, however detailed:",
+      "- What the ticket, pull request, document, thread, report or code that the line names holds itself, and one look there gives back: how something is implemented, field names and constants, the steps of an analysis that is finished, who said what along the way. Keep the conclusion, the figure it rests on, and the key, path or link that leads to the rest.",
+      '- What a pull request or a session did, and that it was merged or shipped; who was waiting for what at the time; a status or a count as it stood then, once newer lines or time have overtaken it; open questions and plans of work since decided or dropped. Delete them, and with a line that settled something also the earlier lines that were still waiting for it (a line left saying "waiting for review" when the one saying it was merged is gone is now wrong).',
+      "- What another line, here or in another file, says as well.",
+      "These pass, and keep their wording: a decision or preference of a person that still binds later work, and why; a stable fact about a person or a system that is written down nowhere else; a rule for next time; a pitfall and how to avoid it; who is responsible for what; where something is kept.",
+    ].join("\n"),
+    `Taking sentences out of a line does not count towards ${PRUNE_SHARE} of its lines, whole lines do: stay within that (the clearest first; the rest waits for the next pass). Send the edits section by section, in several calls, not all at the end. Where everything passes, take nothing out: a file of lasting facts may stay over the budget, and leaving it as it is is the right result. When you cannot tell whether a fact is still true, keep it. Count the lines you took out or cut down as pruned in your last line.`,
     "</prune-focus>",
   ].join("\n");
 }
