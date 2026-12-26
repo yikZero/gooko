@@ -1,6 +1,6 @@
 # The server on its own, on a Mac
 
-> No issue · Status: discussing
+> No issue · Status: in progress (P0)
 
 ## Background
 
@@ -54,7 +54,7 @@ The missing part is small, because the program is already there:
 | D6 | It runs in the desktop session (`gui/<uid>`) only. With nobody signed in, the install stops and says what to do | Keychain, Reminders and computer control need that session. A root daemon would lose all three |
 | D7 | The app installs through the same command, in its own phase | Otherwise two programs write the same plist and drift apart. It can wait for a later release |
 | D8 | A checkout's service stays the developer's: install, update and removal refuse it | As today (I7 of `docs/guardrails/electron-and-updater.md`) |
-| D9 | **To confirm, changes decision 6 of `docs/architecture.md`:** a Mac with a public address opens to the network like a Linux server, only on a mesh VPN address or one that is named | Pairing on a Mac opens every address today. That is right at home and wrong on a rented Mac, which this feature makes likely |
+| D9 | Changes decision 6 of `docs/architecture.md` (agreed 2026-12-26): a Mac with a public address opens to the network like a Linux server, only on a mesh VPN address or one that is named | Pairing on a Mac opens every address today. That is right at home and wrong on a rented Mac, which this feature makes likely |
 
 ## Approach
 
