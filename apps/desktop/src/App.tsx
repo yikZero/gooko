@@ -580,7 +580,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         <Suspense fallback={null}>
           <AssistantDialog
             client={client}
-            models={models}
             onClose={() => setNewAssistant(false)}
             onCreated={(created) => {
               setNewAssistant(false);

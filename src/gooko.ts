@@ -651,6 +651,7 @@ export class Gooko {
         ...{ createSession: this.createSession.bind(this), addSessionWorktree: this.addSessionWorktree.bind(this) },
         revive: sessionFolderHooks(() => this.#sessionCtx()).revive,
         saveAssistant: (input) => this.#saveAssistant(input),
+        assistantsChanged: () => this.#assistantsChanged(),
         deleteAssistant: (userId, id) => this.#deleteAssistant(userId, id),
         saveSchedule: (input) => this.#saveSchedule(input),
         project: (id) => this.#project(id),

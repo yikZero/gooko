@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { type SaveAssistantInput, saveAssistant } from "../src/assistant.ts";
-import { assistantMemory, assistantMemoryFile, assistantProfile, saveAssistantProfile } from "../src/gooko/assistant-profile.ts";
+import { readAssistant, type SaveAssistantInput, saveAssistant } from "../src/assistant.ts";
+import { assistantMemory, assistantMemoryFile, assistantProfile, keepAssistantModel, saveAssistantProfile } from "../src/gooko/assistant-profile.ts";
 import { saveIdentity } from "../src/gooko/identity.ts";
-import { saveSettings } from "../src/settings.ts";
+import { assistantUses, mainUses, saveSettings, settingsFor } from "../src/settings.ts";
 import { scratch, TEST_MAIN, TEST_USER, testHome, testStore, zhError } from "./helpers.ts";
 
 function setup() {
@@ -33,26 +33,44 @@ function setup() {
     store,
     host: { listChanged: () => undefined, recycle: async (id: string) => recycled.push(id) > 0 },
     saveAssistant: async (input: SaveAssistantInput) => saveAssistant(home, input).assistant,
-    saveMainModel: async (patch: Readonly<Record<string, string>>) => void saveSettings(home, patch),
   };
-  return { cwd, home, store, pixel, ctx, recycled };
+  return { cwd, home, store, pixel, made: made.assistant, ctx, recycled };
 }
 
 test("a field saved alone leaves an assistant's others as they were, whichever assistant it is", async () => {
-  const { home, ctx, pixel, recycled } = setup();
+  const { home, ctx, pixel, made, recycled } = setup();
   saveIdentity(home, TEST_USER, { soul: "# Gooko\n\nLikes tea." });
 
   const named = await saveAssistantProfile(ctx, pixel, { name: "Dot" });
-  assert.deepEqual([named.name, named.description, named.soul, named.model], ["Dot", "Design", "# Dot\n\nTerse.\n", "acme/one"]);
-  const followed = await saveAssistantProfile(ctx, pixel, { model: "" });
-  assert.deepEqual([followed.model, followed.name, followed.soul], ["", "Dot", "# Dot\n\nTerse.\n"]);
+  assert.deepEqual([named.name, named.description, named.soul], ["Dot", "Design", "# Dot\n\nTerse.\n"]);
+  assert.equal(readAssistant(home, TEST_USER, made.id)?.model, "acme/one");
 
   const main = await saveAssistantProfile(ctx, TEST_MAIN, { name: "Pip" });
   assert.deepEqual([main.name, main.soul, main.assistant, main.description], ["Pip", "# Pip\n\nLikes tea.\n", undefined, undefined]);
   assert.deepEqual(recycled, [TEST_MAIN], "a new name is in its prompt");
-  const chosen = await saveAssistantProfile(ctx, TEST_MAIN, { model: "acme/two", thinking: "high" });
-  assert.deepEqual([chosen.model, chosen.thinking, chosen.name], ["acme/two", "high", "Pip"]);
-  assert.deepEqual(assistantProfile(ctx, TEST_MAIN), chosen);
+  assert.deepEqual(assistantProfile(ctx, TEST_MAIN), main);
+});
+
+test("a model chosen in an assistant's conversation stays its own, until the default is chosen again", () => {
+  const { home, ctx, pixel, made } = setup();
+  saveSettings(home, { model: "acme/usual", thinkingLevel: "medium" });
+  const specialist = () => assistantUses(settingsFor(home, TEST_USER), readAssistant(home, TEST_USER, made.id));
+  const main = () => mainUses(settingsFor(home, TEST_USER));
+  for (const [id, uses] of [
+    [pixel, specialist],
+    [TEST_MAIN, main],
+  ] as const) {
+    keepAssistantModel(ctx, id, "acme/two", "high");
+    keepAssistantModel(ctx, id, "acme/three");
+    assert.deepEqual(uses(), { model: "acme/three", thinking: "high" }, "the level stays when only the model changes");
+    saveSettings(home, { model: "acme/other" });
+    assert.equal(uses().model, "acme/three");
+    keepAssistantModel(ctx, id, "acme/other", "medium");
+    saveSettings(home, { model: "acme/usual" });
+    assert.deepEqual(uses(), { model: "acme/usual", thinking: "medium" }, "it follows the default again");
+  }
+  keepAssistantModel(ctx, TEST_MAIN, "acme/two");
+  assert.equal(mainUses(settingsFor(home, "someone-else")).model, "acme/usual", "one person's choice is not the others'");
 });
 
 test("what an assistant remembers: notes by day with the message they came from, then its files", () => {

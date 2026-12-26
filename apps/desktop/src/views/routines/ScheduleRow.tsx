@@ -33,7 +33,7 @@ export function ScheduleRow({
   next?: number;
   now: number;
   selected: boolean;
-  /** Two lines, in a panel: its next run is in its details. */
+  /** Two lines, in a panel: a last run that went wrong is said in words, the rest is in its details. */
   brief?: boolean;
   onOpen: () => void;
   /** Without it the row has no switch (manual and ended routines). */
@@ -42,6 +42,7 @@ export function ScheduleRow({
   const { t, when, rel, outcome } = useRoutineText();
   const last = schedule.running ? "running" : schedule.last?.outcome;
   const nextText = next === undefined ? (schedule.paused ? t("routines.paused") : "") : when(next, now);
+  const amiss = last === "running" || last === "blocked" || last === "failed" ? last : undefined;
   const cadence = [schedule.cadence, schedule.owner].filter(Boolean).join(" · ");
   return (
     <li {...stylex.props(styles.row)}>
@@ -49,15 +50,16 @@ export function ScheduleRow({
         type="button"
         aria-current={selected || undefined}
         onClick={onOpen}
-        {...stylex.props(stylex.defaultMarker(), styles.main, selected && styles.selected)}
+        {...stylex.props(stylex.defaultMarker(), styles.main, brief && styles.brief, selected && styles.selected)}
       >
-        <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(schedule)])} />
+        {!brief && <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(schedule)])} />}
         <span {...stylex.props(styles.text)}>
           <span dir="auto" title={schedule.name} {...stylex.props(styles.name, schedule.paused && styles.pausedName)}>
             {schedule.name}
           </span>
           <span dir="auto" title={cadence} {...stylex.props(styles.cadence)}>
             {cadence}
+            {brief && amiss && <span {...stylex.props(amiss !== "running" && styles.amiss)}> · {outcome(amiss)}</span>}
           </span>
           {nextText && !brief && <span {...stylex.props(styles.nextLine)}>{next === undefined ? nextText : `${nextText} · ${rel(next, now)}`}</span>}
         </span>
@@ -76,6 +78,7 @@ export function ScheduleRow({
       </button>
       {onPause ? (
         <Switch
+          size={brief ? "sm" : "md"}
           checked={!schedule.paused}
           onCheckedChange={(on) => onPause(!on)}
           aria-label={`${schedule.name}: ${schedule.paused ? t("routines.resume") : t("routines.pause")}`}
@@ -117,6 +120,8 @@ const styles = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: "120ms",
   },
+  brief: { minHeight: 48, paddingBlock: 6 },
+  amiss: { color: colors.warn },
   selected: { backgroundColor: { default: colors.select, ":hover": colors.select } },
   mark: {
     flex: "none",

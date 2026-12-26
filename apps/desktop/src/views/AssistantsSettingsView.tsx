@@ -1,15 +1,18 @@
-// Settings -> Assistants: the person's own Gooko and the others. Each is changed in the panel beside its chat.
+// Settings -> Assistants: what all assistants start from, the person's own Gooko and the others. Each is changed in the
+// panel beside its chat, and may be given another model in the chat itself.
 
 import * as stylex from "@stylexjs/stylex";
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconPlusLarge, IconRobot2 } from "@/icons/central";
+import { IconChevronRightMedium, IconPlusLarge, IconRobot2 } from "@/icons/central";
+import { colors } from "@/theme/tokens.stylex";
 import type { AssistantInfo, GookoClient } from "../client.ts";
 import { useGookoIdentity } from "../components/GookoIdentity.tsx";
 import { AssistantAvatar, SpecialistAvatar } from "../components/StatusMark.tsx";
 import { useT } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
+import type { ModelChoices } from "../models.ts";
 import { homeIdOf } from "../navigation.ts";
 import { SettingsPageHeader, SettingsSectionHeader } from "./settings/SettingsHeader.tsx";
 import { settingsStyles } from "./settings/settings.styles.ts";
@@ -17,19 +20,42 @@ import { settingsStyles } from "./settings/settings.styles.ts";
 export interface AssistantsSettingsViewProps {
   client: GookoClient;
   assistants: readonly AssistantInfo[];
+  models: ModelChoices;
   onAddAssistant: () => void;
   /** With its conversation. */
   onEditAssistant: (conversationId: string) => void;
+  /** To where the default model is chosen. */
+  onOpenModels: () => void;
 }
 
-export function AssistantsSettingsView({ client, assistants, onAddAssistant, onEditAssistant }: AssistantsSettingsViewProps) {
+export function AssistantsSettingsView({ client, assistants, models, onAddAssistant, onEditAssistant, onOpenModels }: AssistantsSettingsViewProps) {
   const t = useT();
   const own = useGookoIdentity();
+  const byDefault = models.assistantFallback ?? models.fallback;
+  const defaultName = models.models.find((m) => m.id === byDefault)?.name ?? byDefault?.split("/").pop();
   return (
     <>
       <SettingsPageHeader title={t("assistants.title")} description={t("assistants.subtitle")} />
 
-      <SettingsSectionHeader title={t("assistants.mainSection")} first />
+      <SettingsSectionHeader title={t("assistants.defaultsSection")} first />
+      <section {...stylex.props(settingsStyles.card)} aria-label={t("assistants.defaultsSection")}>
+        <button
+          type="button"
+          {...stylex.props(settingsStyles.row, settingsStyles.rowBtn, settingsStyles.rowBtnFirst, settingsStyles.rowBtnLast)}
+          onClick={onOpenModels}
+        >
+          <span {...stylex.props(settingsStyles.label)}>
+            <b {...stylex.props(settingsStyles.labelTitle)}>{t("settings.defaultsSection")}</b>
+            <small {...stylex.props(settingsStyles.labelDesc)}>{t("settings.assistantDefaultHint")}</small>
+          </span>
+          <span {...stylex.props(styles.rowActions, styles.value)}>
+            {defaultName}
+            <Icon icon={IconChevronRightMedium} size={12} className={stylex.props(settingsStyles.rowChevron).className} />
+          </span>
+        </button>
+      </section>
+
+      <SettingsSectionHeader title={t("assistants.mainSection")} />
       <section {...stylex.props(settingsStyles.card)} aria-label={t("assistants.mainSection")}>
         <div {...stylex.props(settingsStyles.row)}>
           <span {...stylex.props(settingsStyles.rowMain)}>
@@ -97,6 +123,7 @@ export function AssistantsSettingsView({ client, assistants, onAddAssistant, onE
 }
 
 const styles = stylex.create({
+  value: { color: colors.muted },
   rowActions: {
     display: "inline-flex",
     alignItems: "center",

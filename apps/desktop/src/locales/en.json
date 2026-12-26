@@ -822,7 +822,7 @@
   "settings.sessionDefault": "Tasks",
   "settings.sessionDefaultHint": "Used for new tasks. You can switch anytime inside a task.",
   "settings.assistantDefault": "Assistants",
-  "settings.assistantDefaultHint": "Used when {name} and other assistants don’t specify one",
+  "settings.assistantDefaultHint": "Used by every assistant. You can switch one anytime in its chat.",
   "settings.defaultThinking": "Thinking effort",
   "settings.thinkingDefault": "Default",
   "settings.thinkingOff": "Off",
@@ -1439,10 +1439,6 @@
   "assistants.empty": "No other assistants yet",
   "assistants.emptyHint": "Add one for a specific area like design or finances, with its own personality and memory",
   "assistants.edit": "Edit",
-  "assistants.model": "Model",
-  "assistants.modelDefault": "Assistant default",
-  "assistants.modelDefaultNamed": "Assistant default ({model})",
-  "assistants.thinkingDefaultNamed": "Default ({level})",
   "assistants.description": "About",
   "assistants.descriptionPlaceholder": "Briefly describe what it helps with so assistants can collaborate",
   "assistants.soul": "Personality & instructions",
@@ -2032,5 +2028,6 @@
   "assistants.all": "All assistants",
   "routines.allPaused": "All scheduled tasks are paused. Resume them in Settings → Schedules.",
   "assistants.personality": "Personality",
-  "assistants.soulEmpty": "No personality yet"
+  "assistants.soulEmpty": "No personality yet",
+  "assistants.defaultsSection": "Defaults"
 }

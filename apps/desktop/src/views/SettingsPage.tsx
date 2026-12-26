@@ -95,7 +95,14 @@ export function SettingsPage({
         <div {...stylex.props(settingsStyles.inner)}>
           {section === "assistants" && (
             <Suspense fallback={<AssistantsSkeleton label={t("chat.loading")} />}>
-              <AssistantsSettingsView client={client} assistants={assistants} onAddAssistant={onAddAssistant} onEditAssistant={onEditAssistant} />
+              <AssistantsSettingsView
+                client={client}
+                assistants={assistants}
+                models={models}
+                onAddAssistant={onAddAssistant}
+                onEditAssistant={onEditAssistant}
+                onOpenModels={() => onSelectSection("models")}
+              />
             </Suspense>
           )}
 

@@ -123,7 +123,8 @@ Install settings are in `~/.gooko/settings.json`, changed by the owner; personal
 `users/<id>/settings.json`. `settingsFor(home, userId)` lays the person's own default model and thinking level over the
 install settings; when the owner changes the model list and a person's choice is no longer on it, they fall back to the
 global default (with the thinking level chosen for it). A Gooko or assistant that follows the defaults changes model
-with them (`followDefaults`).
+with them (`followDefaults`). One given another model in its conversation keeps it (`keepAssistantModel`), until the
+default is chosen there again.
 
 ### 4.3 Access control: one place
 

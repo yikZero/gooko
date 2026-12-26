@@ -752,9 +752,6 @@ export interface AssistantProfile {
   readonly avatar?: AvatarSpec;
   readonly color?: string;
   readonly tint?: AssistantTint;
-  /** What was chosen for it; empty: the person's default for assistants. */
-  readonly model: string;
-  readonly thinking: string;
 }
 
 /** What an assistant remembers (`assistant_memory`). */

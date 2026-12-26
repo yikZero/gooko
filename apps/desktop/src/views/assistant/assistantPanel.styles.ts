@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -44,25 +44,14 @@ export const panelStyles = stylex.create({
   name: { fontSize: 14, fontWeight: 600, lineHeight: "20px", color: colors.strong },
   description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
 
-  facts: { flexShrink: 0, minHeight: 56, marginBlock: 12, paddingInline: 16 },
-  rows: { display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", alignItems: "center", columnGap: 20 },
-  row: { display: "contents" },
-  rowLabel: { color: colors.muted, lineHeight: "28px" },
-  // A fact that can be changed: words and an arrow, a field only under the pointer.
-  select: {
-    justifySelf: "start",
-    width: "fit-content",
-    maxWidth: "100%",
-    marginInlineStart: -8,
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    boxShadow: { default: "none", ":focus-visible": shadows.fieldFocus },
-  },
+  // The tabs' words and its last button stand in line with what is above and under them.
+  top: { marginTop: 8, paddingLeft: 14, paddingRight: 10 },
 
   section: { display: "flex", flexDirection: "column", gap: 4, minWidth: 0 },
   sectionTitle: { margin: 0, fontSize: 12, fontWeight: 500, lineHeight: "20px", color: colors.muted },
-  // Rows light up past the text's edge, so their words stay in line with the titles.
-  // The switches at their end stand in line with the fields.
+  // Rows light up past the text's edge, so their words stay in line with the tabs; the switches at their end too.
   routines: { marginInlineStart: -12, marginInlineEnd: -8 },
+  ended: { marginInlineStart: 10 },
 
   soulActions: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 },
   more: {

@@ -1,10 +1,10 @@
-// What the panel beside an assistant's conversation shows and changes: its name, look, model and personality, and what
-// it remembers. A person's own Gooko and their other assistants are kept in different places; the apps ask here for
+// What the panel beside an assistant's conversation shows and changes: its name, look and personality, and what it
+// remembers. What it runs on is chosen in the conversation (`keepAssistantModel`). A person's own Gooko and their other assistants are kept in different places; the apps ask here for
 // either by its conversation and need not know.
 
 import { readFileSync, statSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
-import { assistantSlugFromId, memoryFiles, readAssistant, type SaveAssistantInput } from "../assistant.ts";
+import { assistantSlugFromId, memoryFiles, readAssistant, type SaveAssistantInput, saveAssistant } from "../assistant.ts";
 import { withTint } from "../avatar-hue.ts";
 import { resolveAvatarInput } from "../avatar-store.ts";
 import { clientError } from "../client-errors.ts";
@@ -12,7 +12,7 @@ import type { ConversationHost } from "../conversations.ts";
 import type { GookoHome } from "../home.ts";
 import { chunkMarkdown } from "../memory/search-index.ts";
 import type { AssistantInfo, AssistantMemory, AssistantMemoryFile, AssistantProfile, MemoryNote } from "../protocol.ts";
-import { settingsFor } from "../settings.ts";
+import { assistantUses, loadPersonSettings, mainUses, savePersonSettings, settingsFor } from "../settings.ts";
 import { noteBlocks, notesPath, sourceSeqs, withoutSourceMarks } from "../shared/memory-notes.ts";
 import type { ConversationRow, Store } from "../store.ts";
 import { identitySaved } from "./dialog-access.ts";
@@ -23,8 +23,6 @@ interface ProfileContext {
   readonly store: Store;
   readonly host: Pick<ConversationHost, "listChanged" | "recycle">;
   readonly saveAssistant: (input: SaveAssistantInput) => Promise<AssistantInfo>;
-  /** Saves what the person's own Gooko runs on, among their settings. */
-  readonly saveMainModel: (patch: Readonly<Record<string, string>>) => Promise<void>;
 }
 
 /** The most notes sent, the newest. */
@@ -45,17 +43,8 @@ function specialistOf(home: GookoHome, row: ConversationRow): AssistantInfo {
 
 export function assistantProfile({ home, store }: Pick<ProfileContext, "home" | "store">, conversation: string): AssistantProfile {
   const row = longTermRow(store, conversation);
-  if (row.kind === "main") {
-    const settings = settingsFor(home, row.userId);
-    return {
-      conversationId: row.id,
-      ...readIdentity(home, row.userId),
-      soul: readSoul(home, row.userId),
-      model: settings.mainModel ?? "",
-      thinking: settings.mainThinkingLevel ?? "",
-    };
-  }
-  const { id, name, description, soul, avatar, color, tint, model, thinking } = withTint(home, specialistOf(home, row));
+  if (row.kind === "main") return { conversationId: row.id, ...readIdentity(home, row.userId), soul: readSoul(home, row.userId) };
+  const { id, name, description, soul, avatar, color, tint } = withTint(home, specialistOf(home, row));
   return {
     conversationId: row.id,
     assistant: id,
@@ -65,8 +54,6 @@ export function assistantProfile({ home, store }: Pick<ProfileContext, "home" | 
     ...(avatar ? { avatar } : {}),
     ...(color ? { color } : {}),
     ...(tint ? { tint } : {}),
-    model: model ?? "",
-    thinking: thinking ?? "",
   };
 }
 
@@ -79,16 +66,10 @@ export async function saveAssistantProfile(ctx: ProfileContext, conversation: st
     if (value !== undefined && typeof value !== "string") throw new Error(`${key} must be a string`);
     return value;
   };
-  const [name, soul, model, thinking] = [text("name"), text("soul"), text("model"), text("thinking")];
+  const [name, soul] = [text("name"), text("soul")];
   if (row.kind === "main") {
     if (name !== undefined || soul !== undefined || params.avatar !== undefined) {
       identitySaved(store, ctx.host, row.userId, await saveIdentityFrom(home, store, row.userId, { name, soul, avatar: params.avatar }));
-    }
-    if (model !== undefined || thinking !== undefined) {
-      await ctx.saveMainModel({
-        ...(model !== undefined ? { mainModel: model } : {}),
-        ...(thinking !== undefined ? { mainThinkingLevel: thinking } : {}),
-      });
     }
   } else {
     const current = specialistOf(home, row);
@@ -99,12 +80,41 @@ export async function saveAssistantProfile(ctx: ProfileContext, conversation: st
       soul,
       avatar: await resolveAvatarInput(home, store, row.userId, params.avatar, "assistant", { allowHostPath: false }),
       color: params.color === null ? null : text("color"),
-      model,
-      thinking,
       userId: row.userId,
     });
   }
   return assistantProfile(ctx, conversation);
+}
+
+/**
+ * Keeps the model chosen in an assistant's conversation as the assistant's own, so that a restart or a change to its
+ * profile does not undo it. The one it would use anyway is not kept: it follows the person's default again.
+ */
+export function keepAssistantModel({ home, store }: Pick<ProfileContext, "home" | "store">, conversation: string, model: string, thinking?: string): boolean {
+  const row = store.conversation(conversation);
+  if (row?.kind !== "main" && row?.kind !== "assistant") return false;
+  const { userId } = row;
+  const chosen = (usual: { readonly model: string; readonly thinking: string }) => ({
+    model: model === usual.model ? "" : model,
+    ...(thinking === undefined ? {} : { thinking: thinking === usual.thinking ? "" : thinking }),
+  });
+  if (row.kind === "assistant") {
+    const { id, name } = specialistOf(home, row);
+    saveAssistant(home, { userId, id, name, ...chosen(assistantUses(settingsFor(home, userId))) });
+    return true;
+  }
+  // Among the person's own settings, the owner's too: what the install names for Gooko is for everyone here.
+  const { mainModel, mainThinkingLevel, ...others } = loadPersonSettings(home, userId).defaults;
+  savePersonSettings(home, userId, { defaults: thinking === undefined && mainThinkingLevel ? { ...others, mainThinkingLevel } : others });
+  const next = chosen(mainUses(settingsFor(home, userId)));
+  savePersonSettings(home, userId, {
+    defaults: {
+      ...loadPersonSettings(home, userId).defaults,
+      ...(next.model ? { mainModel: next.model } : {}),
+      ...(next.thinking ? { mainThinkingLevel: next.thinking } : {}),
+    },
+  });
+  return true;
 }
 
 /** The notes taken from conversations and not yet sorted into a file, newest first. */

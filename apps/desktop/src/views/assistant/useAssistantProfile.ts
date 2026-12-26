@@ -15,7 +15,7 @@ const keys = {
 };
 
 /** What `save_assistant_profile` takes: null goes back to the default look. */
-export type ProfileChange = Partial<Pick<AssistantProfile, "name" | "description" | "soul" | "model" | "thinking">> & {
+export type ProfileChange = Partial<Pick<AssistantProfile, "name" | "description" | "soul">> & {
   readonly avatar?: unknown;
   readonly color?: string | null;
 };

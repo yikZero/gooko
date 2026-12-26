@@ -1,10 +1,9 @@
-// A new assistant: name, look, what it is good at, personality, and a model of its own. Changed later in the panel beside
-// its chat (assistant/AssistantPanel.tsx).
+// A new assistant: name, look, what it is good at and personality. Changed later in the panel beside its chat
+// (assistant/AssistantPanel.tsx); its model is chosen in the chat.
 import * as stylex from "@stylexjs/stylex";
 import { type KeyboardEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { Select } from "@/components/ui/Select";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { sharedStyles } from "@/theme/shared.styles";
@@ -13,36 +12,24 @@ import type { AssistantColor } from "../../../../src/shared/assistant-color.ts";
 import type { AssistantInfo, GookoClient } from "../client.ts";
 import { type AvatarDraft, avatarForSave } from "../components/AvatarPicker.tsx";
 import { useT } from "../i18n.ts";
-import { assistantChoices, type ModelChoices } from "../models.ts";
 import { homeIdOf } from "../navigation.ts";
 import { AssistantLookPicker } from "./AssistantLookPicker.tsx";
 
 export interface AssistantDialogProps {
   client: GookoClient;
-  models: ModelChoices;
   onClose: () => void;
   onCreated: (assistant: AssistantInfo) => void;
 }
 
-export function AssistantDialog({ client, models, onClose, onCreated }: AssistantDialogProps) {
+export function AssistantDialog({ client, onClose, onCreated }: AssistantDialogProps) {
   const t = useT();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [avatar, setAvatar] = useState<AvatarDraft>();
   const [color, setColor] = useState<AssistantColor>();
   const [soul, setSoul] = useState("");
-  const [model, setModel] = useState("");
-  const [thinking, setThinking] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const choices = assistantChoices(models, t);
-  const thinkingLevels = choices.thinkingOptions(model, thinking);
-  const chooseModel = (next: string) => {
-    const change = choices.switchTo(next, thinking);
-    setModel(change.model);
-    setThinking(change.thinking);
-  };
 
   const save = async () => {
     const trimmedName = name.trim();
@@ -57,8 +44,6 @@ export function AssistantDialog({ client, models, onClose, onCreated }: Assistan
         ...(avatar ? { avatar: await avatarForSave(client, homeIdOf(client.conversations), avatar) } : {}),
         ...(color ? { color } : {}),
         soul,
-        model,
-        thinking,
       });
       onCreated(res.assistant);
     } catch (reason) {
@@ -68,7 +53,7 @@ export function AssistantDialog({ client, models, onClose, onCreated }: Assistan
     }
   };
 
-  const isDirty = Boolean(name || description || avatar || color || soul || model || thinking);
+  const isDirty = Boolean(name || description || avatar || color || soul);
 
   const onFormKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) {
@@ -117,19 +102,6 @@ export function AssistantDialog({ client, models, onClose, onCreated }: Assistan
             </label>
             <TextField id="asst-name" data-autofocus="" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("assistants.namePlaceholder")} />
           </div>
-        </div>
-
-        <div {...stylex.props(styles.formRow)}>
-          <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-            <span {...stylex.props(styles.fieldLabel)}>{t("assistants.model")}</span>
-            <Select aria-label={t("assistants.model")} value={model} options={choices.modelOptions(model)} onChange={chooseModel} />
-          </div>
-          {thinkingLevels.length > 0 && (
-            <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-              <span {...stylex.props(styles.fieldLabel)}>{t("settings.defaultThinking")}</span>
-              <Select aria-label={t("settings.defaultThinking")} value={thinking} options={thinkingLevels} onChange={setThinking} />
-            </div>
-          )}
         </div>
 
         <div {...stylex.props(styles.formField)}>

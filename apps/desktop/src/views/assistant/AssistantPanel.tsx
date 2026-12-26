@@ -1,5 +1,5 @@
-// The panel beside an assistant's chat, the person's own Gooko as any other. Who it is stays at the top: its look, name
-// and model, each changed where it stands. Under it, one at a time: its routines, what it remembers, its personality.
+// The panel beside an assistant's chat, the person's own Gooko as any other. Who it is stays at the top: its look and
+// name, each changed where it stands. Under it, one at a time: its routines, what it remembers, its personality.
 import * as stylex from "@stylexjs/stylex";
 import { useQuery } from "@tanstack/react-query";
 import { addTransitionType, type ComponentProps, type ReactNode, startTransition, useEffect, useRef, useState, ViewTransition } from "react";
@@ -8,7 +8,6 @@ import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Select } from "@/components/ui/Select";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconDotGrid1x3Horizontal, IconPencil, IconPlusMedium, IconRobot2, IconTrashCan } from "@/icons/central";
@@ -18,7 +17,7 @@ import { type AvatarDraft, avatarForSave } from "../../components/AvatarPicker.t
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
-import { assistantChoices, type ModelChoices } from "../../models.ts";
+import type { ModelChoices } from "../../models.ts";
 import { AssistantLookPicker } from "../AssistantLookPicker.tsx";
 import { useRoutineList } from "../routines/useRoutineList.tsx";
 import { sessionStyles } from "../session/session.styles.ts";
@@ -147,9 +146,7 @@ export function AssistantPanel({
             )}
           </span>
         </header>
-        {/* Its room is there from the start: nothing under it moves when the answer comes. */}
-        <div {...stylex.props(styles.facts)}>{profile && <ModelRows models={models} profile={profile} save={save} />}</div>
-        <div {...stylex.props(sessionStyles.top)}>
+        <div {...stylex.props(sessionStyles.top, styles.top)}>
           <SegmentedControl<AssistantTab>
             variant="underline"
             kind="tabs"
@@ -158,7 +155,7 @@ export function AssistantPanel({
             value={tab}
             onChange={chooseTab}
             options={[
-              { value: "routines", label: t("routines.title"), count: routines.active.length || undefined },
+              { value: "routines", label: t("routines.title") },
               { value: "memory", label: t("settings.memorySection") },
               { value: "soul", label: t("assistants.personality") },
             ]}
@@ -326,48 +323,5 @@ function InlineField({
       }}
       {...stylex.props(styles.inlineField, xstyle)}
     />
-  );
-}
-
-function ModelRows({ models, profile, save }: { models: ModelChoices; profile: AssistantProfile; save: Save }) {
-  const t = useT();
-  // What was just chosen, until the server has it.
-  const [chosen, setChosen] = useState<{ readonly model: string; readonly thinking: string }>();
-  const { model, thinking } = chosen ?? profile;
-  const choices = assistantChoices(models, t);
-  const levels = choices.thinkingOptions(model, thinking);
-  const choose = async (next: { readonly model: string; readonly thinking: string }) => {
-    setChosen(next);
-    await save(next);
-    setChosen((now) => (now === next ? undefined : now));
-  };
-  return (
-    <div {...stylex.props(styles.rows)}>
-      <div {...stylex.props(styles.row)}>
-        <span {...stylex.props(styles.rowLabel)}>{t("assistants.model")}</span>
-        <Select
-          size="sm"
-          aria-label={t("assistants.model")}
-          value={model}
-          disabled={models.models.length === 0}
-          options={choices.modelOptions(model)}
-          onChange={(next) => void choose(choices.switchTo(next, thinking))}
-          xstyle={styles.select}
-        />
-      </div>
-      {levels.length > 0 && (
-        <div {...stylex.props(styles.row)}>
-          <span {...stylex.props(styles.rowLabel)}>{t("settings.defaultThinking")}</span>
-          <Select
-            size="sm"
-            aria-label={t("settings.defaultThinking")}
-            value={thinking}
-            options={levels}
-            onChange={(next) => void choose({ model, thinking: next })}
-            xstyle={styles.select}
-          />
-        </div>
-      )}
-    </div>
   );
 }

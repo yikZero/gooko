@@ -56,7 +56,12 @@ export function AssistantRoutines({
         {list.active.length > 0 && <ScheduleList label={t("routines.title")}>{list.active.map((item) => list.row(item, true))}</ScheduleList>}
         {list.ended.length > 0 && (
           <>
-            <button type="button" {...stylex.props(routineStyles.endedToggle)} aria-expanded={endedOpen} onClick={() => setEndedOpen((open) => !open)}>
+            <button
+              type="button"
+              {...stylex.props(routineStyles.endedToggle, styles.ended)}
+              aria-expanded={endedOpen}
+              onClick={() => setEndedOpen((open) => !open)}
+            >
               <span>{t("routines.ended")}</span>
               <span {...stylex.props(routineStyles.endedCount)}>{list.ended.length}</span>
               <FoldChevron open={endedOpen} />

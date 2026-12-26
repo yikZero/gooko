@@ -822,7 +822,7 @@
   "settings.sessionDefault": "任务",
   "settings.sessionDefaultHint": "新任务用它，任务里可以随时换",
   "settings.assistantDefault": "助手",
-  "settings.assistantDefaultHint": "{name} 和其他助手没单独指定时用它",
+  "settings.assistantDefaultHint": "所有助手都用它，在对话里可以单独换",
   "settings.defaultThinking": "思考深度",
   "settings.thinkingDefault": "默认",
   "settings.thinkingOff": "关",
@@ -1439,10 +1439,6 @@
   "assistants.empty": "还没有其他助手",
   "assistants.emptyHint": "为设计、财务等特定领域建一个专属助手，它有自己的性格和记忆",
   "assistants.edit": "编辑",
-  "assistants.model": "使用模型",
-  "assistants.modelDefault": "助手默认",
-  "assistants.modelDefaultNamed": "助手默认（{model}）",
-  "assistants.thinkingDefaultNamed": "默认（{level}）",
   "assistants.description": "简介",
   "assistants.descriptionPlaceholder": "一句话说明它擅长什么，方便助手之间分工协作",
   "assistants.soul": "性格与规则",
@@ -2032,5 +2028,6 @@
   "assistants.all": "所有助手",
   "routines.allPaused": "定时任务已全部暂停，可在「设置 → 定时任务」里恢复",
   "assistants.personality": "性格",
-  "assistants.soulEmpty": "还没有设定性格"
+  "assistants.soulEmpty": "还没有设定性格",
+  "assistants.defaultsSection": "默认设置"
 }
