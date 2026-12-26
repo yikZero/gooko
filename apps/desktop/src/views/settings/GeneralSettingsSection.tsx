@@ -11,8 +11,9 @@ import type { GookoClient } from "../../client.ts";
 import { LanguageSelect } from "../../components/LanguageSelect.tsx";
 import { useT } from "../../i18n.ts";
 import { setLinkPreviews, useLinkPreviews } from "../../linkPreviews.ts";
-import { applyPointer, POINTER_KEY, setThemeMode, useThemeMode } from "../../theme.ts";
+import { applyPointer, POINTER_KEY, setThemeId, setThemeMode, useThemeId, useThemeMode } from "../../theme.ts";
 import { MemorySettingsSection } from "./MemorySettingsSection.tsx";
+import { PalettePicker } from "./PalettePicker.tsx";
 import { ReplyLanguageRow } from "./ReplyLanguageRow.tsx";
 import { SettingsFold } from "./SettingsFold.tsx";
 import { SettingsPageHeader, SettingsSectionHeader } from "./SettingsHeader.tsx";
@@ -30,9 +31,11 @@ export interface GeneralSettingsSectionProps {
 
 export function GeneralSettingsSection({ client, controller, loadError }: GeneralSettingsSectionProps) {
   const t = useT();
+  const modeLabelId = useId();
   const themeLabelId = useId();
   const { snapshot, snapshotRef, loading, enqueuePatch, patchServer } = controller;
-  const theme = useThemeMode();
+  const mode = useThemeMode();
+  const themeId = useThemeId();
   const [pointer, setPointer] = useState(() => localStorage.getItem(POINTER_KEY) === "1");
   const linkPreviews = useLinkPreviews();
 
@@ -89,11 +92,19 @@ export function GeneralSettingsSection({ client, controller, loadError }: Genera
       <section {...stylex.props(settingsStyles.card)} aria-label={t("settings.appearanceSection")}>
         <div {...stylex.props(settingsStyles.row, styles.themeRow)}>
           <span {...stylex.props(settingsStyles.label)}>
+            <b id={modeLabelId} {...stylex.props(settingsStyles.labelTitle)}>
+              {t("settings.themeMode")}
+            </b>
+          </span>
+          <ThemePicker value={mode} onChange={setThemeMode} labelledBy={modeLabelId} />
+        </div>
+        <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
+          <span {...stylex.props(settingsStyles.label)}>
             <b id={themeLabelId} {...stylex.props(settingsStyles.labelTitle)}>
               {t("settings.theme")}
             </b>
           </span>
-          <ThemePicker value={theme} onChange={setThemeMode} labelledBy={themeLabelId} />
+          <PalettePicker value={themeId} onChange={setThemeId} labelledBy={themeLabelId} />
         </div>
         <div {...stylex.props(settingsStyles.row, settingsStyles.rowDivider)}>
           <span {...stylex.props(settingsStyles.label)}>

@@ -1,16 +1,15 @@
-// The design system on one page: every token and every shared control, in light, in dark and in a trial theme. Only in
+// The design system on one page: every token and every shared control, in light, in dark and in every theme. Only in
 // development: `pnpm desktop:dev`, then http://localhost:5199/design-system.html. What belongs where, and why:
 // docs/design-system.md.
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../index.css";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Toaster } from "@/components/ui/Toaster";
 import { TooltipProvider } from "@/components/ui/Tooltip";
+import { THEMES } from "@/theme/themes";
 import { colors, focusRing, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
-import { TRIAL_THEMES, themeValues } from "@/theme/trialThemes";
-import { setThemeMode, type ThemeMode, useThemeMode } from "../theme.ts";
+import { setThemeId, setThemeMode, type ThemeMode, useThemeId, useThemeMode } from "../theme.ts";
 import { CONTROL_SECTIONS } from "./Controls.tsx";
 import { FOUNDATION_SECTIONS } from "./Foundations.tsx";
 import { THEMES_SECTION } from "./Themes.tsx";
@@ -18,22 +17,9 @@ import { THEMES_SECTION } from "./Themes.tsx";
 const SECTIONS = [THEMES_SECTION, ...FOUNDATION_SECTIONS, ...CONTROL_SECTIONS];
 const MODES: readonly ThemeMode[] = ["light", "dark", "system"];
 
-function useTrialTheme(name: string) {
-  useEffect(() => {
-    const theme = TRIAL_THEMES.find((one) => one.name === name);
-    const values = theme ? themeValues(theme) : {};
-    const { style } = document.documentElement;
-    for (const [token, value] of Object.entries(values)) style.setProperty(`--gooko-${token}`, value);
-    return () => {
-      for (const token of Object.keys(values)) style.removeProperty(`--gooko-${token}`);
-    };
-  }, [name]);
-}
-
 function DesignSystem() {
   const mode = useThemeMode();
-  const [theme, setTheme] = useState(TRIAL_THEMES[0].name);
-  useTrialTheme(theme);
+  const theme = useThemeId();
   return (
     <div {...stylex.props(styles.page)}>
       <nav aria-label="Sections" {...stylex.props(styles.nav)}>
@@ -53,13 +39,7 @@ function DesignSystem() {
             onChange={setThemeMode}
             options={MODES.map((value) => ({ value, label: value }))}
           />
-          <SegmentedControl
-            size="sm"
-            aria-label="Theme"
-            value={theme}
-            onChange={setTheme}
-            options={TRIAL_THEMES.map(({ name }) => ({ value: name, label: name }))}
-          />
+          <SegmentedControl size="sm" aria-label="Theme" value={theme} onChange={setThemeId} options={THEMES.map(({ id }) => ({ value: id, label: id }))} />
         </header>
         <div {...stylex.props(styles.sections)}>
           {SECTIONS.map(({ title, note, Body }) => (

@@ -7,11 +7,13 @@ import { assistantTint, oklchHex } from "../../../../src/shared/assistant-color.
 export interface ThemeChoice {
   /** The hue of the grays, and how much of it (OKLCH chroma of the page in light): 0.002 is not seen, 0.01 is. */
   readonly hue: number;
+  /** The hue of the dark grays when it is another: a dark yellow looks olive. */
+  readonly darkHue?: number;
   readonly tint: number;
   readonly accentHue: number;
   /** 0: the accent is ink. */
   readonly accentChroma: number;
-  /** The button and the person's bubble take the accent's hue; otherwise they are ink. */
+  /** The button and the person's bubble, in Gooko's own chat too, take the accent's hue; otherwise they are ink, and Gooko's navy stays. */
   readonly colored: boolean;
   /** Behind what is read, in light. */
   readonly panel: "white" | "tinted";
@@ -103,11 +105,12 @@ function lightShades({ hue, tint, accentHue, accentChroma, colored, panel }: The
     "on-button": "#ffffff",
     bubble: colored ? own.bubble : oklchHex(0.24, deepChroma(tint), hue),
     "bubble-hover": colored ? own.bubbleHover : oklchHex(0.3, deepChroma(tint), hue),
+    ...(colored ? { "bubble-main": own.bubble, "bubble-main-hover": own.bubbleHover, "bubble-main-edge": "transparent" } : {}),
     "on-bubble-muted": "rgba(255, 255, 255, 0.74)",
   };
 }
 
-function darkShades({ hue, tint, accentHue, accentChroma, colored }: ThemeChoice): Shades {
+function darkShades({ hue: lightHue, darkHue: hue = lightHue, tint, accentHue, accentChroma, colored }: ThemeChoice): Shades {
   const ground = (lightness: number, chroma: number) => oklchHex(lightness, chroma * tint, hue);
   const tone = oklchHex(1 - 4 * tint, 3 * tint, hue);
   const page = ground(0.165, 2);
@@ -136,6 +139,7 @@ function darkShades({ hue, tint, accentHue, accentChroma, colored }: ThemeChoice
     "on-button": colored ? oklchHex(0.24, 0.4 * accentChroma, accentHue) : oklchHex(0.18, 2 * tint, hue),
     bubble: colored ? own.bubble : oklchHex(0.3, 5 * tint, hue),
     "bubble-hover": colored ? own.bubbleHover : oklchHex(0.335, 5 * tint, hue),
+    ...(colored ? { "bubble-main": own.bubble, "bubble-main-hover": own.bubbleHover, "bubble-main-edge": "rgba(255, 255, 255, 0.08)" } : {}),
     "on-bubble-muted": "rgba(255, 255, 255, 0.7)",
   };
 }
