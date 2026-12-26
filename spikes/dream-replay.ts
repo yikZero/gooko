@@ -32,7 +32,11 @@ const real = gookoHome();
 const root = mkdtempSync(join(tmpdir(), "gooko-dream-replay-"));
 const home = { ...real, root, sessionsDir: join(root, "sessions") };
 mkdirSync(home.sessionsDir, { recursive: true });
-if (process.env.DREAM_THINKING) writeFileSync(join(root, "settings.json"), JSON.stringify({ memoryDream: { thinking: process.env.DREAM_THINKING } }));
+// An assistant runs on the settings' model, whatever the host was given.
+writeFileSync(
+  join(root, "settings.json"),
+  JSON.stringify({ model: MODEL, ...(process.env.DREAM_THINKING ? { memoryDream: { thinking: process.env.DREAM_THINKING } } : {}) }),
+);
 const store = new Store(join(root, "app.sqlite"));
 const owner = store.accounts.owner().id;
 const host = new ConversationHost(home, store, { model: MODEL });
