@@ -38,7 +38,7 @@ export function AssistantLookPicker({
     // Modal, as in a drawer a press beside it would close the drawer too.
     <Popover.Root modal>
       <Popover.Trigger aria-label={label} title={label} className={() => sx(stylex.defaultMarker(), styles.trigger)}>
-        <Avatar name={name || "A"} seed={seed} shape="square" size={56} src={src} aria-hidden="true" />
+        <Avatar name={name || "A"} seed={seed} shape="square" size={48} src={src} aria-hidden="true" />
         <span {...stylex.props(styles.badge, centered && styles.badgeQuiet)}>
           <Icon icon={IconPencil} size={12} />
         </span>
@@ -69,11 +69,11 @@ const styles = stylex.create({
     position: "relative",
     flex: "none",
     display: "block",
-    width: 56,
-    height: 56,
+    width: 48,
+    height: 48,
     padding: 0,
     borderWidth: 0,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: "transparent",
     outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
     outlineOffset: 2,

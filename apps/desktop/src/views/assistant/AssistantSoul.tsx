@@ -8,7 +8,6 @@ import type { GookoClient } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
 import { useT } from "../../i18n.ts";
 import { panelStyles as styles } from "./assistantPanel.styles.ts";
-import { PanelSection } from "./PanelSection.tsx";
 import type { SoulDraft } from "./soulDrafts.ts";
 import type { ProfileChange } from "./useAssistantProfile.ts";
 
@@ -44,7 +43,7 @@ export function AssistantSoul({
 
   if (draft !== undefined) {
     return (
-      <div {...stylex.props(styles.section)}>
+      <div {...stylex.props(styles.section, styles.outset)}>
         <TextArea
           aria-label={t("assistants.soul")}
           autoFocus
@@ -70,25 +69,19 @@ export function AssistantSoul({
   // Its title is the name, which stands at the top already.
   const shown = soul.replace(/^\s*#\s.*\n/, "").trim();
   const edit = (
-    <Button
-      size="sm"
-      variant={shown ? "ghost" : "secondary"}
-      xstyle={shown ? styles.edit : undefined}
-      onClick={() => onDraft({ before: soul, text: soul.trim() })}
-    >
+    <Button size="sm" variant="secondary" onClick={() => onDraft({ before: soul, text: soul.trim() })}>
       {t("common.edit")}
     </Button>
   );
   if (!shown) return <EmptyState bare title={t("assistants.soulEmpty")} text={t("assistants.soulPlaceholder")} xstyle={styles.empty} action={edit} />;
   return (
-    <PanelSection title={t("assistants.soul")} action={edit}>
-      <div {...stylex.props(styles.card)}>
-        <div dir="auto" className={`gooko-panel-prose ${stylex.props(styles.prose).className}`}>
-          <Markdown client={client} document>
-            {shown}
-          </Markdown>
-        </div>
+    <div {...stylex.props(stylex.defaultMarker(), styles.card, styles.readOnly)}>
+      <div {...stylex.props(styles.edit)}>{edit}</div>
+      <div dir="auto" className={`gooko-panel-prose ${stylex.props(styles.prose).className}`}>
+        <Markdown client={client} document>
+          {shown}
+        </Markdown>
       </div>
-    </PanelSection>
+    </div>
   );
 }

@@ -1,16 +1,20 @@
-// One routine: its schedule, where results go, what it does, when it runs next (also while paused) and its past runs,
-// each opening as a read-only conversation.
+// One routine: what it is and when it runs next (also while paused) stay at the top; under it, one at a time, its past
+// runs, each opening as a read-only conversation, and what it is told to do. The dialog keeps its height whatever is in it.
 import * as stylex from "@stylexjs/stylex";
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu } from "@/components/ui/Menu";
+import { ScrollArea } from "@/components/ui/ScrollArea";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconArrowsRepeat, IconDotGrid1x3Horizontal, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { IconDotGrid1x3Horizontal, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
+import { colors, radii, shadows } from "@/theme/tokens.stylex";
 import type { GookoClient, ScheduleInfo, ScheduleRunInfo, ScheduleRunStatus } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
 import { language } from "../../i18n.ts";
@@ -75,6 +79,8 @@ export function RoutineDetail({
   const scriptOnly = !schedule.prompt && Boolean(schedule.precheckScript);
   // A run with no conversation (only a script ran): its stored result, read on demand.
   const [result, setResult] = useState<{ at: number; text?: string } | null>(null);
+  // One that never ran has nothing to show there yet.
+  const [tab, setTab] = useState<"runs" | "prompt">(item.last || running ? "runs" : "prompt");
   const openResult = (run: ScheduleRunInfo) => {
     setResult({ at: run.startedAt });
     client
@@ -136,7 +142,8 @@ export function RoutineDetail({
     .filter(Boolean)
     .join(" · ");
 
-  const upcoming = schedule.upcoming ?? [];
+  const nextAt = schedule.kind === "manual" ? undefined : schedule.upcoming?.[0];
+  const nextRun = nextAt !== undefined && `${t(schedule.enabled ? "routines.nextLabel" : "routines.pausedNext")} ${when(nextAt, now)} · ${rel(nextAt, now)}`;
 
   const promptContent = (
     <div {...stylex.props(routineStyles.promptProse)}>
@@ -153,93 +160,102 @@ export function RoutineDetail({
           {result.text === undefined ? <p>{t("chat.loading")}</p> : <Markdown client={client}>{`\`\`\`\n${result.text}\n\`\`\``}</Markdown>}
         </Dialog>
       )}
-      <Dialog open onOpenChange={(open) => !open && onClose()} title={schedule.name} size="md" closeLabel={t("common.close")}>
-        {schedule.missingSecrets?.length ? (
-          <RoutineSecretWarning client={client} routine={schedule.id} secrets={schedule.missingSecrets} spaced onAllowed={onChanged} />
-        ) : null}
-        <div {...stylex.props(styles.head)}>
-          <span dir="auto" {...stylex.props(styles.sub)}>
-            <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(item)])} />
-            <Icon icon={IconArrowsRepeat} />
-            {[item.cadence, item.owner].filter(Boolean).join(" · ")}
-          </span>
-          {schedule.description && (
-            <span dir="auto" {...stylex.props(styles.desc)}>
-              {schedule.description}
+      <Dialog open onOpenChange={(open) => !open && onClose()} title={schedule.name} width={560} flush closeLabel={t("common.close")}>
+        <div {...stylex.props(styles.whole)}>
+          <div {...stylex.props(styles.head)}>
+            {schedule.missingSecrets?.length ? (
+              <RoutineSecretWarning client={client} routine={schedule.id} secrets={schedule.missingSecrets} spaced onAllowed={onChanged} />
+            ) : null}
+            <span dir="auto" {...stylex.props(styles.sub)}>
+              <span aria-hidden="true" {...stylex.props(styles.mark, markTone[markOf(item)])} />
+              {[item.cadence, item.owner, nextRun].filter(Boolean).join(" · ")}
             </span>
-          )}
-          <span {...stylex.props(styles.meta)}>{meta}</span>
-        </div>
-        <div {...stylex.props(routineStyles.detailActions)}>
-          <Button size="sm" variant="primary" icon={<Icon icon={IconPlay} />} loading={running} onClick={onRunNow}>
-            {running ? t("routines.runningNow") : t("routines.runNow")}
-          </Button>
-          <Button size="sm" variant="secondary" icon={<Icon icon={IconPencil} />} onClick={onEdit}>
-            {t("routines.edit")}
-          </Button>
-          <div {...stylex.props(routineStyles.detailEnd)}>
-            {schedule.kind !== "manual" && (
-              <Switch size="sm" placement="end" label={t("routines.enabled")} checked={schedule.enabled} onCheckedChange={(next) => onToggle(next)} />
+            {schedule.description && (
+              <span dir="auto" title={schedule.description} {...stylex.props(styles.desc)}>
+                {schedule.description}
+              </span>
             )}
-            <DropdownMenu
-              align="end"
-              aria-label={t("routines.more")}
-              items={[{ label: t("routines.delete"), icon: IconTrashCan, danger: true, onSelect: onDelete }]}
-              trigger={({ triggerProps }) => (
-                <Tooltip content={t("routines.more")}>
-                  <IconButton icon={IconDotGrid1x3Horizontal} label={t("routines.more")} title="" {...triggerProps} />
-                </Tooltip>
-              )}
-            />
+            <div {...stylex.props(routineStyles.detailActions, styles.actions)}>
+              <Button
+                size="sm"
+                variant="primary"
+                icon={<Icon icon={IconPlay} />}
+                loading={running}
+                onClick={() => {
+                  setTab("runs");
+                  onRunNow();
+                }}
+              >
+                {running ? t("routines.runningNow") : t("routines.runNow")}
+              </Button>
+              <Button size="sm" variant="secondary" icon={<Icon icon={IconPencil} />} onClick={onEdit}>
+                {t("routines.edit")}
+              </Button>
+              <div {...stylex.props(routineStyles.detailEnd)}>
+                {schedule.kind !== "manual" && (
+                  <Switch size="sm" placement="end" label={t("routines.enabled")} checked={schedule.enabled} onCheckedChange={(next) => onToggle(next)} />
+                )}
+                <DropdownMenu
+                  align="end"
+                  aria-label={t("routines.more")}
+                  items={[{ label: t("routines.delete"), icon: IconTrashCan, danger: true, onSelect: onDelete }]}
+                  trigger={({ triggerProps }) => (
+                    <Tooltip content={t("routines.more")}>
+                      <IconButton icon={IconDotGrid1x3Horizontal} label={t("routines.more")} title="" {...triggerProps} />
+                    </Tooltip>
+                  )}
+                />
+              </div>
+            </div>
           </div>
+          <SegmentedControl<"runs" | "prompt">
+            variant="underline"
+            kind="tabs"
+            aria-label={schedule.name}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "runs", label: t("routines.lastRuns") },
+              { value: "prompt", label: scriptOnly ? t("routines.script") : t("routines.whatItDoes") },
+            ]}
+            xstyle={styles.tabs}
+          />
+          <ScrollArea key={tab} fade xstyle={styles.scroll}>
+            <div {...stylex.props(styles.inner)}>
+              {tab === "prompt" ? (
+                <>
+                  <p {...stylex.props(styles.meta)}>{meta}</p>
+                  <div dir="auto" {...stylex.props(!scriptOnly && styles.prompt)}>
+                    {promptContent}
+                  </div>
+                </>
+              ) : history.length > 0 ? (
+                <ul {...stylex.props(styles.list)}>
+                  {history.map((run) => (
+                    <li key={run.key} {...stylex.props(styles.item)}>
+                      <RunLine run={run} label={outcome(run.outcome)}>
+                        <span dir="auto" {...stylex.props(styles.summary)}>
+                          {run.summary || outcome(run.outcome)}
+                        </span>
+                        <span {...stylex.props(styles.faint)}>{[when(run.at, now), run.duration, run.note].filter(Boolean).join(" · ")}</span>
+                      </RunLine>
+                    </li>
+                  ))}
+                </ul>
+              ) : runsLoading ? (
+                <Loading label={t("chat.loading")} xstyle={styles.loading}>
+                  <Skeleton width="80%" line />
+                  <Skeleton width="65%" line />
+                  <Skeleton width="72%" line />
+                </Loading>
+              ) : (
+                <EmptyState bare title={t("routines.historyEmpty")} xstyle={styles.empty} />
+              )}
+            </div>
+          </ScrollArea>
         </div>
-        <Section title={scriptOnly ? t("routines.script") : t("routines.whatItDoes")}>
-          <PromptFold>{promptContent}</PromptFold>
-        </Section>
-        {schedule.kind !== "manual" && upcoming.length > 0 && (
-          <Section title={t("routines.nextRuns")} note={schedule.enabled ? undefined : t("routines.pausedNext")}>
-            <ul {...stylex.props(styles.list)}>
-              {upcoming.map((at) => (
-                <li key={at} {...stylex.props(styles.item, styles.upcoming)}>
-                  <span {...stylex.props(styles.when)}>{when(at, now)}</span>
-                  <span {...stylex.props(styles.faint)}>{rel(at, now)}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
-        <Section title={t("routines.lastRuns")}>
-          {history.length === 0 ? (
-            <p {...stylex.props(styles.empty)}>{runsLoading ? t("chat.loading") : t("routines.historyEmpty")}</p>
-          ) : (
-            <ul {...stylex.props(styles.list)}>
-              {history.map((run) => (
-                <li key={run.key} {...stylex.props(styles.item)}>
-                  <RunLine run={run} label={outcome(run.outcome)}>
-                    <span dir="auto" {...stylex.props(styles.summary)}>
-                      {run.summary || outcome(run.outcome)}
-                    </span>
-                    <span {...stylex.props(styles.faint)}>{[when(run.at, now), run.duration, run.note].filter(Boolean).join(" · ")}</span>
-                  </RunLine>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
       </Dialog>
     </>
-  );
-}
-
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <section {...stylex.props(styles.section)}>
-      <h3 {...stylex.props(styles.label)}>
-        {title}
-        {note && <span {...stylex.props(styles.labelNote)}>{note}</span>}
-      </h3>
-      {children}
-    </section>
   );
 }
 
@@ -261,115 +277,82 @@ function RunLine({ run, label, children }: { run: RunEntry; label: string; child
   );
 }
 
-const FOLD = 160;
-
-/** A long prompt shows its first lines, faded out, with a button to show all of it. */
-function PromptFold({ children }: { children: ReactNode }) {
-  const { t } = useRoutineText();
-  const ref = useRef<HTMLQuoteElement>(null);
-  const [long, setLong] = useState(false);
-  const [open, setOpen] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setLong(el.scrollHeight > FOLD + 24);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el.firstElementChild ?? el);
-    return () => observer.disconnect();
-  }, []);
-  const folded = long && !open;
-  return (
-    <div {...stylex.props(styles.promptWrap)}>
-      <blockquote ref={ref} dir="auto" {...stylex.props(styles.prompt, folded && styles.promptFolded)}>
-        {children}
-      </blockquote>
-      {long && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} {...stylex.props(styles.more)}>
-          {open ? t("tool.showLess") : t("tool.showAll")}
-        </button>
-      )}
-    </div>
-  );
-}
-
 const styles = stylex.create({
-  head: { display: "grid", gap: 4, marginBottom: 16 },
-  sub: { display: "flex", alignItems: "center", gap: 6, minWidth: 0, color: colors.muted, fontSize: 13, lineHeight: "18px" },
-  mark: { flex: "none", width: 8, height: 8, marginRight: 2, borderRadius: 2 },
-  desc: { color: colors.text, fontSize: 13, lineHeight: "20px" },
-  meta: { color: colors.muted, fontSize: 13, lineHeight: "18px" },
-  section: { display: "grid", gap: 8, marginTop: 20 },
-  label: { display: "flex", gap: 6, margin: 0, color: colors.muted, fontSize: 13, fontWeight: 500, lineHeight: "18px" },
-  labelNote: { color: colors.muted, fontWeight: 400 },
-  promptWrap: { display: "grid", justifyItems: "start", gap: 4, minWidth: 0 },
-  prompt: {
-    width: "100%",
+  // Always as high, or lower in a low window: neither the runs, which arrive a moment later, nor a long text move it.
+  whole: { display: "flex", flexDirection: "column", height: "min(560px, calc(100vh - 150px))", minHeight: 0 },
+  head: { display: "flex", flexShrink: 0, flexDirection: "column", gap: 4, paddingInline: 20 },
+  sub: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
     minWidth: 0,
-    margin: 0,
-    paddingLeft: 14,
-    borderLeftWidth: 2,
-    borderLeftStyle: "solid",
-    borderLeftColor: colors.line,
-    color: colors.text,
-    overflow: "hidden",
-  },
-  promptFolded: {
-    maxHeight: FOLD,
-    maskImage: "linear-gradient(to bottom, black 70%, transparent)",
-  },
-  more: {
-    paddingBlock: 2,
-    paddingInline: 14,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    color: { default: colors.muted, ":hover": colors.ink },
-    fontFamily: "inherit",
+    color: colors.muted,
     fontSize: 13,
-    transitionProperty: "color",
-    transitionDuration: "120ms",
+    lineHeight: "20px",
+    fontVariantNumeric: "tabular-nums",
   },
+  mark: { flex: "none", width: 8, height: 8, borderRadius: 2 },
+  desc: {
+    display: "-webkit-box",
+    overflow: "hidden",
+    WebkitBoxOrient: "vertical",
+    WebkitLineClamp: 2,
+    color: colors.text,
+    fontSize: 13,
+    lineHeight: "20px",
+  },
+  actions: { marginTop: 12 },
+  tabs: { flexShrink: 0, marginTop: 12, paddingInline: 20 },
+  scroll: { flex: 1, minHeight: 0 },
+  inner: { paddingTop: 16, paddingBottom: 20, paddingInline: 20 },
+  meta: { margin: 0, marginBottom: 12, color: colors.muted, fontSize: 12, lineHeight: "16px" },
+  prompt: { paddingBlock: 12, paddingInline: 12, borderRadius: radii.md, backgroundColor: colors.tray, color: colors.ink },
+  loading: { display: "flex", flexDirection: "column", gap: 12 },
+  empty: { paddingBlock: 48 },
   list: {
     display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
     margin: 0,
-    paddingBlock: 4,
-    paddingInline: 4,
+    padding: 0,
     listStyle: "none",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: colors.line,
-    borderRadius: 12,
+    borderRadius: radii.md,
+    backgroundColor: colors.card,
+    boxShadow: shadows.card,
+    overflow: "clip",
   },
   item: {
-    borderTopWidth: { default: 1, ":first-child": 0 },
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
-    marginInline: 12,
+    position: "relative",
+    "::before": {
+      content: { default: '""', ":first-child": "none" },
+      position: "absolute",
+      top: 0,
+      insetInline: 12,
+      borderTopWidth: 0.5,
+      borderTopStyle: "solid",
+      borderTopColor: colors.lineStrong,
+      pointerEvents: "none",
+    },
   },
-  upcoming: { display: "flex", alignItems: "baseline", gap: 12, minHeight: 44, paddingBlock: 12 },
-  when: { color: colors.text, fontSize: 14, fontVariantNumeric: "tabular-nums" },
-  faint: { color: colors.muted, fontSize: 13, fontVariantNumeric: "tabular-nums" },
-  empty: { margin: 0, color: colors.muted, fontSize: 13 },
   run: {
     display: "flex",
     alignItems: "center",
     gap: 12,
-    width: "calc(100% + 24px)",
-    marginInline: -12,
+    width: "100%",
     paddingBlock: 10,
     paddingInline: 12,
     borderWidth: 0,
-    borderRadius: 8,
     backgroundColor: "transparent",
     color: "inherit",
     font: "inherit",
     textAlign: "start",
+    outlineOffset: -2,
   },
   runButton: {
     backgroundColor: { default: "transparent", ":hover": colors.hover },
     transitionProperty: "background-color",
     transitionDuration: "120ms",
   },
-  runText: { display: "grid", flex: 1, gap: 2, minWidth: 0 },
-  summary: { overflow: "hidden", color: colors.text, fontSize: 14, lineHeight: "20px", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  runText: { display: "grid", flex: 1, minWidth: 0 },
+  summary: { overflow: "hidden", color: colors.ink, fontSize: 13, lineHeight: "20px", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  faint: { color: colors.muted, fontSize: 12, lineHeight: "16px", fontVariantNumeric: "tabular-nums" },
 });

@@ -3,7 +3,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AlertDialog } from "@/components/ui/Dialog";
+import type { ContextMenuItem } from "@/components/ui/Menu";
 import { toast } from "@/components/ui/Toaster";
+import { IconClock, IconPause, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
 import type { AssistantInfo, GookoClient, ProjectInfo, ScheduleInfo, ScheduleRunInfo } from "../../client.ts";
 import { useGookoIdentity } from "../../components/GookoIdentity.tsx";
 import type { ModelChoices } from "../../models.ts";
@@ -157,18 +159,40 @@ export function useRoutineList({
   const isEnded = ({ raw, running }: RoutineItem) => raw.ended === true && !running;
   const active = items.filter((item) => !isEnded(item));
   const ended = items.filter(isEnded);
-  const row = ({ raw, ui }: RoutineItem, canPause: boolean) => (
-    <ScheduleRow
-      key={raw.id}
-      schedule={ui}
-      next={raw.enabled && !allPaused ? (raw.nextRunAt ?? undefined) : undefined}
-      now={now}
-      selected={selectedId === raw.id}
-      brief={of !== undefined}
-      onOpen={() => setSelectedId(raw.id)}
-      onPause={canPause && raw.kind !== "manual" ? (paused) => void toggle(raw, !paused) : undefined}
-    />
-  );
+  const edit = (raw: ScheduleInfo) => {
+    setSelectedId(null);
+    setEditor({ editing: raw });
+  };
+  const menu = ({ raw, running }: RoutineItem, canPause: boolean): ContextMenuItem[] => [
+    { label: running ? t("routines.runningNow") : t("routines.runNow"), icon: IconPlay, disabled: running, onSelect: () => void runNow(raw) },
+    { label: t("routines.edit"), icon: IconPencil, onSelect: () => edit(raw) },
+    ...(canPause && raw.kind !== "manual"
+      ? [
+          {
+            label: raw.enabled ? t("routines.pause") : t("routines.resume"),
+            icon: raw.enabled ? IconPause : IconClock,
+            onSelect: () => void toggle(raw, !raw.enabled),
+          },
+        ]
+      : []),
+    { label: t("routines.delete"), icon: IconTrashCan, danger: true, divider: true, onSelect: () => setDeleting(raw) },
+  ];
+  const row = (item: RoutineItem, canPause: boolean) => {
+    const { raw, ui } = item;
+    return (
+      <ScheduleRow
+        key={raw.id}
+        schedule={ui}
+        next={raw.enabled && !allPaused ? (raw.nextRunAt ?? undefined) : undefined}
+        now={now}
+        selected={selectedId === raw.id}
+        brief={of !== undefined}
+        menu={menu(item, canPause)}
+        onOpen={() => setSelectedId(raw.id)}
+        onPause={canPause && raw.kind !== "manual" ? (paused) => void toggle(raw, !paused) : undefined}
+      />
+    );
+  };
   const dialogs: ReactNode = (
     <>
       {selected && (
@@ -182,10 +206,7 @@ export function useRoutineList({
           targetName={assistantName(selected.raw.assistant) ?? own.name}
           onRunNow={() => void runNow(selected.raw)}
           onToggle={(enabled) => void toggle(selected.raw, enabled)}
-          onEdit={() => {
-            setSelectedId(null);
-            setEditor({ editing: selected.raw });
-          }}
+          onEdit={() => edit(selected.raw)}
           onDelete={() => setDeleting(selected.raw)}
           onOpenRun={onOpenRun}
           onChanged={fetchSchedules}

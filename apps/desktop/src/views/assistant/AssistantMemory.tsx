@@ -1,15 +1,14 @@
 // What an assistant remembers, in its panel: the newest notes by day, each leading to the talk it came from, and the files
-// they are sorted into, which open over the panel. Read only: it keeps them in order itself, and is told what is wrong.
+// they are sorted into, each opening in a dialog. Read only: it keeps them in order itself, and is told what is wrong.
 import * as stylex from "@stylexjs/stylex";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FoldChevron } from "@/components/ui/Fold";
-import { IconButton } from "@/components/ui/IconButton";
-import { ScrollArea } from "@/components/ui/ScrollArea";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { sx } from "@/components/ui/sx";
-import { IconChevronLeftMedium, IconChevronRightMedium, IconFileText } from "@/icons/central";
-import type { MemoryNote } from "../../../../../src/protocol.ts";
+import { IconChevronRightMedium, IconFileText } from "@/icons/central";
+import type { AssistantMemory as Memory, MemoryNote } from "../../../../../src/protocol.ts";
 import { plainPreview } from "../../../../../src/shared/plain-preview.ts";
 import type { GookoClient } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
@@ -21,8 +20,13 @@ import { panelStyles as styles } from "./assistantPanel.styles.ts";
 import { PanelSection } from "./PanelSection.tsx";
 import { useAssistantMemory, useMemoryFile } from "./useAssistantProfile.ts";
 
+type MemoryFile = Memory["files"][number];
+
 /** The rest on request: the files stay in sight. */
 const NOTES_AT_FIRST = 5;
+
+/** How long a topic may take to load before its dialog opens without it. */
+const OPEN_WITHOUT_MS = 400;
 
 export function AssistantMemory({
   client,
@@ -30,7 +34,6 @@ export function AssistantMemory({
   name,
   onGoTo,
   onGoToDay,
-  onOpenFile,
 }: {
   client: GookoClient;
   conversationId: string;
@@ -38,11 +41,12 @@ export function AssistantMemory({
   onGoTo: (seq: number) => void;
   /** To what was said on a day (`2026-12-24`). */
   onGoToDay: (day: string) => void;
-  onOpenFile: (path: string) => void;
 }) {
   const t = useT();
   const { data, error } = useAssistantMemory(client, conversationId);
   const dayName = useDayName();
+  /** The topic being read; it stays while its dialog fades out. */
+  const [reading, setReading] = useState<{ readonly file: MemoryFile; readonly open: boolean }>();
   const [allNotes, setAllNotes] = useState(false);
   const notes = data?.notes ?? [];
   const files = data?.files ?? [];
@@ -52,33 +56,28 @@ export function AssistantMemory({
   const days = byDay(allNotes ? notes : notes.slice(0, NOTES_AT_FIRST));
   return (
     <div {...stylex.props(styles.groups)}>
-      {notes.length > 0 && (
-        <PanelSection title={t("assistants.memoryRecent")}>
-          {days.map(({ day, notes: noted }) => (
-            <div key={day ?? ""} {...stylex.props(styles.day)}>
-              {day && <h4 {...stylex.props(styles.dayTitle)}>{dayName(day)}</h4>}
-              <ul {...stylex.props(styles.card)}>
-                {noted.map((note, i) => (
-                  <li key={`${note.seq ?? ""}:${note.text}`} {...stylex.props(i > 0 && styles.divided)}>
-                    <NoteRow note={note} onGoTo={onGoTo} onGoToDay={onGoToDay} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          {notes.length > NOTES_AT_FIRST && (
+      {days.map(({ day, notes: noted }, at) => (
+        <PanelSection key={day ?? ""} title={day ? dayName(day) : t("assistants.memoryRecent")}>
+          <ul {...stylex.props(styles.card)}>
+            {noted.map((note, i) => (
+              <li key={`${note.seq ?? ""}:${note.text}`} {...stylex.props(i > 0 && styles.divided)}>
+                <NoteRow note={note} onGoTo={onGoTo} onGoToDay={onGoToDay} />
+              </li>
+            ))}
+          </ul>
+          {at === days.length - 1 && notes.length > NOTES_AT_FIRST && (
             <button type="button" aria-expanded={allNotes} {...stylex.props(styles.more)} onClick={() => setAllNotes((was) => !was)}>
               {t(allNotes ? "tool.showLess" : "tool.showAll")}
             </button>
           )}
         </PanelSection>
-      )}
+      ))}
       {files.length > 0 && (
         <PanelSection title={t("assistants.memoryFiles")}>
           <ul {...stylex.props(styles.card)}>
             {files.map((file, i) => (
               <li key={file.path} {...stylex.props(i > 0 && styles.divided)}>
-                <button type="button" {...stylex.props(styles.item, styles.fileRow)} onClick={() => onOpenFile(file.path)}>
+                <button type="button" {...stylex.props(styles.item, styles.fileRow)} onClick={() => setReading({ file, open: true })}>
                   <Icon icon={IconFileText} size={16} className={sx(styles.fileIcon)} />
                   <span dir="auto" title={file.title} {...stylex.props(styles.fileTitle)}>
                     {file.title}
@@ -89,6 +88,16 @@ export function AssistantMemory({
             ))}
           </ul>
         </PanelSection>
+      )}
+      {reading && (
+        <MemoryFileDialog
+          key={reading.file.path}
+          client={client}
+          conversationId={conversationId}
+          file={reading.file}
+          open={reading.open}
+          onClose={() => setReading({ ...reading, open: false })}
+        />
       )}
     </div>
   );
@@ -130,49 +139,56 @@ function NoteRow({ note, onGoTo, onGoToDay }: { note: MemoryNote; onGoTo: (seq: 
   );
 }
 
-export function MemoryFileView({ client, conversationId, path, onBack }: { client: GookoClient; conversationId: string; path: string; onBack: () => void }) {
+/** One topic, all of it, over the window as a routine's details are: the panel is too narrow to read a long one in. */
+function MemoryFileDialog({
+  client,
+  conversationId,
+  file,
+  open,
+  onClose,
+}: {
+  client: GookoClient;
+  conversationId: string;
+  file: MemoryFile;
+  open: boolean;
+  onClose: () => void;
+}) {
   const t = useT();
-  const { data, error } = useMemoryFile(client, conversationId, path);
+  const { data, error } = useMemoryFile(client, conversationId, file.path);
+  // Opened with its text, which takes a moment, it does not grow under the eyes.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLate(true), OPEN_WITHOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const ready = data !== undefined || error !== null || late;
   return (
-    <section
-      // A press on the text keeps the focus in here, so Esc is still about this file.
-      tabIndex={-1}
-      aria-label={data?.title ?? t("settings.memorySection")}
-      {...stylex.props(styles.file)}
-      onKeyDown={(e) => {
-        // Not one meant for a menu or a picture opened from the text: those lie elsewhere in the page.
-        if (e.key !== "Escape" || e.defaultPrevented || !e.currentTarget.contains(e.target as Node)) return;
-        // One step back, not the whole drawer.
-        e.preventDefault();
-        e.stopPropagation();
-        onBack();
-      }}
+    <Dialog
+      open={open && ready}
+      onOpenChange={(next) => !next && onClose()}
+      title={<span dir="auto">{file.title}</span>}
+      width={640}
+      closeLabel={t("common.close")}
     >
-      <header {...stylex.props(styles.fileHead)}>
-        <IconButton autoFocus icon={IconChevronLeftMedium} size="sm" label={t("common.back")} onClick={onBack} />
-        <h2 dir="auto" title={data?.title} {...stylex.props(styles.fileName)}>
-          {data?.title}
-        </h2>
-      </header>
-      <ScrollArea fill fade xstyle={styles.scroll}>
-        <div {...stylex.props(styles.fileBody)}>
-          {data ? (
-            <div dir="auto" className="gooko-panel-prose">
-              <Markdown client={client} document>
-                {data.text}
-              </Markdown>
-            </div>
-          ) : error ? (
-            <p {...stylex.props(styles.quiet)}>{errorText(error)}</p>
-          ) : (
-            <Loading label={t("chat.loading")} xstyle={styles.group}>
-              <Skeleton width="90%" line />
-              <Skeleton width="75%" line />
-              <Skeleton width="82%" line />
-            </Loading>
-          )}
-        </div>
-      </ScrollArea>
-    </section>
+      {/* Takes the focus, or a link far down in the text would, and scroll to itself. */}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a text to scroll with the keys */}
+      <div tabIndex={0} data-autofocus="" {...stylex.props(styles.file)}>
+        {data ? (
+          <div dir="auto" className="gooko-panel-prose">
+            <Markdown client={client} document>
+              {data.text}
+            </Markdown>
+          </div>
+        ) : error ? (
+          <p {...stylex.props(styles.quiet)}>{errorText(error)}</p>
+        ) : (
+          <Loading label={t("chat.loading")} xstyle={styles.group}>
+            <Skeleton width="90%" line />
+            <Skeleton width="75%" line />
+            <Skeleton width="82%" line />
+          </Loading>
+        )}
+      </div>
+    </Dialog>
   );
 }

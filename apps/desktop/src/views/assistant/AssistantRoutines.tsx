@@ -65,7 +65,9 @@ export function AssistantRoutines({
       {allPaused && <p {...stylex.props(styles.quiet)}>{t("routines.allPaused")}</p>}
       {list.active.map(({ raw }) =>
         raw.missingSecrets?.length ? (
-          <RoutineSecretWarning key={raw.id} client={client} routine={raw.id} name={raw.name} secrets={raw.missingSecrets} onAllowed={list.fetchSchedules} />
+          <div key={raw.id} {...stylex.props(styles.outset)}>
+            <RoutineSecretWarning client={client} routine={raw.id} name={raw.name} secrets={raw.missingSecrets} onAllowed={list.fetchSchedules} />
+          </div>
         ) : null,
       )}
       <div {...stylex.props(styles.card)}>
@@ -74,14 +76,19 @@ export function AssistantRoutines({
             {list.active.map((item) => list.row(item, true))}
           </ScheduleList>
         )}
-        <button type="button" {...stylex.props(styles.add)} onClick={onAdd}>
+        <button type="button" {...stylex.props(styles.add, list.active.length > 0 && styles.divided)} onClick={onAdd}>
           <Icon icon={IconPlusMedium} />
           {t("routines.add")}
         </button>
       </div>
       {list.ended.length > 0 && (
-        <div {...stylex.props(styles.day)}>
-          <button type="button" {...stylex.props(routineStyles.endedToggle)} aria-expanded={endedOpen} onClick={() => setEndedOpen((open) => !open)}>
+        <div {...stylex.props(styles.group)}>
+          <button
+            type="button"
+            {...stylex.props(routineStyles.endedToggle, styles.endedToggle)}
+            aria-expanded={endedOpen}
+            onClick={() => setEndedOpen((open) => !open)}
+          >
             <span>{t("routines.ended")}</span>
             <span {...stylex.props(routineStyles.endedCount)}>{list.ended.length}</span>
             <FoldChevron open={endedOpen} />

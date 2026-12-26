@@ -193,6 +193,7 @@ export const routineStyles = stylex.create({
       ":hover": colors.ink,
     },
     fontSize: 12,
+    lineHeight: "16px",
     fontWeight: 500,
   },
   endedCount: {

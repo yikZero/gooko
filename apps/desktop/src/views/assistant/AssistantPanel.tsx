@@ -24,7 +24,7 @@ import { AssistantLookPicker } from "../AssistantLookPicker.tsx";
 import { useRoutineList } from "../routines/useRoutineList.tsx";
 import { sessionStyles } from "../session/session.styles.ts";
 import { snapshotQuery } from "../settings/queries.ts";
-import { AssistantMemory, MemoryFileView } from "./AssistantMemory.tsx";
+import { AssistantMemory } from "./AssistantMemory.tsx";
 import { AssistantRoutines } from "./AssistantRoutines.tsx";
 import { AssistantSoul } from "./AssistantSoul.tsx";
 import { panelStyles as styles } from "./assistantPanel.styles.ts";
@@ -78,17 +78,6 @@ export function AssistantPanel({
   const own = useGookoIdentity();
   const { profile, error, retry, save } = useAssistantProfile(client, conversationId, running);
   const [tab, setTab] = useState(readTab);
-  const [file, setFile] = useState<string>();
-  const fileRow = useRef<Element>(null);
-  useEffect(() => {
-    if (file !== undefined || !fileRow.current) return;
-    if (fileRow.current instanceof HTMLElement) fileRow.current.focus({ preventScroll: true });
-    fileRow.current = null;
-  }, [file]);
-  const openFile = (path: string) => {
-    fileRow.current = document.activeElement;
-    setFile(path);
-  };
   const [deleting, setDeleting] = useState(false);
   const [draft, setHeld] = useState(() => soulDrafts.get(conversationId));
   const setDraft = (next: SoulDraft | undefined) => {
@@ -108,17 +97,14 @@ export function AssistantPanel({
   let shown: ReactNode;
   if (tab === "routines")
     shown = <AssistantRoutines client={client} name={name} list={routines} allPaused={allPaused} onAdd={() => routines.setEditor({ assistant })} />;
-  else if (tab === "memory")
-    shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onGoToDay={onGoToDay} onOpenFile={openFile} />;
+  else if (tab === "memory") shown = <AssistantMemory client={client} conversationId={conversationId} name={name} onGoTo={onGoTo} onGoToDay={onGoToDay} />;
   else if (profile) {
     shown = <AssistantSoul client={client} soul={profile.soul} draft={draft} onDraft={setDraft} save={save} />;
   }
 
   return (
-    <aside {...stylex.props(sessionStyles.details, styles.panel)} aria-label={t("session.details")}>
-      {file !== undefined && <MemoryFileView client={client} conversationId={conversationId} path={file} onBack={() => setFile(undefined)} />}
-      {/* Kept under a file being read: its place in the list is where it was. */}
-      <div {...stylex.props(styles.whole, file !== undefined && styles.behind)} inert={file !== undefined || undefined}>
+    <aside {...stylex.props(sessionStyles.details)} aria-label={t("session.details")}>
+      <div {...stylex.props(styles.whole)}>
         <header {...stylex.props(styles.head)}>
           {profile ? (
             <Identity client={client} profile={profile} save={save} />
@@ -135,7 +121,7 @@ export function AssistantPanel({
             />
           ) : (
             <Loading label={t("chat.loading")} xstyle={styles.identity}>
-              <Skeleton width={56} height={56} radius={14} />
+              <Skeleton width={48} height={48} radius={12} />
               <span {...stylex.props(styles.names)}>
                 <Skeleton width={88} height={28} radius={6} />
                 <Skeleton width={180} height={18} radius={6} />
