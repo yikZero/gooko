@@ -53,6 +53,15 @@ export function monthName(at: number): string {
   return getDtf("month", regionLocale(), { year: "numeric", month: "long" }).format(at);
 }
 
+/** A day as a heading, this year's without the year ("12月24日周四" / "Thu, Dec 24"). */
+export function dayHeading(at: number, now = Date.now()): string {
+  const year = new Date(at).getFullYear() === new Date(now).getFullYear() ? undefined : ("numeric" as const);
+  return getDtf(year ? "heading-ymd" : "heading-md", regionLocale(), { year, month: "short", day: "numeric", weekday: "short" }).format(at);
+}
+
+/** The time of day alone, as this Mac writes it. */
+export const clockTime = (at: number): string => formatClock(new Date(at), regionLocale(), systemClock().hourCycle);
+
 const sameCalendarDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /**

@@ -1471,6 +1471,8 @@
   "history.title": "聊天记录",
   "history.placeholder": "搜索聊天记录",
   "history.byDay": "按日期查找",
+  "history.previous": "上一条结果",
+  "history.next": "下一条结果",
   "history.clearDay": "取消按 {day} 筛选",
   "history.tab.message": "消息",
   "history.tab.media": "媒体",

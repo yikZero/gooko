@@ -20,7 +20,7 @@ import { useFilePreview } from "../../files/useFilePreview.ts";
 import { formatBytes, formatClock } from "../../format.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
-import { formatMessageTime } from "../../time.ts";
+import { clockTime, formatMessageTime } from "../../time.ts";
 import { historyStyles as styles } from "./history.styles.ts";
 import type { RecordOf } from "./useConversationRecords.ts";
 
@@ -54,11 +54,14 @@ export const MessageRow = memo(function MessageRow({
   record,
   assistantName,
   active,
+  underDay = false,
   onPick,
 }: {
   record: RecordOf<"message">;
   assistantName?: string;
   active: boolean;
+  /** Its day stands above it: the row says the time only. */
+  underDay?: boolean;
   onPick: GoTo;
 }) {
   const t = useT();
@@ -77,10 +80,10 @@ export const MessageRow = memo(function MessageRow({
       onClick={() => onPick(record.seq)}
     >
       <span {...stylex.props(styles.messageHead)}>
-        <span {...stylex.props(styles.who)} dir="auto">
+        <span {...stylex.props(styles.who, record.role === "user" && styles.whoAsked)} dir="auto">
           {who}
         </span>
-        <time {...stylex.props(styles.time)}>{formatMessageTime(record.timestampMs)}</time>
+        <time {...stylex.props(styles.time)}>{underDay ? clockTime(record.timestampMs) : formatMessageTime(record.timestampMs)}</time>
       </span>
       <span {...stylex.props(styles.snippet)} dir="auto">
         <HighlightedSnippet text={record.snippet} spans={record.highlights} />

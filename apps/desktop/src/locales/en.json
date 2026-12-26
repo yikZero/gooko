@@ -1471,6 +1471,8 @@
   "history.title": "Chat history",
   "history.placeholder": "Search chat history",
   "history.byDay": "Find by date",
+  "history.previous": "Previous result",
+  "history.next": "Next result",
   "history.clearDay": "Clear {day} date filter",
   "history.tab.message": "Messages",
   "history.tab.media": "Media",
