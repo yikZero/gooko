@@ -9,7 +9,7 @@ import { RendererErrorBoundary } from "./components/RendererErrorBoundary.ts";
 import { Button } from "./components/ui/Button.tsx";
 import { reportError, watchUncaughtErrors } from "./errorReports.ts";
 import { t } from "./i18n.ts";
-import { colors } from "./theme/tokens.stylex.ts";
+import { colors, fontSize, lineHeight } from "./theme/tokens.stylex.ts";
 
 function RendererErrorFallback() {
   return (
@@ -30,7 +30,7 @@ const styles = stylex.create({
     gap: 12,
     color: colors.ink,
   },
-  title: { margin: 0, fontSize: 16, fontWeight: 600 },
+  title: { margin: 0, fontSize: fontSize.heading, lineHeight: lineHeight.heading, fontWeight: 600 },
 });
 
 watchUncaughtErrors();

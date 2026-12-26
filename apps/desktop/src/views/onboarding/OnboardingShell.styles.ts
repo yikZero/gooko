@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 /** Below this the picture would leave neither half enough room. */
@@ -47,7 +47,7 @@ export const shellStyles = stylex.create({
     flexShrink: 0,
     height: 56,
     paddingTop: 8,
-    paddingInline: 34,
+    paddingInline: 32,
     WebkitAppRegion: "drag",
   },
   // The window's own corner, under its buttons, not the text's measure: the language belongs to the app, not to the step.
@@ -61,7 +61,7 @@ export const shellStyles = stylex.create({
     paddingInline: 12,
     WebkitAppRegion: "drag",
   },
-  offline: { paddingInlineEnd: 22, fontSize: 12 },
+  offline: { paddingInlineEnd: 20, fontSize: fontSize.small, lineHeight: lineHeight.small },
   // Quiet: it is there for who needs it, not one of the page's choices.
   langSelect: {
     width: "auto",
@@ -82,7 +82,8 @@ export const shellStyles = stylex.create({
     borderWidth: 0,
     borderRadius: radii.sm,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: { default: colors.muted, ":hover": colors.strong },
     transform: { default: null, ":active:not(:disabled)": "scale(0.97)" },
     transitionProperty: "color, background-color, transform",
@@ -96,7 +97,7 @@ export const shellStyles = stylex.create({
     overflowY: "auto",
     overflowX: "hidden",
     scrollbarWidth: "thin",
-    paddingInline: 34,
+    paddingInline: 32,
     // What is left over goes a little more under the column than over it: the middle of a page looks low. In a short
     // window there is none, and the column starts at the top and scrolls. Rows, not boxes before and after: a box after
     // the column would drag the window too, and take the mouse from a fold that hangs into it (`hang`).
@@ -136,8 +137,8 @@ export const shellStyles = stylex.create({
   },
   title: {
     margin: 0,
-    fontSize: 20,
-    lineHeight: "28px",
+    fontSize: fontSize.page,
+    lineHeight: lineHeight.page,
     fontWeight: 600,
     color: colors.strong,
     letterSpacing: "-0.015em",
@@ -146,8 +147,8 @@ export const shellStyles = stylex.create({
   tagline: { marginTop: -6, color: colors.muted },
   subtitle: {
     margin: 0,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
     // Two lines of a like length, not a word left alone on the second.
     textWrap: "balance",

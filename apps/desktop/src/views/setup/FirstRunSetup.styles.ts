@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -18,7 +18,8 @@ export const setupStyles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   paneForward: {
     animationName: { default: slideForward, [REDUCED_MOTION]: "none" },
@@ -39,7 +40,8 @@ export const setupStyles = stylex.create({
     minWidth: 0,
   },
   detail: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     opacity: 0.85,
     overflowWrap: "anywhere",
   },
@@ -53,13 +55,13 @@ export const setupStyles = stylex.create({
     gap: 10,
     minHeight: 48,
     paddingBlock: 8,
-    paddingInlineStart: 14,
+    paddingInlineStart: 12,
     paddingInlineEnd: 10,
     borderRadius: radii.lg,
     backgroundColor: colors.tray,
   },
   foundIcon: { flexShrink: 0, color: colors.muted },
-  foundAddress: { flex: 1, minWidth: 0, fontSize: 13, color: colors.strong, overflowWrap: "anywhere" },
+  foundAddress: { flex: 1, minWidth: 0, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.strong, overflowWrap: "anywhere" },
   verifiedRow: {
     display: "flex",
     alignItems: "center",
@@ -85,13 +87,13 @@ export const setupStyles = stylex.create({
   verifiedText: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
     minWidth: 0,
     flex: 1,
   },
   verifiedModel: {
-    fontSize: 13,
-    lineHeight: "18px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
     overflow: "hidden",
@@ -99,8 +101,8 @@ export const setupStyles = stylex.create({
     whiteSpace: "nowrap",
   },
   verifiedProvider: {
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
 });

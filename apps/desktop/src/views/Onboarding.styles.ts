@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, controlHeight, layout, motion, radii, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, layout, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -25,8 +25,8 @@ export const styles = stylex.create({
     borderRadius: radii.md,
     backgroundColor: colors.chip,
     color: colors.ink,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     overflowWrap: "anywhere",
   },
   alertIcon: {
@@ -39,7 +39,7 @@ export const styles = stylex.create({
     flexDirection: "column",
     gap: 16,
   },
-  otherWay: { display: "flex", flexWrap: "wrap", columnGap: 4, margin: 0, fontSize: 13, lineHeight: "20px", color: colors.muted },
+  otherWay: { display: "flex", flexWrap: "wrap", columnGap: 4, margin: 0, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.muted },
   otherWayLink: {
     // Easier to hit than the word is tall, without moving it.
     position: "relative",
@@ -61,7 +61,8 @@ export const styles = stylex.create({
     alignItems: "center",
     gap: 2,
     margin: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   pane: {
@@ -83,14 +84,14 @@ export const styles = stylex.create({
   },
   networkTip: {
     margin: 0,
-    fontSize: 12,
-    lineHeight: 1.45,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   statusPanel: {
     display: "flex",
     flexDirection: "column",
-    gap: 28,
+    gap: 24,
   },
   checking: {
     display: "flex",
@@ -98,7 +99,8 @@ export const styles = stylex.create({
     gap: 8,
     paddingBlock: 12,
     paddingInline: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   statusRow: {
@@ -108,9 +110,9 @@ export const styles = stylex.create({
   },
   desc: {
     margin: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
-    lineHeight: "20px",
     textWrap: "pretty",
   },
   // What installing means: a word in ink and a sentence each, so it can be read at a glance or in full.
@@ -125,9 +127,9 @@ export const styles = stylex.create({
   // Under its button, closer than the panel's own gap.
   installNote: {
     margin: 0,
-    marginTop: -12,
-    fontSize: 12,
-    lineHeight: "18px",
+    marginTop: -8,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     textWrap: "balance",
     animationName: { default: noteIn, [REDUCED_MOTION]: "none" },
@@ -142,8 +144,9 @@ export const styles = stylex.create({
     paddingInline: 12,
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `0 0 0 0.5px ${colors.line}`,
-    fontSize: 13,
+    boxShadow: shadows.hairline,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
     overflowWrap: "anywhere",
   },
@@ -163,9 +166,10 @@ export const styles = stylex.create({
     paddingLeft: 12,
     borderRadius: radii.md,
     backgroundColor: colors.accentSoft,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     color: colors.accent,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   infoBanner: {
     justifyContent: "flex-start",
@@ -184,7 +188,7 @@ export const styles = stylex.create({
     justifyContent: "space-between",
     gap: 12,
     paddingBlock: 12,
-    marginInline: 14,
+    marginInline: 12,
   },
   confirmRowRule: {
     borderTopWidth: "0.5px",
@@ -193,7 +197,8 @@ export const styles = stylex.create({
   },
   confirmLabel: {
     flexShrink: 0,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
     whiteSpace: "nowrap",
   },
@@ -207,7 +212,8 @@ export const styles = stylex.create({
     textAlign: "end",
   },
   confirmCode: {
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.strong,
     overflowWrap: "anywhere",
   },
@@ -220,7 +226,8 @@ export const styles = stylex.create({
     minWidth: 0,
   },
   urlWhy: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   // The main action first, then the others beside it as text; they wrap in a language that needs the room.
@@ -233,8 +240,8 @@ export const styles = stylex.create({
   remoteGuide: {
     display: "flex",
     flexDirection: "column",
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
   remoteToggle: { alignSelf: "flex-start" },
@@ -254,12 +261,13 @@ export const styles = stylex.create({
   remoteGuideWhere: { margin: 0, color: colors.ink, wordBreak: "keep-all" },
   remoteGuideLinks: { display: "flex", flexWrap: "wrap", columnGap: 12, rowGap: 4 },
   remoteGuideCode: {
-    paddingBlock: 1,
-    paddingInline: 5,
+    paddingBlock: 2,
+    paddingInline: 4,
     borderRadius: radii.xs,
     backgroundColor: colors.chip,
     color: colors.ink,
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
   },
 });

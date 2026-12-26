@@ -30,6 +30,7 @@ const pop = stylex.keyframes({
   to: { opacity: 1, transform: "none" },
 });
 
+// A picture drawn to measure: its spacings, lines of text and times fit each other, not the app's scale.
 // Everything is drawn as it ends up, and held back by its animation until its time: with reduced motion the scene is
 // simply finished.
 export const sceneStyles = stylex.create({
