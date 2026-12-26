@@ -62,11 +62,13 @@ export const BUILTIN_SCHEDULES: readonly (Omit<ScheduleInput, "enabled" | "userI
       "6976b8f48063486451edb4d2a679ca34b4061ebbea328d3188b3bf0e38c44fc1",
       "64fb3b51555261dfb1cfb96b9139659046c91efa1bc6b90ccfae69125e62c2a7",
       "050bd0f496ce84ee0935bd06888dd38c5bb89708dd39f108adc517eac5d9ddee",
+      "0a048dfca3fb50f1c683824231e8033f2ba01a069d3101d97d81d02bef7a3bf7",
     ],
     prompt: [
       "Do one read-only check-up following `profile-curator` and `project-curator`:",
       "- Check whether `<person>` (USER.md) is over 60 lines or holds details of a single project.",
       "- Look through the `memory/` index and recent files for entries that are clearly stale, duplicated or contradict each other.",
+      "- For `memory/` lines that spell out how to do something a skill covers, read that skill's file: propose taking out only what the file itself says, never a preference or correction it lacks (propose adding that to the skill).",
       "- Spot-check registered projects with `get_project` for clearly stale settings; when `notes.count > 0`, read `notes.path` for clearly stale or duplicate lines.",
       "- Only propose short changes and call `notify_owner` to confirm; do not change any file. If all is well, end quietly.",
     ].join("\n"),

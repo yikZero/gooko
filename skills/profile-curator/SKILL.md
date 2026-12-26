@@ -38,4 +38,5 @@ When your person asks to organize, clean up, or review their profile and memorie
    - **Promote to `USER.md`**: stable preferences that repeatedly appeared across multiple projects/sessions.
    - **Demote from `USER.md` to `memory/`**: bulky, dated, or main-only items bloating coding session prompts.
    - **Prune / Merge in `memory/`**: expired dates, resolved tasks, or contradicting lines.
+   - **Leave to a skill**: steps a skill's file already gives. Read the file first, its description is not enough; a preference or correction it lacks stays, or goes into the skill.
 3. Show your person the proposed diff summary and wait for confirmation before calling `save_user_context` or editing `memory/` files.

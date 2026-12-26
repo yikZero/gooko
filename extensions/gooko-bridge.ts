@@ -331,7 +331,7 @@ const sessionTools = [
       ),
       message: Type.String({
         description:
-          "Self-contained first prompt: goal, constraints, what done means. Keep limits your person set without inventing extra limits on where to look or defaults they did not give. What your person wrote this turn is attached under it word for word, with the files they attached, so brief the task rather than retelling them",
+          "Self-contained first prompt: goal, constraints, what done means. Keep limits your person set without inventing extra limits on where to look or defaults they did not give. Say which parts are what your person asked for and which are your own guess or suggestion. What your person wrote this turn is attached under it word for word, with the files they attached, so brief the task rather than retelling them",
       }),
       include_recent_messages: Type.Optional(includeRecentMessages),
       worktree: Type.Optional(Type.Boolean({ description: "Own worktree (default: the project's setting)" })),
@@ -378,7 +378,10 @@ const sessionTools = [
       "Send a message to a session. Default: a new prompt (queued after its current run if it is busy). mode=steer: delivered into the run in progress. A finished one is carried on in the same conversation, its folder set up again if it was put away; only when your person asked for more of it.",
     parameters: Type.Object({
       session: Type.String({ description: "Session id from list_sessions or create_session" }),
-      message: Type.String({ description: "Prompt or steering instruction for the session" }),
+      message: Type.String({
+        description:
+          "Prompt or steering instruction for the session. Say which parts are what your person asked for and which are your own guess or suggestion",
+      }),
       include_recent_messages: Type.Optional(includeRecentMessages),
       mode: Type.Optional(
         Type.Union([Type.Literal("prompt"), Type.Literal("steer")], {
@@ -567,7 +570,10 @@ const assistantTools = [
       "Send a message, delegation, or hand-off to another assistant by its id or name ('main' for your person's own Gooko). Default: a new prompt (queued after its current run if it is busy). mode=steer: delivered into the run in progress. Gooko delegating to another assistant defaults to follow_up_on_complete=true; an assistant handing off to Gooko defaults to false.",
     parameters: Type.Object({
       assistant: Type.String({ description: "Peer assistant id or name (see <gooko-assistants>)" }),
-      message: Type.String({ description: "Clear, self-contained instruction or hand-off note" }),
+      message: Type.String({
+        description:
+          "Clear, self-contained instruction or hand-off note. Say which parts are what your person asked for and which are your own guess or suggestion",
+      }),
       include_recent_messages: Type.Optional(includeRecentMessages),
       mode: Type.Optional(Type.Union([Type.Literal("prompt"), Type.Literal("steer")])),
       follow_up_on_complete: Type.Optional(
