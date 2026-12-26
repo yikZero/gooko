@@ -10,8 +10,8 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
 import type { Shades } from "@/theme/palette";
+import { THEMES } from "@/theme/themes";
 import { bubbleColors, colors, fontSize, lineHeight, radii, sendColors, shadows } from "@/theme/tokens.stylex";
-import { TRIAL_THEMES } from "@/theme/trialThemes";
 import type { Section } from "./Foundations.tsx";
 
 type Mode = "light" | "dark";
@@ -141,9 +141,9 @@ function AppPreview() {
 function Themes() {
   return (
     <div {...stylex.props(styles.themes)}>
-      {TRIAL_THEMES.map(({ name, light, dark }) => (
-        <div key={name} {...stylex.props(styles.theme)}>
-          <h3 {...stylex.props(styles.themeName)}>{name}</h3>
+      {THEMES.map(({ id, light, dark }) => (
+        <div key={id} {...stylex.props(styles.theme)}>
+          <h3 {...stylex.props(styles.themeName)}>{id}</h3>
           <ThemeScope mode="light" shades={light}>
             <AppPreview />
           </ThemeScope>
@@ -165,7 +165,7 @@ export const THEMES_SECTION: Section = {
 const styles = stylex.create({
   themes: { display: "grid", gap: 32 },
   theme: { display: "grid", gap: 12 },
-  themeName: { margin: 0, fontSize: fontSize.title, lineHeight: lineHeight.title, fontWeight: 500, color: colors.strong },
+  themeName: { margin: 0, textTransform: "capitalize", fontSize: fontSize.title, lineHeight: lineHeight.title, fontWeight: 500, color: colors.strong },
   scope: { minWidth: 0, color: colors.ink },
   app: {
     display: "grid",

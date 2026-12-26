@@ -4,7 +4,7 @@ How the desktop app looks and moves, for anyone changing its interface. `scripts
 `pnpm i18n check` check what can be checked; the rest is for review. Some older screens don't follow every rule
 yet: bring a screen in line when you work on it, and don't copy what doesn't.
 
-All tokens and shared controls on one page, in light, in dark and in a trial theme: `pnpm desktop:dev`, then
+All tokens and shared controls on one page, in light, in dark and in every theme: `pnpm desktop:dev`, then
 <http://localhost:5199/design-system.html> (`apps/desktop/src/designSystem/`). A new token or shared control goes there too.
 
 ## 1. Tone and layout
@@ -72,7 +72,7 @@ own: a button and a field 6, a text area 8, a menu 12 with 8 on its rows, the li
 | Tone and grounds | `tone`, `page`, `panel`, `card`, `tray`, `popover`, `raised`, `code-bg`, `composer-*` | set |
 | Text, lines, washes | `ink` to `faint`, `line`, `hover`, `select`, `wash`, `chip`, `skeleton` | follow: the tone at some strength |
 | Action and accent | `button`, `accent`; `focus` and `accent-soft` follow the accent | set |
-| Bubble | `bubble`, `bubble-hover` | set; Gooko's navy and an assistant's hue stay |
+| Bubble | `bubble`, `bubble-hover` | set; an assistant's hue stays, and Gooko's navy unless the theme colors its buttons |
 | Status | `link`, `ok`, `warn`, `danger`, `merged`, `dot-*` | the same hue in every theme: they say something |
 | Fixed | `qr-*`, `brand-*`, `link-icon-*`, `overlay` | never |
 
@@ -83,7 +83,11 @@ How a theme's colors are found (`theme/palette.ts`), after Radix Colors, Tailwin
   trace of a cool one (286) in both. More reads as a color, and takes the eye from states.
 - Color stays at the edges (sidebar, trays, a button); what is read lies on white or nearly white.
 - Second words have 4.5:1 by WCAG and Lc 50 by APCA. The first is too kind to gray words on black, so in dark the second decides.
+- A dark yellow looks olive, so a warm theme's dark grounds lean to orange.
 - Blue is no theme's accent, as it says "link"; nor is a red near `danger`.
+
+The built-in themes are in `theme/themes.ts` and chosen in Settings, per computer (`theme.ts` sets them on `<html>`);
+`test/desktop-themes.test.ts` checks that links, warnings and buttons can be read on each one's grounds.
 
 So a color that is black or white at some strength is written from `--gooko-tone`, not as `rgba(0, 0, 0, …)`.
 

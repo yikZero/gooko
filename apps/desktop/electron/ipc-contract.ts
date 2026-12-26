@@ -162,7 +162,8 @@ export interface DesktopBridge {
   onPairLink?(listener: (payload: SafePairLink) => void): () => void;
   /** An error in the window, for the app's log (electron/error-log.ts). */
   reportError?(report: ErrorReport): void;
-  setTheme?(mode: "system" | "light" | "dark"): void;
+  /** `ground`: the window's color before the page is drawn, in light and in dark. */
+  setTheme?(mode: "system" | "light" | "dark", ground?: { light: string; dark: string }): void;
   setLanguage?(language: string): void;
   /** How this Mac writes clock times (12 or 24 hours) and which day starts its week. */
   systemClock?(): Promise<SystemClock | undefined>;

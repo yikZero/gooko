@@ -133,20 +133,12 @@ export const overlay = stylex.defineConsts({
   trackLoaded: "rgba(255, 255, 255, 0.24)",
 });
 
-/** Fixed light/dark miniature-window colors for the appearance theme cards (same palette as tokens.css). */
+/** Both halves of an assistant's color sample (views/AssistantColorPicker.tsx), light and dark whatever the app is in. */
 export const themePreview = stylex.defineConsts({
-  lightSidebar: "#f4f4f5",
   lightCanvas: "#ffffff",
-  lightLine: "rgba(0, 0, 0, 0.08)",
   lightBar: "rgba(0, 0, 0, 0.14)",
-  lightBarMuted: "rgba(0, 0, 0, 0.08)",
-  lightBubble: "#18181b",
-  darkSidebar: "#141416",
   darkCanvas: "#1b1b1e",
-  darkLine: "rgba(255, 255, 255, 0.1)",
   darkBar: "rgba(255, 255, 255, 0.2)",
-  darkBarMuted: "rgba(255, 255, 255, 0.1)",
-  darkBubble: "#3f3f46",
 });
 
 /**

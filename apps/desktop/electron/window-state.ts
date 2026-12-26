@@ -20,6 +20,8 @@ export interface WindowState {
   y?: number;
   maximized?: boolean;
   theme?: ThemeChoice;
+  /** The page's color in light and in dark, for the window before the page is drawn. */
+  ground?: { readonly light: string; readonly dark: string };
   language?: string;
   notifications?: boolean;
   /** The desktop release ("version-build") the person skipped: not offered again until a newer one. */
@@ -46,6 +48,11 @@ const LANG_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 /** A release key as the updater writes it: a semver version, "-", the build number. */
 const RELEASE_KEY = /^[0-9A-Za-z.+-]{1,80}-\d{1,9}$/;
 
+const HEX = /^#[0-9a-f]{6}$/;
+const isHex = (value: unknown): value is string => typeof value === "string" && HEX.test(value);
+
+export const groundOf = ({ ground }: Pick<WindowState, "ground">, dark: boolean) => (dark ? (ground?.dark ?? "#0e0e10") : (ground?.light ?? "#f8f8f9"));
+
 function finiteNumber(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
@@ -59,6 +66,7 @@ export function parseWindowState(input: unknown): WindowState {
   const y = finiteNumber(raw.y);
   const maximized = typeof raw.maximized === "boolean" ? raw.maximized : undefined;
   const theme = isTheme(raw.theme) ? raw.theme : undefined;
+  const ground = raw.ground && typeof raw.ground === "object" ? (raw.ground as Record<string, unknown>) : {};
   const language = typeof raw.language === "string" && LANG_TAG.test(raw.language) ? raw.language : undefined;
   const notifications = typeof raw.notifications === "boolean" ? raw.notifications : undefined;
   const dismissedUpdate = typeof raw.dismissedUpdate === "string" && RELEASE_KEY.test(raw.dismissedUpdate) ? raw.dismissedUpdate : undefined;
@@ -70,6 +78,7 @@ export function parseWindowState(input: unknown): WindowState {
     ...(y !== undefined ? { y } : {}),
     ...(maximized !== undefined ? { maximized } : {}),
     ...(theme !== undefined ? { theme } : {}),
+    ...(isHex(ground.light) && isHex(ground.dark) ? { ground: { light: ground.light, dark: ground.dark } } : {}),
     ...(language !== undefined ? { language } : {}),
     ...(notifications !== undefined ? { notifications } : {}),
     ...(dismissedUpdate !== undefined ? { dismissedUpdate } : {}),

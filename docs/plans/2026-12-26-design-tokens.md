@@ -10,7 +10,7 @@ giving a few values. Before this only colors, font sizes and stacking had tokens
 hand-written focus rings, about 80 hand-written hairlines, 143 hand-written durations, and fields 4 px higher than
 buttons of the same size.
 
-Not now: themes in Settings, the iPhone's spacing (it keeps Dynamic Type and already shares the status colors), Tailwind.
+Not now: themes on the iPhone, the iPhone's spacing (it keeps Dynamic Type and already shares the status colors), Tailwind.
 
 ## Decisions
 
@@ -33,10 +33,10 @@ Not now: themes in Settings, the iPhone's spacing (it keeps Dynamic Type and alr
 | Step | What | How |
 |---|---|---|
 | 1 ✓ | Names, tokens, the page that shows them, the spacing check. Every color compared before and after, in the source and in a built app: no change | one pull request |
-| 2 | Shared controls: `Card` with `CardRow`, `Field`, `TextButton`; field heights with every row that lines up today; one focus ring | one worker, as every screen builds on it |
+| 2 ✓ | Shared controls: `Card` with `CardRow`, `Field`, `TextButton`; field heights with every row that lines up today; one focus ring | one worker, as every screen builds on it |
 | 3 | The screens, five at once: window with sidebar and tasks; Settings; projects and integrations; assistant panel with task details and routines; first-run setup | five workers, a worktree each, no file in two of them |
-| 4 | The conversation and `markdown.css`: whole pixels in every row (`docs/guardrails/scroll-and-chat-list.md` I11), scroll lab | alone, last |
-| 5 | Themes: a second value beside light and dark in the store, IPC and window state (`palette`, apart from `theme`), Electron's window color, code and diagrams, contrast checked for each theme, the picker | when wanted |
+| 4 ✓ | Themes: a second value beside light and dark (`gooko.palette`), Electron's window color, contrast checked for each theme, the picker. Before the conversation, as nothing in it waits for that | one pull request |
+| 5 | The conversation and `markdown.css`: whole pixels in every row (`docs/guardrails/scroll-and-chat-list.md` I11), scroll lab | alone, last |
 
 In step 3 nobody edits `tokens.stylex.ts`, `shared.styles.ts`, `scripts/guard.mjs`, `biome.json` or the design system
 document, and no shared style key is renamed or removed; the counts in the guard are lowered once a branch is in.
@@ -46,5 +46,5 @@ document, and no shared style key is renamed or removed; the counts in the guard
 - Each step: `pnpm check`, `pnpm test:scroll`, pictures before and after at one window size in light and dark. There is no
   automatic picture comparison, so a shift outside the conversation is only found by eye.
 - Step 2: menus and selects at the window's edge, the snooze menu with its calendar, text areas growing.
-- Step 4: every message row has a whole-pixel height; long chats read while a reply streams.
+- Step 5: every message row has a whole-pixel height; long chats read while a reply streams.
 - Themes are tried in a built app too: the build rewrites `light-dark()`, so it only works on `<html>`.
