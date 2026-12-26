@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { memo, useMemo, useState } from "react";
 import { ScopeToggle } from "@/components/ScopeToggle";
 import { Button } from "@/components/ui/Button";
+import { CardRow } from "@/components/ui/Card";
 import { IconButton } from "@/components/ui/IconButton";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/Menu";
 import { ScrollArea } from "@/components/ui/ScrollArea";
@@ -13,7 +14,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconArrowBoxLeft, IconDotGrid1x3Horizontal, IconKey1, IconMagnifyingGlass, IconPencil, IconTrashCan } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows, typography } from "@/theme/tokens.stylex";
 import type { McpProbeServer, McpProblem, McpRoleScope, McpServerConfig } from "../../client.ts";
 import { CopyButton } from "../../components/CopyButton.tsx";
 import { type Translate, useT } from "../../i18n.ts";
@@ -267,12 +268,12 @@ export const McpServerCard = memo(function McpServerCard({
             <div {...stylex.props(styles.drawerEmpty)}>{t("mcp.noMatch", { query: toolSearch.trim() })}</div>
           ) : (
             <ScrollArea maxHeight={280} fade xstyle={styles.tools}>
-              {visibleTools.map((tool, index) => {
+              {visibleTools.map((tool) => {
                 const exposure = toolExposureOf(item, tool.name);
                 // One that loads another way than the rest says so: set in mcp.json, or before there were switches.
                 const mode = exposure === "hidden" || exposure === (item.exposure === "hidden" ? "codemode" : item.exposure) ? undefined : modeNames[exposure];
                 return (
-                  <div key={tool.name} {...stylex.props(styles.toolRow, index > 0 && styles.toolRowDivider)}>
+                  <CardRow key={tool.name} xstyle={styles.toolRow}>
                     <span {...stylex.props(styles.toolMeta)}>
                       <span {...stylex.props(styles.toolName, exposure === "hidden" && styles.toolNameHidden)} title={tool.name}>
                         {tool.name}
@@ -291,7 +292,7 @@ export const McpServerCard = memo(function McpServerCard({
                       disabled={readOnly}
                       onCheckedChange={(on) => onSwitchTools(item, [tool.name], on)}
                     />
-                  </div>
+                  </CardRow>
                 );
               })}
             </ScrollArea>
@@ -321,30 +322,32 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    paddingBlock: 7,
-    paddingInline: 10,
+    paddingBlock: 8,
+    paddingInline: 12,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   drawerEndpoint: {
     minWidth: 0,
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   drawerValue: {
     minWidth: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
     overflowWrap: "anywhere",
   },
   drawerError: {
     margin: 0,
-    fontSize: 12,
-    lineHeight: "17px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
@@ -359,12 +362,14 @@ const styles = stylex.create({
     justifyContent: "space-between",
     gap: 12,
     minHeight: 28,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
   },
   drawerEmpty: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   toolSearch: {
@@ -377,34 +382,23 @@ const styles = stylex.create({
     overflow: "hidden",
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   toolRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingTop: 6,
-    paddingRight: 10,
-    paddingBottom: 6,
-    paddingLeft: 12,
     minHeight: 38,
-  },
-  toolRowDivider: {
-    borderTopWidth: 0.5,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    paddingBlock: 6,
   },
   toolMeta: {
     display: "flex",
     flexDirection: "column",
-    gap: 1,
+    gap: 2,
     minWidth: 0,
     flex: 1,
   },
   toolName: {
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.ink,
     overflow: "hidden",
@@ -413,7 +407,8 @@ const styles = stylex.create({
   },
   toolNameHidden: { color: colors.muted },
   toolDesc: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -421,7 +416,8 @@ const styles = stylex.create({
   },
   toolMode: {
     flexShrink: 0,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   toolsAll: {

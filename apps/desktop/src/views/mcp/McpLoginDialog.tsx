@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { TextField } from "@/components/ui/TextField";
 import { IconCheckCircle2, IconSquareArrowTopRight } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, radii, shadows } from "@/theme/tokens.stylex";
 import { type GookoClient, useClient } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -163,14 +163,13 @@ const styles = stylex.create({
     padding: 12,
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   loginDone: {
     display: "flex",
     alignItems: "center",
     gap: 8,
-    paddingBlock: 12,
-    paddingInline: 14,
+    padding: 12,
     borderRadius: radii.md,
     backgroundColor: colors.okSoft,
     color: colors.ok,

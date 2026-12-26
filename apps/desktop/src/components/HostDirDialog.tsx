@@ -6,9 +6,10 @@ import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
 import { IconArrowCornerUpLeft, IconFolderOpen } from "@/icons/central";
-import { radii } from "@/theme/tokens.stylex";
+import { focusRing, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { fileErrorMessage } from "../files/fileSource.ts";
 import { fileResolver } from "../files/resolver.ts";
 import { useT } from "../i18n.ts";
@@ -96,7 +97,7 @@ export function HostDirDialog({
         ) : error ? (
           <div {...stylex.props(styles.error)}>{error.message}</div>
         ) : listing.entries.length === 0 ? (
-          <div {...stylex.props(styles.empty)}>{t("media.dirEmpty")}</div>
+          <EmptyState bare icon={null} title={t("media.dirEmpty")} xstyle={styles.empty} />
         ) : (
           <div {...stylex.props(styles.list)}>
             {listing.entries.map((entry) => {
@@ -136,14 +137,12 @@ const styles = stylex.create({
   },
   error: {
     paddingBlock: 16,
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   empty: {
     paddingBlock: 24,
-    textAlign: "center",
-    fontSize: 13,
-    color: colors.muted,
   },
   list: {
     display: "flex",
@@ -164,11 +163,13 @@ const styles = stylex.create({
       ":hover": colors.hover,
     },
     fontFamily: "inherit",
-    fontSize: 13,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
     textAlign: "left",
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
   dirIcon: {
@@ -187,7 +188,8 @@ const styles = stylex.create({
   },
   truncated: {
     paddingTop: 8,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   foot: {
@@ -203,7 +205,8 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    fontSize: 11,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
   },
 });

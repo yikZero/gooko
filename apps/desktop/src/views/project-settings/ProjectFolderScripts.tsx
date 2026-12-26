@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { SettingsSectionHeader } from "@/views/settings/SettingsHeader";
 import type { GookoClient, ProjectDetail, ProjectFolderDetail } from "../../client.ts";
 import { useT } from "../../i18n.ts";
@@ -103,7 +103,8 @@ const styles = stylex.create({
     marginBottom: 12,
   },
   varHint: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   panel: {

@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/ScrollArea";
 import { TextArea } from "@/components/ui/TextArea";
 import { IconExclamationTriangle } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import { settingsStyles } from "@/views/settings/settings.styles";
 import type { CopyFilesPreview, GookoClient, ProjectFolderDetail } from "../../client.ts";
 import { formatBytes } from "../../format.ts";
@@ -219,10 +219,11 @@ const styles = stylex.create({
     paddingInline: 12,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   previewMeta: {
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   previewList: {
@@ -231,14 +232,15 @@ const styles = stylex.create({
     padding: 0,
     display: "flex",
     flexDirection: "column",
-    gap: 3,
+    gap: 4,
   },
   previewListItem: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.ink,
   },
   previewListPath: {

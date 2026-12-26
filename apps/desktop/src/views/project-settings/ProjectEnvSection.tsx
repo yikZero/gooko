@@ -9,7 +9,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconPlusLarge } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, focusRing, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, typography } from "@/theme/tokens.stylex";
 import { SettingsSectionHeader } from "@/views/settings/SettingsHeader";
 import { settingsStyles } from "@/views/settings/settings.styles";
 import type { ProjectDetail } from "../../client.ts";
@@ -264,7 +264,8 @@ const styles = stylex.create({
     flexShrink: 0,
     color: colors.faint,
     fontFamily: typography.mono,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   envVal: {
     flex: 1,
@@ -291,14 +292,15 @@ const styles = stylex.create({
       default: colors.muted,
       ":hover": colors.ink,
     },
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     textAlign: "left",
   },
   collapseBody: {
     paddingTop: 2,
     paddingInline: 16,
-    paddingBottom: 14,
+    paddingBottom: 16,
   },
   envRef: {
     margin: 0,
@@ -306,8 +308,8 @@ const styles = stylex.create({
     gridTemplateColumns: "auto minmax(0, 1fr)",
     rowGap: 6,
     columnGap: 16,
-    fontSize: 12,
-    lineHeight: "18px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
   },
   envRefTerm: {
     color: colors.strong,

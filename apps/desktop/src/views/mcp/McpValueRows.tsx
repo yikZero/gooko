@@ -8,7 +8,7 @@ import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconCrossMedium, IconPlusLarge } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, controlHeight, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, fontSize, lineHeight, radii } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { mcpStyles } from "./mcp.styles.ts";
@@ -137,7 +137,8 @@ const styles = stylex.create({
   },
   savedText: {
     overflow: "hidden",
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
