@@ -57,7 +57,10 @@ struct PasteableComposerTextView: UIViewRepresentable {
         if isFocused, !uiView.isFirstResponder, uiView.window != nil {
             uiView.becomeFirstResponder()
         } else if !isFocused, uiView.isFirstResponder {
-            uiView.resignFirstResponder()
+            // After this update: in it, the composer drops behind the keyboard at once instead of going down with it.
+            Task { @MainActor in
+                if !context.coordinator.parent.isFocused { uiView.resignFirstResponder() }
+            }
         }
     }
 

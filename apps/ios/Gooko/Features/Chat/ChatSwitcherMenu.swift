@@ -173,27 +173,3 @@ struct ChatSwitcherMenu: View {
         return nil
     }
 }
-
-/// A chat switched to from another one's bar fades in where it stands (the switch itself is not animated: no push, nothing
-/// moves). Over the chat's own canvas, so the fade never shows another background through it.
-struct ChatSwitchFade: ViewModifier {
-    let onShown: () -> Void
-    @State private var opacity: Double
-
-    init(fades: Bool, onShown: @escaping () -> Void) {
-        self.onShown = onShown
-        _opacity = State(initialValue: fades ? 0 : 1)
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(opacity)
-            .background(Color(uiColor: ChatPalette.canvasBackground).ignoresSafeArea())
-            .onAppear {
-                onShown()
-                guard opacity < 1 else { return }
-                // After the navigation update it appeared in, which runs with animations off.
-                Task { @MainActor in withAnimation(.easeOut(duration: 0.18)) { opacity = 1 } }
-            }
-    }
-}

@@ -25,3 +25,10 @@ extension ChatHistoryController {
         }
     }
 }
+
+extension [ChatRow] {
+    /// How much the latest turn asks of the person: buttons take more room than the to-do line they stand in for.
+    var asking: Int {
+        contains { $0.quickReplies != nil } ? 2 : contains { $0.ownerTodo != nil } ? 1 : 0
+    }
+}

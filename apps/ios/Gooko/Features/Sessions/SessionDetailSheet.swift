@@ -165,12 +165,15 @@ public struct SessionDetailSheet: View {
     @ViewBuilder
     private var workspaceSection: some View {
         let branch = info?["branch"]?.stringValue ?? conversation.branch
-        let base = info?["base"]?.stringValue
+        // Only for a branch of its own, which is known before the rest: nothing below moves when it comes.
+        let base = branch == nil ? nil : info?["base"]?.stringValue
         let setupErr = info?["error"]?.stringValue ?? conversation.error
         // Put away: only its folder, which comes back when it is written in.
         let showSetup = conversation.setup != "ready" && conversation.setup != "archived"
 
-        if branch != nil || base != nil || showSetup || !changes.isEmpty || (loadingInfo && info == nil) {
+        if branch != nil || showSetup || !changes.isEmpty
+            || (conversation.setup == "ready" && loadingDiff)
+        {
             Section {
                 if let branch, !branch.isEmpty {
                     infoRow(L10n.t("session.detail.branch")) {
@@ -190,7 +193,7 @@ public struct SessionDetailSheet: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
-                } else if loadingInfo && info == nil {
+                } else if loadingInfo && info == nil && branch != nil {
                     infoRow(L10n.t("session.detail.base")) {
                         SkeletonBar(width: 84, height: 13)
                     }
