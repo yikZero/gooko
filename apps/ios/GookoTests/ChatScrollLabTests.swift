@@ -926,6 +926,58 @@ struct ChatScrollLabTests {
         lab.expectCleanFrames("cache then snapshot")
     }
 
+    @Test("The buttons under the last reply come after the messages: they glide in, the page does not jump")
+    func repliesAfterMessages() async throws {
+        let lab = try ChatLab("replies", history: fixture.history)
+        defer { lab.close() }
+        await lab.pass(900)
+        lab.record()
+        await lab.pass(50)
+        lab.vm.applyLiveEvent(
+            .object([
+                "type": .string("gooko_dock"),
+                "dock": .object([
+                    "queue": .array([]), "handoff": .array([]), "notes": .array([]), "attention": .array([]),
+                    "notices": .array([]),
+                    "next": .object(["callId": .string("c"), "replies": .array([.string("继续")])]),
+                ]),
+            ]))
+        await lab.pass(700)
+        lab.stopRecording()
+        #expect(lab.controller.rows.last?.quickReplies != nil, "the buttons are there")
+        #expect(abs(lab.dist) <= ChatLab.pixel, "at the bottom again (dist \(lab.dist))")
+        let steps = zip(lab.frames, lab.frames.dropFirst()).map { $1.offset - $0.offset }
+        #expect((steps.max() ?? 0) < 20, "no jump (largest step \(steps.max() ?? 0))")
+        lab.expectCleanFrames("replies after messages")
+    }
+
+    @Test("What covers a chat as it opens goes only once messages are on screen")
+    func shown() async throws {
+        let lab = try ChatLab("first rows", history: [], load: false)
+        defer { lab.close() }
+        var shownWith: [Int] = []
+        lab.controller.onShown = { [unowned controller = lab.controller] in
+            shownWith.append(controller.collectionView.visibleCells.count)
+        }
+        await lab.pass(100)
+        #expect(shownWith.isEmpty, "nothing loaded yet")
+        await lab.vm.applyCachedSnapshot(
+            CachedHistorySlice(epoch: 1, total: fixture.history.count, entries: fixture.history))
+        await lab.pass(300)
+        _ = await lab.vm.applySnapshotOffMain(ChatLab.snapshot("first rows", fixture.history + fixture.next.entries))
+        await lab.pass(300)
+        #expect(shownWith.count == 1 && shownWith[0] > 0, "once, with cells: \(shownWith)")
+
+        // Loaded with nothing to show: the cover goes too.
+        let empty = try ChatLab("empty", history: [], load: false)
+        defer { empty.close() }
+        var shown = 0
+        empty.controller.onShown = { shown += 1 }
+        _ = await empty.vm.applySnapshotOffMain(ChatLab.snapshot("empty", []))
+        await empty.pass(100)
+        #expect(shown == 1)
+    }
+
     @Test(
         "Back online while reading: the host's fresh snapshot (with what came meanwhile) leaves the row read in place")
     func resubscribeWhileReading() async throws {

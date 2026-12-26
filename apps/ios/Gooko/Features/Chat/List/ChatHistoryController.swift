@@ -39,6 +39,7 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
     var onOpenQuote: (Int) -> Void = { _ in }
     /// Says in a word that something was done (copied, saved).
     var onDone: (String) -> Void = { _ in }
+    var onShown: (() -> Void)?
 
     let listLayout = ChatListLayout()
     lazy var collectionView = UICollectionView(frame: .zero, collectionViewLayout: listLayout)
@@ -350,6 +351,8 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             _ = viewModel.sending
             _ = viewModel.queuedMessages
             _ = viewModel.handoff
+            _ = viewModel.dockNext
+            _ = viewModel.pendingDecisions
             return viewModel.loadingHistory
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
@@ -647,6 +650,7 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
         defer { committing = false }
         let reload = change.unrelated || collectionView.numberOfItems(inSection: 0) != oldIds.count
 
+        let asks = !rows.isEmpty && newRows.asking > rows.asking
         // Before any layout or offset change: a scroll callback during this commit must already see it.
         showingPartial = partial
         rows = newRows
@@ -661,11 +665,11 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
             anchor = .rows([(row, candidates[0].distance - moved)] + candidates.dropFirst())
         }
 
-        // New rows at the end of a followed list (a message sent or stored, the turn's working block) glide in from
-        // below; everything else lands in this same layout pass, before any cell is laid out where it will not stay.
+        // New rows at the end of a followed list (a message sent or stored, the turn's working block), and what a reply
+        // then asks of the person, glide in from below; everything else lands in this same layout pass, before any cell is laid out where it will not stay.
         var target = self.target(for: anchor)
         let glideIn =
-            intent == .followBottom && !reload && !change.same && change.prefix > 0 && view.window != nil
+            intent == .followBottom && !reload && (change.same ? asks : change.prefix > 0) && view.window != nil
             && !UIAccessibility.isReduceMotionEnabled && (target ?? 0) > collectionView.contentOffset.y + 0.5
         if glideIn { target = nil }
         if reload {
@@ -730,6 +734,10 @@ final class ChatHistoryController: UIViewController, UICollectionViewDataSource,
         // Still near the oldest message once a page is on screen: ask for the next one.
         if nearTop, !partial { onNeedOlder() }
         onCommit?()
+        if !newRows.isEmpty || viewModel.loaded {
+            onShown?()
+            onShown = nil
+        }
         resumeSettled()
     }
 

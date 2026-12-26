@@ -31,6 +31,7 @@ struct RootTabsView: View {
     @State private var searchPath: [HomeRoute] = []
     @State private var showSettings = false
     @State private var newTaskSeed: NewTaskSeed?
+    @State private var isSettled: Bool
 
     init(appState: AppState) {
         self.appState = appState
@@ -39,6 +40,7 @@ struct RootTabsView: View {
             assistantId: appState.launchConversationId, pendingDeepLink: appState.pendingDeepLinkConversationId)
         _homePath = State(initialValue: launch)
         _launchPath = State(initialValue: launch)
+        _isSettled = State(initialValue: launch.isEmpty && appState.pendingDeepLinkConversationId == nil)
     }
 
     var body: some View {
@@ -66,6 +68,14 @@ struct RootTabsView: View {
             Tab(value: AppTab.search, role: .search) {
                 SearchTabView(appState: appState, path: $searchPath)
             }
+        }
+        // A launch into a chat: the tab bar goes a frame or two after the first, and the composer drops into its place.
+        .opacity(isSettled ? 1 : 0)
+        .background(Color(uiColor: ChatPalette.canvasBackground).ignoresSafeArea())
+        .task {
+            guard !isSettled else { return }
+            try? await Task.sleep(for: .milliseconds(60))
+            withAnimation(.easeOut(duration: 0.15)) { isSettled = true }
         }
         .environment(\.openNewTask) { newTaskSeed = $0 }
         .environment(\.openTab) { target in
@@ -174,19 +184,18 @@ struct HomeDestination: View {
                 appState: appState,
                 conversationId: conversationId,
                 initialJumpSeq: jumpSeq,
-                title: title
-            )
-            .modifier(
-                ChatSwitchFade(fades: appState.switchFadeConversationId == conversationId) {
-                    appState.switchFadeConversationId = nil
-                }
+                title: title,
+                switchedFrom: appState.switchCover?.target == conversationId ? appState.switchCover : nil
             )
             // Inside the id: a switch is a new chat coming on screen.
-            .onAppear { appState.noteOpened(conversationId) }
-            // Below the fade: a switch swaps the route at the same depth, and the fade starts over with the new one.
+            .onAppear {
+                appState.switchCover = nil
+                appState.noteOpened(conversationId)
+            }
+            // A switch swaps the route at the same depth: the new chat starts over.
             .id("\(conversationId)-\(jumpSeq ?? 0)")
             .environment(\.switchConversation) { target in
-                appState.switchFadeConversationId = target
+                appState.switchCover = ChatSwitchCover(to: target)
                 withTransaction(\.disablesAnimations, true) { path = HomeRoute.switching(path, to: target) }
             }
             // A conversation is the whole screen: its composer sits where the tab bar would.

@@ -10,6 +10,8 @@ public struct ChatView: View {
     let initialJumpSeq: Int?
     /// What it is called until its own title is known (`HomeRoute.conversation`).
     let title: String?
+    /// The chat it takes the place of (`ChatSwitchFade`).
+    private let switchedFrom: ChatSwitchCover?
 
     @State private var draftText = ""
     @State var attachNotice: String?
@@ -34,6 +36,8 @@ public struct ChatView: View {
     @State private var historySearch = ChatHistorySearch()
     @State private var keepsHistorySearch = false
     @State private var historyJumpTask: Task<Void, Never>?
+    /// Its messages are on screen, or it is known to have none to show.
+    @State private var isShown = false
     @State private var safeFrame: CGRect = .zero
     @State private var listFrame: CGRect = .zero
     @State private var selectionText: ChatPresentedText?
@@ -55,16 +59,18 @@ public struct ChatView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.switchConversation) private var switchConversation
 
-    public init(
+    init(
         appState: AppState,
         conversationId: String,
         initialJumpSeq: Int? = nil,
-        title: String? = nil
+        title: String? = nil,
+        switchedFrom: ChatSwitchCover? = nil
     ) {
         self.appState = appState
         self.conversationId = conversationId
         self.initialJumpSeq = initialJumpSeq
         self.title = title
+        self.switchedFrom = switchedFrom
         _draftText = State(initialValue: appState.draftStore.text(for: conversationId))
         _stagedAttachments = State(initialValue: appState.draftStore.attachments(for: conversationId))
     }
@@ -93,6 +99,20 @@ public struct ChatView: View {
     }
 
     private var isGenerating: Bool { viewModel.state.isTurnGoing }
+
+    private var showsQueue: Bool {
+        !isReadOnly
+            && (!viewModel.queuedMessages.isEmpty || viewModel.handoff.contains { $0.mode != "prompt" })
+    }
+
+    /// What stands over the composer now: its coming and going is animated, not what changes inside.
+    private var barsOverComposer: [String] {
+        [
+            viewModel.unsent.isEmpty ? nil : "unsent", sendError == nil ? nil : "error",
+            showsQueue ? "queue" : nil, activePendingDecisions?.callId,
+            viewModel.pendingSecretRequest?.id,
+        ].compactMap { $0 } + viewModel.routineSecretNotices.map(\.id) + viewModel.mcpSignInNotices.map(\.id)
+    }
 
     /// The card to show: once its turn has ended, or now when the running turn waits on it or goes on without it (`inTurn`).
     private var activePendingDecisions: PendingDecisionBatch? {
@@ -187,7 +207,8 @@ public struct ChatView: View {
                     onDone: { message in
                         doneToastNonce += 1
                         withAnimation(.snappy(duration: 0.2)) { doneToast = message }
-                    }
+                    },
+                    onShown: { isShown = true }
                 )
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .global)
@@ -198,10 +219,9 @@ public struct ChatView: View {
                 .ignoresSafeArea()
             }
             .overlay {
-                if !viewModel.loaded {
-                    ChatLoadingSkeletonView()
-                        .transition(.opacity)
-                } else if viewModel.displayItems.isEmpty && viewModel.outgoing.isEmpty && !isGenerating
+                ChatOpeningCover(
+                    isReady: isShown, grace: switchedFrom == nil ? .milliseconds(100) : ChatSwitchFade.longest)
+                if viewModel.loaded && viewModel.displayItems.isEmpty && viewModel.outgoing.isEmpty && !isGenerating
                     && !viewModel.state.isCompacting
                 {
                     ContentUnavailableView(
@@ -367,8 +387,10 @@ public struct ChatView: View {
                         .glassEffect(.regular, in: .capsule)
                         .padding(.top, 6)
                         .frame(maxWidth: .infinity)
+                        .motionTransition(.move(edge: .top).combined(with: .opacity))
                     }
                 }
+                .animation(.snappy(duration: 0.2), value: appState.presentedStatus)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 6) {
@@ -383,9 +405,7 @@ public struct ChatView: View {
                         sendErrorRow(sendError)
                             .padding(.horizontal, 16)
                     }
-                    if !isReadOnly,
-                        !viewModel.queuedMessages.isEmpty || viewModel.handoff.contains(where: { $0.mode != "prompt" })
-                    {
+                    if showsQueue {
                         ChatQueueDockView(
                             appState: appState,
                             queue: viewModel.queuedMessages,
@@ -571,7 +591,9 @@ public struct ChatView: View {
                     }
                 }
                 .padding(.top, 10)
+                .animation(.snappy(duration: 0.22), value: barsOverComposer)
             }
+            .modifier(ChatSwitchFade(from: switchedFrom, isReady: isShown))
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(otherUnreadCount > 0)
             .toolbar {
@@ -846,6 +868,8 @@ public struct ChatView: View {
         if viewModel.anchorHasNewer {
             appState.exitAnchorMode(conversation: conversationId)
         }
+        // Before anything else changes: the composer goes down with the keyboard, and the message with both.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isInputFocused = false
         isSending = true
         sendError = nil

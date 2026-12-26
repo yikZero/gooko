@@ -105,8 +105,8 @@ public final class AppState {
     @ObservationIgnored private var pairingGeneration: UInt64 = 0
     @ObservationIgnored var pendingPiggybackedSubscribeId: String?
     var recentAssistantIds = UserDefaults.standard.stringArray(forKey: RecentAssistants.defaultsKey) ?? []
-    /// The conversation a chat's bar just switched to: it fades in where it stands (`ChatSwitchFade`).
-    @ObservationIgnored var switchFadeConversationId: String?
+    /// What the chat a bar just switched to shows until it has its messages (`ChatSwitchFade`).
+    @ObservationIgnored var switchCover: ChatSwitchCover?
     /// Per-conversation in-flight `mark_read` watermarks so intermediate broadcasts don't flicker or swallow newer replies.
     @ObservationIgnored var pendingMarkReads: [String: PendingMarkRead] = [:]
     @ObservationIgnored var markReadGeneration: UInt64 = 0

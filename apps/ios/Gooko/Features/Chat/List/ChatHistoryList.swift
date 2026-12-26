@@ -25,6 +25,8 @@ struct ChatHistoryList: UIViewControllerRepresentable {
     var onQuote: ((MessageQuote) -> Void)?
     var onOpenQuote: (Int) -> Void
     var onDone: (String) -> Void = { _ in }
+    /// Once: the first messages are on screen, or it has loaded and has none to show.
+    var onShown: () -> Void = {}
 
     final class Coordinator {
         var scrollToBottomTick = 0
@@ -50,6 +52,8 @@ struct ChatHistoryList: UIViewControllerRepresentable {
             flushPendingCallbacks(from: controller, coordinator: context.coordinator)
         }
         wire(controller, coordinator: context.coordinator)
+        // After the update pass it may come in.
+        controller.onShown = { [onShown] in DispatchQueue.main.async(execute: onShown) }
         controller.bubbleTone = bubbleTone
         controller.mentionTargets = mentions
         controller.isGenerating = isGenerating
