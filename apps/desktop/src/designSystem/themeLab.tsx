@@ -64,9 +64,9 @@ const ACCENTS: readonly Option[] = [
 const questionsFor = (name: string): readonly Question[] => [
   { title: "1 灰色偏什么色", says: "背景、文字和分隔线都带一点这个颜色。", options: GRAY_HUES[name] ?? [] },
   { title: "2 灰色带多少颜色", says: "越往右越像彩色。黑白这套建议选“几乎看不出”。", options: TINTS },
-  { title: "3 强调色", says: "开关、进度和焦点。选黑就没有彩色。", options: ACCENTS, swatches: true },
+  { title: "3 强调色", says: "进度条和焦点框，下面两项也可以用它。选黑就没有彩色。", options: ACCENTS, swatches: true },
   {
-    title: "4 主按钮",
+    title: "4 主按钮和开关",
     says: "强调色是黑时，两种一样。",
     options: [
       { label: "深色", set: { button: "ink" } },
