@@ -630,6 +630,8 @@
     "chat.thought": "Summary chip label for completed thinking beside tool count",
     "chat.step.thought": "Step header label inside the expanded process timeline",
     "chat.leakedToolCall": "Plain-language message when a model writes raw tool syntax into text; avoid parser jargon like 'leaked'",
+    "chat.modelLoop.call": "The model made the same tool call many times in a row with the same result and Gooko ended the turn; goes into chat.resumeAfterError, so no final punctuation",
+    "chat.modelLoop.thinking": "The model repeated one passage word for word while thinking and Gooko ended the turn; goes into chat.resumeAfterError, so no final punctuation",
     "picker.thinking": "Toggle label for extended/deep thinking mode",
     "picker.effort": "Dropdown label for thinking depth/effort level (Minimal to Max)",
     "composer.queue": "Short button label (1 word): add message to the send queue while assistant is busy",

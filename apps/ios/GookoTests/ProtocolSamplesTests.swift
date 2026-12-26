@@ -223,7 +223,7 @@ struct ProtocolSamplesTests {
             let reportId = String(repeating: "b", count: 64)
             #expect(a.files?[reportId]?.name == "report.md")
             #expect(a.files?[reportId]?.line == 3)
-            if case .error(let kind, let message, _) = a.stop {
+            if case .error(let kind, let message, _, _) = a.stop {
                 #expect(kind == .rateLimit)
                 #expect(message == "Rate limited")
             } else {
@@ -345,6 +345,18 @@ struct ProtocolSamplesTests {
         #expect(dropped.map(\.text) == ["look at this", "then that"])
         #expect(dropped.first?.files?.first?.name == "shot.png")
         #expect(dropped.first?.isSteer == true)
+    }
+
+    @Test("A turn stopped because the model was stuck says so in the app's language, not in the server's English")
+    func stuckModel() throws {
+        let json = #"{"kind": "error", "loop": "call", "message": "The model …", "raw": "The model …"}"#
+        let stop = try JSONDecoder().decode(EntryStop.self, from: Data(json.utf8))
+        guard case .error(let kind, let message, _, let loop) = stop else {
+            Issue.record("not an error")
+            return
+        }
+        #expect(ModelErrorText.describe(kind: kind, message: message, loop: loop) == L10n.t("modelError.loopCall"))
+        #expect(ModelErrorText.describe(kind: nil, message: "In words", loop: "a later kind") == "In words")
     }
 
     /// Protocol 13: the server words a tool call and sends the label with it, stored, running and as it starts.

@@ -519,6 +519,8 @@
 "modelError.network" = "连不上模型服务";
 "modelError.server" = "模型服务暂时出错";
 "modelError.rejected" = "模型服务拒绝了这次请求";
+"modelError.loopCall" = "模型一直在重复同一步，已自动停止";
+"modelError.loopThinking" = "模型思考时一直在重复同一段话，已自动停止";
 "modelError.requestFailed" = "模型请求失败";
 
 /* Decisions */

@@ -289,7 +289,8 @@ export default function scriptedProviderExtension(pi: ExtensionAPI): void {
 
         // Scripted tool calls run real tools once; after their results the reply says `tool-done`, or quotes them back
         // (`seen: …`) for a prompt that scripted a subagent's task.
-        const calls = afterToolResult ? [] : scriptedCalls(prompt, startedAt);
+        // `[STUCK]`: the same calls again after every result, for good.
+        const calls = afterToolResult && !prompt.includes("[STUCK]") ? [] : scriptedCalls(prompt, startedAt);
         // `[DELAY:<ms>]`: think that long before writing (the prompt is stored meanwhile, as in a real turn).
         const delay = afterToolResult ? 0 : Number(/\[DELAY:(\d+)\]/.exec(prompt)?.[1] ?? 0);
         if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));

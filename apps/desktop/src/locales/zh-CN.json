@@ -347,6 +347,8 @@
   "chat.resumeTruncated": "回复达到长度上限，发消息继续",
   "chat.leakedToolCall": "模型输出格式出错，已自动停止",
   "chat.resumeLeakedToolCall": "模型输出格式出错，已自动停止，发消息即可重试",
+  "chat.modelLoop.call": "模型一直在重复同一步，结果也没有变化，已自动停止",
+  "chat.modelLoop.thinking": "模型思考时一直在重复同一段话，已自动停止",
   "chat.resumeAfterError": "{message}，发消息重试",
   "chat.modelErrorLine": "{title}，{hint}",
   "chat.checkProxy": "检查网络代理设置",

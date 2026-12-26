@@ -29,6 +29,7 @@ import { extractAskQuestionsFromCall } from "./shared/ask-questions.ts";
 import { leakedToolCallName } from "./shared/leaked-tool-call.ts";
 import { cut, isFailedToolResultEntry } from "./shared/message-format.ts";
 import { readModelError } from "./shared/model-error.ts";
+import { modelLoopOf } from "./shared/model-loop.ts";
 import { stripOwnerTodo } from "./shared/owner-todo.ts";
 import { firstSentence, plainPreview } from "./shared/plain-preview.ts";
 import { receiptOf } from "./shared/receipts.ts";
@@ -370,10 +371,11 @@ function extractAssistantStop(message: Record<string, unknown>): EntryStop | und
   if (stopReason === "aborted") return { kind: "aborted" };
   if (stopReason === "length") return { kind: "length" };
   if (stopReason === "error") {
+    const loop = modelLoopOf(errorMessage ?? "");
     const classified = readModelError(errorMessage ?? "");
     return {
       kind: "error",
-      ...(classified.kind ? { errorKind: classified.kind } : {}),
+      ...(loop ? { loop } : classified.kind ? { errorKind: classified.kind } : {}),
       message: classified.message,
       raw: classified.raw,
     };

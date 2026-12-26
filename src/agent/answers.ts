@@ -4,6 +4,7 @@
 import { type AssistantMessage, createAssistantMessageEventStream, type Model, type SimpleStreamOptions } from "@earendil-works/pi-ai";
 import { convertToLlm } from "@earendil-works/pi-coding-agent";
 import type { SubmissionRecord } from "@earendil-works/pi-durable";
+import { LOOP_ERRORS, watchForLoop } from "../shared/model-loop.ts";
 import { CacheWarmer } from "./cache-warmer.ts";
 import type { AgentEvent } from "./channel.ts";
 import { type Core, messageOf, type StreamCall } from "./core.ts";
@@ -71,11 +72,13 @@ export class Answers {
     const signal = this.#host.signal();
     if (!signal) return failedAnswer(model, "The agent is starting", true);
     this.waitAsked = undefined;
+    /** Ends the request alone: the run then ends as after any answer that failed. */
+    const looped = new AbortController();
     let message: AssistantMessage | undefined;
     try {
       await this.#core.tell((runner) => runner.emit({ type: "turn_start", turnIndex: this.#host.turn(), timestamp: Date.now() }));
       const { onPayload: _payload, telemetry: _telemetry, ...rest } = request;
-      const options = requestOptions(settings, { ...rest, signal, sessionId: transcript.getSessionId() });
+      const options = requestOptions(settings, { ...rest, signal: AbortSignal.any([signal, looped.signal]), sessionId: transcript.getSessionId() });
       const messages = sentMessages(convertToLlm(transcript.messages), settings);
       const systemPrompt = this.#host.systemPrompt();
       const context = { messages: systemPrompt === undefined ? messages : withSystemPrompt(messages, systemPrompt) };
@@ -86,6 +89,7 @@ export class Answers {
       };
       const events = models.streamSimple(model, context, { ...options, onResponse });
       let started = false;
+      const isLooping = watchForLoop();
       for await (const event of events) {
         if (event.type === "done" || event.type === "error") break;
         const partial = { ...event.partial };
@@ -95,9 +99,12 @@ export class Answers {
         } else if (started) {
           await this.#core.tell((runner) => runner.emit({ type: "message_update", message: partial, assistantMessageEvent: event }));
           emit(updateEvent(event));
+          const thought = event.type === "thinking_delta" ? event.partial.content[event.contentIndex] : undefined;
+          if (thought?.type === "thinking" && isLooping(thought.thinking)) looped.abort();
         }
       }
       message = await events.result();
+      if (looped.signal.aborted && !signal.aborted) message = { ...message, stopReason: "error", errorMessage: LOOP_ERRORS.thinking };
       message.thinkingLevel = this.#core.thinkingLevel;
       if (!started) await this.announce(message);
     } catch (error) {
