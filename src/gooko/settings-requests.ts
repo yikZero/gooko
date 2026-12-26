@@ -143,8 +143,8 @@ export async function saveSettingsRequest(ctx: GookoRequestContext, params: Read
     if (scope !== "all" && scope !== "conversations") throw new Error("httpProxyScope must be all or conversations");
     patch.httpProxyScope = scope;
   }
-  // The network or this machine alone (the server applies it before it answers). Not while GOOKO_BIND decides it, and a
-  // server that is no Mac opens no more than `networkOpening` lets it.
+  // The network or this machine alone (the server applies it before it answers). Not while GOOKO_BIND decides it, and
+  // no wider than `networkOpening` lets it.
   const listenOnNetwork = typed("listenOnNetwork", "boolean") as boolean | undefined;
   if (listenOnNetwork !== undefined) {
     if (listenAddress(ctx.home).source === "env") {
