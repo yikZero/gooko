@@ -184,7 +184,6 @@ export function ConversationHistory({
       <search {...stylex.props(styles.search)}>
         <TextField
           ref={input}
-          size="sm"
           xstyle={styles.field}
           prefix={
             <span {...stylex.props(styles.fieldIcon)}>

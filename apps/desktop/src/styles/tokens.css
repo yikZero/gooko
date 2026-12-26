@@ -8,12 +8,12 @@
      tone at some strength, so they follow by themselves. What says something (danger, warn, ok, merged, link) and what
      must stay as it is (a QR code, a brand's tile) is the same in every theme: docs/design-system.md §3. */
   --gooko-tone: light-dark(#000000, #ffffff);
-  --gooko-page: light-dark(#f8f8f8, #0e0e10);
+  --gooko-page: light-dark(#f8f8f9, #0e0e10);
   --gooko-panel: light-dark(#ffffff, #141416);
   --gooko-card: light-dark(#ffffff, #1b1b1e);
-  --gooko-tray: light-dark(#f4f4f4, #1d1d20);
-  --gooko-tray-hover: light-dark(#ededed, #242428);
-  --gooko-composer-tray: light-dark(#f4f4f4, #212124);
+  --gooko-tray: light-dark(#f4f4f6, #1d1d20);
+  --gooko-tray-hover: light-dark(#ededf0, #242428);
+  --gooko-composer-tray: light-dark(#f4f4f6, #212124);
   --gooko-composer-card: light-dark(var(--gooko-card), #1c1c1e);
   --gooko-composer-border: light-dark(color-mix(in srgb, var(--gooko-tone) 9%, transparent), color-mix(in srgb, var(--gooko-tone) 10%, transparent));
   --gooko-composer-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
@@ -21,9 +21,9 @@
   --gooko-line-strong: light-dark(color-mix(in srgb, var(--gooko-tone) 10%, transparent), color-mix(in srgb, var(--gooko-tone) 14%, transparent));
   --gooko-strong: var(--gooko-tone);
   --gooko-ink: light-dark(color-mix(in srgb, var(--gooko-tone) 88%, transparent), color-mix(in srgb, var(--gooko-tone) 90%, transparent));
-  --gooko-text: light-dark(color-mix(in srgb, var(--gooko-tone) 61%, transparent), color-mix(in srgb, var(--gooko-tone) 62%, transparent));
-  /* Readable secondary text: at least 4.8:1 on the panel. */
-  --gooko-muted: light-dark(color-mix(in srgb, var(--gooko-tone) 56%, transparent), color-mix(in srgb, var(--gooko-tone) 52%, transparent));
+  --gooko-text: light-dark(color-mix(in srgb, var(--gooko-tone) 61%, transparent), color-mix(in srgb, var(--gooko-tone) 70%, transparent));
+  /* Readable secondary text: at least 4.8:1 on the panel, and Lc 50 by APCA, which is stricter in the dark. */
+  --gooko-muted: light-dark(color-mix(in srgb, var(--gooko-tone) 56%, transparent), color-mix(in srgb, var(--gooko-tone) 60%, transparent));
   --gooko-hint: color-mix(in srgb, var(--gooko-tone) 36%, transparent);
   --gooko-faint: light-dark(color-mix(in srgb, var(--gooko-tone) 27%, transparent), color-mix(in srgb, var(--gooko-tone) 28%, transparent));
   --gooko-chip: light-dark(color-mix(in srgb, var(--gooko-tone) 4%, transparent), color-mix(in srgb, var(--gooko-tone) 6%, transparent));
@@ -116,7 +116,7 @@
   --gooko-skeleton: light-dark(color-mix(in srgb, var(--gooko-tone) 6%, transparent), color-mix(in srgb, var(--gooko-tone) 9%, transparent));
   --gooko-skeleton-sheen: light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05));
   --gooko-shine: light-dark(rgba(255, 255, 255, 0.82), #ffffff);
-  --gooko-code-bg: light-dark(#fafafa, #1c1c1e);
+  --gooko-code-bg: light-dark(#fafafb, #1c1c1e);
   --gooko-switch-off: light-dark(color-mix(in srgb, var(--gooko-tone) 12%, transparent), color-mix(in srgb, var(--gooko-tone) 16%, transparent));
   --gooko-switch-off-hover: light-dark(color-mix(in srgb, var(--gooko-tone) 18%, transparent), color-mix(in srgb, var(--gooko-tone) 22%, transparent));
   --gooko-knob: #ffffff;

@@ -7,8 +7,9 @@ import { StatusText } from "@/components/StatusText";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CodeBlock } from "@/components/ui/CodeBlock";
-import { Fold, FoldChevron } from "@/components/ui/Fold";
+import { Fold } from "@/components/ui/Fold";
 import { Spinner } from "@/components/ui/Spinner";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconArrowRotateClockwise, IconChainLink1, IconExclamationTriangle, IconStorage } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
 import type { ConnectionStatus, GookoClient, LocalInstallStep, LocalServerStatus, PairByCode as PairTarget, SafePairLink } from "../client.ts";
@@ -438,16 +439,9 @@ export function Onboarding({ client, status, pendingPairLink, onHostStep }: Prop
               {/* Where the code is, a row for each kind of computer. The one place that explains, and folded: most
                   people have the code before them. It hangs from the column, so opening it moves nothing. */}
               <div {...stylex.props(styles.remoteGuide)}>
-                <button
-                  type="button"
-                  aria-expanded={cliOpen}
-                  aria-controls="ob-remote-cli"
-                  {...stylex.props(styles.devFoldToggle)}
-                  onClick={() => setCliOpen((open) => !open)}
-                >
+                <TextButton size="md" open={cliOpen} aria-controls="ob-remote-cli" xstyle={styles.remoteToggle} onClick={() => setCliOpen((open) => !open)}>
                   {t("onboarding.remoteCliTitle")}
-                  <FoldChevron open={cliOpen} xstyle={styles.devFoldChevron} />
-                </button>
+                </TextButton>
                 <div {...stylex.props(shellStyles.hang)}>
                   <Fold id="ob-remote-cli" open={cliOpen} xstyle={styles.fold}>
                     <dl {...stylex.props(styles.remoteGuideRows)}>

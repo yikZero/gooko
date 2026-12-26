@@ -1,7 +1,7 @@
-// Shared look of text fields, text areas, selects and number inputs (docs/design-system.md §8): 28 · 32 · 36 high,
-// a hairline shadow at rest, a firmer one on hover, a 1px ring when focused, an amber one when invalid.
+// Shared look of text fields, text areas, selects and number inputs (docs/design-system.md §8): as high as
+// buttons (24 · 28 · 32), a hairline shadow at rest, a firmer one on hover, a 1px ring when focused, an amber one when invalid.
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, controlHeight, focusRing, fontSize, layout, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const nudge = stylex.keyframes({ "30%": { transform: "translateX(-3px)" }, "65%": { transform: "translateX(2px)" } });
 const rise = stylex.keyframes({ from: { opacity: 0, transform: "translateY(-3px)" } });
@@ -13,14 +13,14 @@ export const fieldStyles = stylex.create({
     gap: 6,
     minWidth: 0,
     fontFamily: typography.sans,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   disabled: { opacity: 0.55 },
   head: { display: "flex", alignItems: "baseline", gap: 6, minWidth: 0 },
   label: { minWidth: 0, fontWeight: 500, color: colors.ink, overflowWrap: "anywhere" },
-  optional: { flex: "none", fontSize: 12, lineHeight: "16px", color: colors.muted },
+  optional: { flex: "none", fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   box: {
     display: "flex",
     alignItems: "center",
@@ -31,17 +31,17 @@ export const fieldStyles = stylex.create({
     boxShadow: { default: shadows.control, ":hover": shadows.controlHover, ":focus-within": shadows.fieldFocus },
     cursor: "text",
     transitionProperty: "background-color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   boxInvalid: {
     boxShadow: { default: shadows.fieldInvalid, ":focus-within": shadows.fieldInvalidFocus },
     animationName: { default: nudge, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: "320ms",
+    animationDuration: motion.slow,
     animationTimingFunction: layout.ease,
   },
   boxQuiet: {
     backgroundColor: `color-mix(in srgb, ${colors.strong} 2.5%, transparent)`,
-    boxShadow: `0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairline,
     cursor: "default",
   },
   input: {
@@ -65,29 +65,29 @@ export const fieldStyles = stylex.create({
     flex: 1,
     minWidth: 0,
     margin: 0,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     overflowWrap: "anywhere",
   },
   messageText: {
     display: "block",
     animationName: { default: rise, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: "260ms",
+    animationDuration: motion.panel,
     animationTimingFunction: layout.ease,
   },
   messageError: { color: colors.ink },
   count: {
     flex: "none",
     marginLeft: "auto",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontVariantNumeric: "tabular-nums",
     color: colors.muted,
   },
   countFull: { color: colors.ink },
   countOver: { color: colors.warn },
-  // A small button inside the field (clear, show the password, copy).
+  // A small button inside the field (clear, show the password, copy); `actionSm` in the smallest one.
   action: {
     position: "relative",
     display: "grid",
@@ -98,16 +98,17 @@ export const fieldStyles = stylex.create({
     margin: 0,
     padding: 0,
     borderWidth: 0,
-    borderRadius: 5,
+    borderRadius: radii.xs,
     backgroundColor: { default: "transparent", ":hover:not(:disabled)": colors.wash },
     color: { default: colors.muted, ":hover:not(:disabled)": colors.ink },
     opacity: { default: null, ":disabled": 0.4 },
-    outline: { default: null, ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
+  actionSm: { width: 20, height: 20 },
   actionDone: { color: colors.ok },
+  // Read out, not seen.
   sr: {
     position: "absolute",
     width: 1,
@@ -133,8 +134,6 @@ export const fieldTrigger = stylex.create({
     textAlign: "start",
     // Not the field's text cursor: a button, so the cursor layer (arrow, or the hand when it is on) decides.
     cursor: null,
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   open: { boxShadow: { default: shadows.fieldFocus, ":hover": shadows.fieldFocus } },
   value: { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
@@ -142,16 +141,16 @@ export const fieldTrigger = stylex.create({
   placeholder: { color: colors.muted },
 });
 
-/** Height, padding, text size and corner by size. */
+/** Height, padding and text by size, the same as a button's. */
 export const fieldSizes = stylex.create({
-  sm: { height: 28, paddingInlineStart: 8, paddingInlineEnd: 8, borderRadius: 6, fontSize: 13 },
-  md: { height: 32, paddingInlineStart: 10, paddingInlineEnd: 10, borderRadius: 7, fontSize: 13 },
-  lg: { height: 36, paddingInlineStart: 12, paddingInlineEnd: 12, borderRadius: 8, fontSize: 14 },
+  sm: { height: controlHeight.sm, paddingInlineStart: 8, paddingInlineEnd: 8, borderRadius: 6, fontSize: fontSize.small, lineHeight: lineHeight.small },
+  md: { height: controlHeight.md, paddingInlineStart: 10, paddingInlineEnd: 10, borderRadius: 6, fontSize: fontSize.body, lineHeight: lineHeight.body },
+  lg: { height: controlHeight.lg, paddingInlineStart: 12, paddingInlineEnd: 12, borderRadius: 6, fontSize: fontSize.body, lineHeight: lineHeight.body },
 });
 
 /** With buttons at the end, they sit closer to the edge. */
 export const fieldEndWithAction = stylex.create({
   sm: { paddingInlineEnd: 4 },
-  md: { paddingInlineEnd: 6 },
-  lg: { paddingInlineEnd: 8 },
+  md: { paddingInlineEnd: 4 },
+  lg: { paddingInlineEnd: 6 },
 });

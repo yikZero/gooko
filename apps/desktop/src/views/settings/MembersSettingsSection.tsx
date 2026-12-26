@@ -130,7 +130,6 @@ export function MembersSettingsSection({ client }: { client: GookoClient }) {
       }}
     >
       <TextField
-        size="sm"
         xstyle={[settingsStyles.field, settingsStyles.fieldGrow]}
         aria-label={t("members.name")}
         placeholder={t("members.namePlaceholder")}

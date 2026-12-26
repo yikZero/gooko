@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollArea } from "@/components/ui/ScrollArea";
@@ -319,7 +320,7 @@ export const SessionChangesTab = memo(function SessionChangesTab({
               </Button>
             </div>
           )}
-          <div {...stylex.props(sessionStyles.diffTreeBox)}>
+          <Card xstyle={sessionStyles.diffTreeBox}>
             <ScrollArea maxHeight={216} fade aria-label={t("session.tabChanges")}>
               <FileTree
                 aria-label={t("session.tabChanges")}
@@ -333,7 +334,7 @@ export const SessionChangesTab = memo(function SessionChangesTab({
                 }}
               />
             </ScrollArea>
-          </div>
+          </Card>
           {selectedFile && (
             <div {...stylex.props(sessionStyles.diffSection)}>
               <div {...stylex.props(rowHoverMarker, sessionStyles.diffSectionHead)}>

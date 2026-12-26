@@ -34,7 +34,7 @@ export function registerWindowIpc({
     "gooko:theme": (event, mode) => {
       if (!trusted(event) || (mode !== "system" && mode !== "light" && mode !== "dark")) return;
       nativeTheme.themeSource = mode;
-      window()?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f8");
+      window()?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#0e0e10" : "#f8f8f9");
       onTheme(mode);
     },
     "gooko:language": (event, value) => {

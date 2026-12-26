@@ -3,7 +3,7 @@ import { type ComponentPropsWithRef, type ReactNode, useId, useState } from "rea
 import { useRegionLocale } from "@/i18n";
 import { Icon } from "@/icon";
 import { IconExpand45, IconMinimize45 } from "@/icons/central";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { fieldStyles } from "./field.styles.ts";
 import { withClass, type XStyle } from "./sx.ts";
@@ -29,7 +29,7 @@ export type TextAreaProps = Omit<ComponentPropsWithRef<"textarea">, "rows"> & {
 };
 
 const shows = (v: ReactNode) => v != null && typeof v !== "boolean" && v !== "";
-/** The text's padding above and below (styles.input). */
+/** The text's padding above and below (styles.input); one line is then a little higher than a field. */
 const PAD = 7;
 
 export function TextArea({
@@ -176,8 +176,8 @@ const styles = stylex.create({
     paddingBlock: PAD,
     paddingInline: 10,
     borderRadius: "inherit",
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     overflowWrap: "anywhere",
     resize: "none",
     overflowY: "auto",
@@ -185,6 +185,7 @@ const styles = stylex.create({
     color: colors.ink,
   },
   // The corner button keeps clear of the text.
+  // 4 at the edge, the button, 6 before it.
   inputExpandable: { paddingInlineEnd: 36 },
   expand: { position: "absolute", top: 4, insetInlineEnd: 4, width: 26, height: 26 },
 });

@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Card, CardRow } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -14,7 +15,7 @@ import { Loading, Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { IconDotGrid1x3Horizontal, IconPencil, IconPlay, IconTrashCan } from "@/icons/central";
-import { colors, radii, shadows } from "@/theme/tokens.stylex";
+import { colors } from "@/theme/tokens.stylex";
 import type { GookoClient, ScheduleInfo, ScheduleRunInfo, ScheduleRunStatus } from "../../client.ts";
 import { Markdown } from "../../components/Markdown.tsx";
 import { language } from "../../i18n.ts";
@@ -225,23 +226,27 @@ export function RoutineDetail({
               {tab === "prompt" ? (
                 <>
                   <p {...stylex.props(styles.meta)}>{meta}</p>
-                  <div dir="auto" {...stylex.props(!scriptOnly && styles.prompt)}>
-                    {promptContent}
-                  </div>
+                  {scriptOnly ? (
+                    promptContent
+                  ) : (
+                    <Card quiet dir="auto" xstyle={styles.prompt}>
+                      {promptContent}
+                    </Card>
+                  )}
                 </>
               ) : history.length > 0 ? (
-                <ul {...stylex.props(styles.list)}>
+                <Card as="ul" flush>
                   {history.map((run) => (
-                    <li key={run.key} {...stylex.props(styles.item)}>
+                    <CardRow as="li" flush key={run.key}>
                       <RunLine run={run} label={outcome(run.outcome)}>
                         <span dir="auto" {...stylex.props(styles.summary)}>
                           {run.summary || outcome(run.outcome)}
                         </span>
                         <span {...stylex.props(styles.faint)}>{[when(run.at, now), run.duration, run.note].filter(Boolean).join(" · ")}</span>
                       </RunLine>
-                    </li>
+                    </CardRow>
                   ))}
-                </ul>
+                </Card>
               ) : runsLoading ? (
                 <Loading label={t("chat.loading")} xstyle={styles.loading}>
                   <Skeleton width="80%" line />
@@ -269,11 +274,10 @@ function RunLine({ run, label, children }: { run: RunEntry; label: string; child
       </Badge>
     </>
   );
-  if (!run.onOpen) return <div {...stylex.props(styles.run)}>{inner}</div>;
   return (
-    <button type="button" title={t("routines.openRun")} onClick={run.onOpen} {...stylex.props(styles.run, styles.runButton)}>
+    <CardRow title={run.onOpen && t("routines.openRun")} onClick={run.onOpen}>
       {inner}
-    </button>
+    </CardRow>
   );
 }
 
@@ -306,52 +310,9 @@ const styles = stylex.create({
   scroll: { flex: 1, minHeight: 0 },
   inner: { paddingTop: 16, paddingBottom: 20, paddingInline: 20 },
   meta: { margin: 0, marginBottom: 12, color: colors.muted, fontSize: 12, lineHeight: "16px" },
-  prompt: { paddingBlock: 12, paddingInline: 12, borderRadius: radii.md, backgroundColor: colors.tray, color: colors.ink },
+  prompt: { padding: 12 },
   loading: { display: "flex", flexDirection: "column", gap: 12 },
   empty: { paddingBlock: 48 },
-  list: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr)",
-    margin: 0,
-    padding: 0,
-    listStyle: "none",
-    borderRadius: radii.md,
-    backgroundColor: colors.card,
-    boxShadow: shadows.card,
-    overflow: "clip",
-  },
-  item: {
-    position: "relative",
-    "::before": {
-      content: { default: '""', ":first-child": "none" },
-      position: "absolute",
-      top: 0,
-      insetInline: 12,
-      borderTopWidth: 0.5,
-      borderTopStyle: "solid",
-      borderTopColor: colors.lineStrong,
-      pointerEvents: "none",
-    },
-  },
-  run: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    width: "100%",
-    paddingBlock: 10,
-    paddingInline: 12,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    color: "inherit",
-    font: "inherit",
-    textAlign: "start",
-    outlineOffset: -2,
-  },
-  runButton: {
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    transitionProperty: "background-color",
-    transitionDuration: "120ms",
-  },
   runText: { display: "grid", flex: 1, minWidth: 0 },
   summary: { overflow: "hidden", color: colors.ink, fontSize: 13, lineHeight: "20px", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   faint: { color: colors.muted, fontSize: 12, lineHeight: "16px", fontVariantNumeric: "tabular-nums" },

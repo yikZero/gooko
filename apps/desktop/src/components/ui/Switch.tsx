@@ -1,7 +1,7 @@
 import { Switch as Base } from "@base-ui/react/switch";
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useId } from "react";
-import { colors, layout, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows } from "@/theme/tokens.stylex";
 import { sx, type XStyle } from "./sx.ts";
 
 export type SwitchProps = {
@@ -68,8 +68,8 @@ const styles = stylex.create({
     alignItems: "flex-start",
     gap: 10,
     minWidth: 0,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.ink,
   },
   rowEnd: { flexDirection: "row-reverse", justifyContent: "space-between", gap: 16 },
@@ -81,16 +81,14 @@ const styles = stylex.create({
     flex: "none",
     width: 32,
     height: 20,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: {
       default: colors.switchOff,
       ":hover": colors.switchOffHover,
       [stylex.when.ancestor(":hover")]: colors.switchOffHover,
     },
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
     transitionProperty: "background-color",
-    transitionDuration: "200ms",
+    transitionDuration: motion.base,
     // A press a little beside it counts too: 24 px high at least.
     "::after": { content: '""', position: "absolute", inset: -4 },
   },
@@ -108,11 +106,11 @@ const styles = stylex.create({
     left: 2,
     width: 16,
     height: 16,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: colors.knob,
     boxShadow: shadows.thumb,
     transitionProperty: "transform, background-color",
-    transitionDuration: "260ms, 200ms",
+    transitionDuration: `${motion.panel}, ${motion.base}`,
     transitionTimingFunction: `${layout.ease}, ease`,
   },
   thumbSm: { width: 12, height: 12 },
@@ -121,5 +119,5 @@ const styles = stylex.create({
   thumbOnSm: { transform: "translateX(10px)", backgroundColor: colors.onButton },
   text: { display: "grid", flex: 1, minWidth: 0 },
   label: { overflowWrap: "anywhere" },
-  desc: { fontSize: 12, lineHeight: "16px", color: colors.muted, overflowWrap: "anywhere" },
+  desc: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted, overflowWrap: "anywhere" },
 });

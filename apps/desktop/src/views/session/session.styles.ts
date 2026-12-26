@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, radii, typography } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -191,11 +191,6 @@ export const sessionStyles = stylex.create({
     "--gooko-card-muted": colors.text,
     padding: 12,
     gap: 10,
-  },
-  branchCardKv: {
-    padding: 0,
-    gap: 0,
-    overflow: "hidden",
   },
   branchCardCommits: {
     paddingBlock: 8,
@@ -417,20 +412,12 @@ export const sessionStyles = stylex.create({
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
+  // Closer than the rows of a list: a name and its value, as high with a small button in it as without.
   inspectorRow: {
-    display: "flex",
-    alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    paddingBlock: 7,
-    paddingInline: 12,
-    minHeight: 34,
-    fontSize: 13,
-  },
-  inspectorRowBorder: {
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
+    paddingBlock: 6,
+    minHeight: 36,
   },
   inspectorRowTop: {
     alignItems: "flex-start",
@@ -518,24 +505,9 @@ export const sessionStyles = stylex.create({
     color: colors.warn,
   },
   inspectorDisclosure: {
-    width: "100%",
-    borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.hover,
-    },
-    paddingBlock: 9,
-    paddingInline: 12,
-    display: "flex",
-    alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    color: colors.ink,
-    fontSize: 13,
     fontWeight: 500,
-    transitionProperty: "background-color",
-    transitionDuration: "120ms",
-    transitionTimingFunction: "ease",
   },
   inspectorDisclosureTitle: {
     "--gooko-icon-stroke": 1.75,
@@ -611,12 +583,7 @@ export const sessionStyles = stylex.create({
     minWidth: 0,
     overflowWrap: "anywhere",
   },
-  diffTreeBox: {
-    borderRadius: radii.md,
-    backgroundColor: colors.card,
-    boxShadow: shadows.card,
-    padding: 4,
-  },
+  diffTreeBox: { gap: 0, padding: 4 },
   diffTreeStatus: {
     display: "inline-flex",
     alignItems: "center",

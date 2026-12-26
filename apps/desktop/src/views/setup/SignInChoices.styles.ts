@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 const appear = stylex.keyframes({ from: { opacity: 0 } });
@@ -43,7 +43,7 @@ export const signInStyles = stylex.create({
     backgroundColor: { default: "transparent", ":hover:not(:disabled)": colors.trayHover, ":active:not(:disabled)": colors.select },
     color: colors.strong,
     textAlign: "start",
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
@@ -84,7 +84,7 @@ export const signInStyles = stylex.create({
     fontSize: 13,
     color: colors.ink,
     textAlign: "start",
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
     transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
@@ -96,5 +96,4 @@ export const signInStyles = stylex.create({
   foot: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   // As tall as the row, its button and the way out from the start: they come a moment later, and the page is centered.
   pane: { minHeight: 144 },
-  toggle: { gap: 4, fontSize: 13, lineHeight: "20px" },
 });

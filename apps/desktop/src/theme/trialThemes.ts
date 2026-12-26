@@ -1,53 +1,24 @@
-// Themes to try on the design system's page (design-system.html), not in the app yet. They show how little one has to
-// say: the tone, the grounds, the accent, the button and the bubble; every other color follows (styles/tokens.css).
+// Themes to try on the design system's page (design-system.html), not in the app yet. Each is a few choices; the colors
+// are worked out in palette.ts, and every other color follows from those (styles/tokens.css). Blue is never an accent
+// (it says "link"), nor is a red near `danger`: docs/design-system.md §3.
+import { paletteOf, type Shades, type ThemeChoice } from "./palette.ts";
 
 export interface TrialTheme {
   readonly name: string;
-  /** Without the `--gooko-` prefix. */
-  readonly values: Readonly<Record<string, string>>;
+  readonly light: Shades;
+  readonly dark: Shades;
 }
 
-const theme = (name: string, values: Readonly<Record<string, readonly [light: string, dark: string]>>): TrialTheme => ({
-  name,
-  values: Object.fromEntries(Object.entries(values).map(([key, [light, dark]]) => [key, `light-dark(${light}, ${dark})`])),
-});
+const theme = (name: string, choice: ThemeChoice): TrialTheme => ({ name, ...paletteOf(choice) });
 
 export const TRIAL_THEMES: readonly TrialTheme[] = [
-  { name: "Ink", values: {} },
-  theme("Paper", {
-    tone: ["#2b1d0e", "#fff3e0"],
-    page: ["#f6f1e8", "#14110d"],
-    panel: ["#fffdf8", "#1a1713"],
-    card: ["#fffefb", "#221e19"],
-    tray: ["#f5efe4", "#25211b"],
-    "tray-hover": ["#eee6d8", "#2d2821"],
-    "composer-tray": ["#f5efe4", "#29241e"],
-    "composer-card": ["#fffefb", "#221e19"],
-    raised: ["#fffefb", "#37312a"],
-    popover: ["#fffefb", "#28231d"],
-    "code-bg": ["#fbf7ef", "#221e19"],
-    accent: ["#b0532a", "#f0a37c"],
-    button: ["#3a2917", "#f3e7d5"],
-    "on-button": ["#fffaf2", "#1a1713"],
-    bubble: ["#3a2917", "#3a3128"],
-    "bubble-hover": ["#4a3722", "#453a30"],
-  }),
-  theme("Slate", {
-    tone: ["#0b1a2e", "#eaf2ff"],
-    page: ["#f1f4f9", "#0b0f15"],
-    panel: ["#fcfdff", "#11161e"],
-    card: ["#ffffff", "#181f29"],
-    tray: ["#eff3f9", "#1a212c"],
-    "tray-hover": ["#e5ebf4", "#212a37"],
-    "composer-tray": ["#eff3f9", "#1e2632"],
-    "composer-card": ["#ffffff", "#181f29"],
-    raised: ["#ffffff", "#2a3443"],
-    popover: ["#ffffff", "#1d2530"],
-    "code-bg": ["#f8fafd", "#181f29"],
-    accent: ["#2f5fd0", "#8fb4ff"],
-    button: ["#1c3f94", "#dce8ff"],
-    "on-button": ["#ffffff", "#0d1728"],
-    bubble: ["#1c3f94", "#25364f"],
-    "bubble-hover": ["#254da9", "#2e425f"],
-  }),
+  // The app as it is: styles/tokens.css.
+  { name: "Ink", light: {}, dark: {} },
+  theme("Paper", { hue: 78, tint: 0.0045, accentHue: 62, accentChroma: 0.12, colored: false, panel: "tinted" }),
+  theme("Slate", { hue: 255, tint: 0.006, accentHue: 255, accentChroma: 0, colored: false, panel: "white" }),
+  theme("Sakura", { hue: 355, tint: 0.01, accentHue: 0, accentChroma: 0.2, colored: true, panel: "white" }),
 ];
+
+/** What a theme sets, by name without the `--gooko-` prefix. */
+export const themeValues = ({ light, dark }: TrialTheme): Shades =>
+  Object.fromEntries(Object.entries(light).map(([token, value]) => [token, `light-dark(${value}, ${dark[token]})`]));

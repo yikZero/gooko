@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ComponentPropsWithRef, useState } from "react";
 import { IconUser } from "@/icons/central";
 import { avatarTint } from "@/theme/avatarTint";
-import { colors, typography } from "@/theme/tokens.stylex";
+import { colors, motion, typography } from "@/theme/tokens.stylex";
 import { withClass, type XStyle } from "./sx.ts";
 
 /** Side in px (20, 24, 32 and 40 are the usual ones). */
@@ -118,7 +118,7 @@ const styles = stylex.create({
     objectFit: "cover",
     opacity: 0,
     transitionProperty: "opacity",
-    transitionDuration: "180ms",
+    transitionDuration: motion.base,
   },
   imgReady: { opacity: 1 },
 });

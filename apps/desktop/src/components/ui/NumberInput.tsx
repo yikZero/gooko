@@ -5,10 +5,11 @@ import { Icon } from "@/icon";
 import { IconMinusMedium, IconPlusMedium } from "@/icons/central";
 import { colors } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
+import type { FieldControlProps } from "./Field.tsx";
 import { fieldEndWithAction, fieldSizes, fieldStyles } from "./field.styles.ts";
 import { sx, type XStyle } from "./sx.ts";
 
-export type NumberInputProps = {
+export type NumberInputProps = FieldControlProps & {
   value: number | null;
   onValueChange: (value: number | null) => void;
   min?: number;
@@ -49,13 +50,19 @@ export function NumberInput({ value, onValueChange, min, max, step = 1, unit, si
           input.current?.focus();
         }}
       >
-        <NumberField.Input ref={input} aria-label={rest["aria-label"]} className={sx(fieldStyles.input, styles.input)} />
+        <NumberField.Input ref={input} {...rest} className={sx(fieldStyles.input, styles.input)} />
         {unit != null && <span {...stylex.props(styles.unit)}>{unit}</span>}
         <span {...stylex.props(styles.steps)}>
-          <NumberField.Decrement aria-label={labels.decrease} className={sx(fieldStyles.action, disabled && styles.stepAsField)}>
+          <NumberField.Decrement
+            aria-label={labels.decrease}
+            className={sx(fieldStyles.action, size === "sm" && fieldStyles.actionSm, disabled && styles.stepAsField)}
+          >
             <Icon icon={IconMinusMedium} />
           </NumberField.Decrement>
-          <NumberField.Increment aria-label={labels.increase} className={sx(fieldStyles.action, disabled && styles.stepAsField)}>
+          <NumberField.Increment
+            aria-label={labels.increase}
+            className={sx(fieldStyles.action, size === "sm" && fieldStyles.actionSm, disabled && styles.stepAsField)}
+          >
             <Icon icon={IconPlusMedium} />
           </NumberField.Increment>
         </span>

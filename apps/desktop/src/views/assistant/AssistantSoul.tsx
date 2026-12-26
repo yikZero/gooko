@@ -2,6 +2,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TextArea } from "@/components/ui/TextArea";
 import type { GookoClient } from "../../client.ts";
@@ -75,13 +76,13 @@ export function AssistantSoul({
   );
   if (!shown) return <EmptyState bare title={t("assistants.soulEmpty")} text={t("assistants.soulPlaceholder")} xstyle={styles.empty} action={edit} />;
   return (
-    <div {...stylex.props(stylex.defaultMarker(), styles.card, styles.readOnly)}>
+    <Card quiet flush xstyle={[stylex.defaultMarker(), styles.outset]}>
       <div {...stylex.props(styles.edit)}>{edit}</div>
       <div dir="auto" className={`gooko-panel-prose ${stylex.props(styles.prose).className}`}>
         <Markdown client={client} document>
           {shown}
         </Markdown>
       </div>
-    </div>
+    </Card>
   );
 }

@@ -5,12 +5,13 @@ import { StatusText } from "@/components/StatusText";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CardRow } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { DateField } from "@/components/ui/DateField";
 import { AlertDialog, Dialog } from "@/components/ui/Dialog";
 import { Dot } from "@/components/ui/Dot";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Field } from "@/components/ui/Field";
 import { IconButton } from "@/components/ui/IconButton";
 import { Kbd } from "@/components/ui/Kbd";
 import { DropdownMenu } from "@/components/ui/Menu";
@@ -23,6 +24,7 @@ import { Slider } from "@/components/ui/Slider";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { TextArea } from "@/components/ui/TextArea";
+import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { toast } from "@/components/ui/Toaster";
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
@@ -71,6 +73,7 @@ function Heights() {
 }
 
 function Buttons() {
+  const [open, setOpen] = useState(false);
   return (
     <div {...stylex.props(styles.stack)}>
       {(["primary", "secondary", "ghost", "destructive"] as const).map((variant) => (
@@ -93,6 +96,13 @@ function Buttons() {
         <IconButton icon={IconPencil} label="Edit" disabled />
         <IconButton size="sm" icon={IconPencil} label="Edit" />
       </Line>
+      <Line name="words only">
+        <TextButton>Show all</TextButton>
+        <TextButton size="md" open={open} onClick={() => setOpen(!open)}>
+          Other ways
+        </TextButton>
+        <TextButton disabled>Not yet</TextButton>
+      </Line>
     </div>
   );
 }
@@ -101,11 +111,15 @@ function Fields() {
   const [name, setName] = useState("Ada");
   const [day, setDay] = useState("2026-12-27");
   const [note, setNote] = useState("");
+  const [place, setPlace] = useState("here");
   return (
     <div {...stylex.props(styles.columns)}>
       <TextField label="Name" hint="Shown to everyone here" value={name} onChange={(event) => setName(event.target.value)} clearable />
       <TextField label="Address" error="This address is taken" defaultValue="acme/app" />
       <TextField label="Token" optional placeholder="Paste it here" />
+      <Field label="Computer" hint="Where its tasks run">
+        {(control) => <Select {...control} options={PLACES} value={place} onChange={setPlace} />}
+      </Field>
       <DateField value={day} onChange={setDay} aria-label="Day" />
       <TextArea label="Note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="What should it do?" />
       <TextField label="Not yours to change" value="Owner" disabled readOnly />
@@ -210,6 +224,22 @@ function Cards() {
       <Card selected>
         <CardHeader title="Selected" description="What the page beside it is about" />
       </Card>
+      <Card flush>
+        <CardRow onClick={() => {}}>Release rules</CardRow>
+        <CardRow onClick={() => {}}>People</CardRow>
+        <CardRow>Only read</CardRow>
+      </Card>
+      <Card flush>
+        <CardRow roomy>
+          <span {...stylex.props(styles.grow)}>Quiet hours</span>
+          <Switch defaultChecked aria-label="Quiet hours" />
+        </CardRow>
+        <CardRow roomy>
+          <span {...stylex.props(styles.grow)}>Sounds</span>
+          <Switch aria-label="Sounds" />
+        </CardRow>
+      </Card>
+      <Card quiet>Calm and short. Says what is stuck first.</Card>
       <EmptyState title="Nothing here yet" text="What it finds will be listed here." action={<Button variant="secondary">Look again</Button>} />
     </div>
   );
@@ -233,7 +263,7 @@ function Floating() {
         ]}
       />
       <Tooltip content="Opens beside the chat" shortcut="⌘\">
-        <Button variant="secondary">Tooltip</Button>
+        <Button variant="secondary">Tooltip: rest on it</Button>
       </Tooltip>
       <Button variant="secondary" onClick={() => setDialog(true)}>
         Dialog
@@ -270,6 +300,7 @@ export const CONTROL_SECTIONS: readonly Section[] = [
 
 const styles = stylex.create({
   stack: { display: "grid", gap: 16 },
+  grow: { flex: 1, minWidth: 0 },
   line: { display: "flex", alignItems: "center", gap: 16, minWidth: 0 },
   name: { flexShrink: 0, width: 88, fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   row: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, minWidth: 0 },

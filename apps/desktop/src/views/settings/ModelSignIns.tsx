@@ -259,13 +259,13 @@ const embeddedStyles = stylex.create({
     gap: 12,
     minHeight: 54,
     paddingBlock: 10,
-    paddingInline: 14,
+    paddingInline: 16,
   },
   footerRow: {
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     paddingBlock: 10,
-    paddingInline: 14,
+    paddingInline: 16,
   },
 });

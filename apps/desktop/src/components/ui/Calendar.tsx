@@ -5,7 +5,7 @@ import { addDays, addMonths, dayOf, monthWeeks, parseDay } from "@/days";
 import { useRegionLocale } from "@/i18n";
 import { Icon } from "@/icon";
 import { IconChevronDownMedium, IconChevronLeftMedium, IconChevronRightMedium } from "@/icons/central";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { IconButton } from "./IconButton.tsx";
 
@@ -184,7 +184,17 @@ const ENABLED_HOVER = ":hover:not(:disabled)";
 
 const styles = stylex.create({
   // As tall as five weeks, so what is under it moves only for the few months that touch six.
-  root: { display: "flex", flexDirection: "column", gap: 4, minWidth: 232, minHeight: 211, fontSize: 13, color: colors.ink, userSelect: "none" },
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 4,
+    minWidth: 232,
+    minHeight: 211,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    color: colors.ink,
+    userSelect: "none",
+  },
   head: { display: "flex", flex: "none", alignItems: "center", gap: 2 },
   title: {
     display: "inline-flex",
@@ -214,7 +224,7 @@ const styles = stylex.create({
   chevronOpen: { transform: "rotate(180deg)" },
   row: { display: "grid", gridTemplateColumns: "repeat(7, 1fr)", justifyItems: "center", height: 31 },
   rowOfMonths: { gridTemplateColumns: "repeat(3, 1fr)", justifyItems: "stretch", height: 45 },
-  weekdays: { alignItems: "center", height: 22, fontSize: 11, color: colors.muted },
+  weekdays: { alignItems: "center", height: 22, fontSize: fontSize.caption, lineHeight: lineHeight.caption, color: colors.muted },
   pick: {
     width: 30,
     height: 30,

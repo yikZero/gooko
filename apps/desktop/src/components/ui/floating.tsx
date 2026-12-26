@@ -3,7 +3,7 @@
 // `zIndex.overlay` and stacks by DOM order (docs/design-system.md §7), so a menu opened inside a dialog is above it.
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { colors, layout, radii, shadows, zIndex } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows, zIndex } from "@/theme/tokens.stylex";
 
 type Transition = { transitionStatus?: "starting" | "ending" | "idle" | undefined; side?: string };
 
@@ -28,14 +28,14 @@ export const floatingStyles = stylex.create({
     backgroundColor: colors.popover,
     boxShadow: shadows.pop,
     color: colors.ink,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "start",
     outline: "none",
     WebkitAppRegion: "no-drag",
     transformOrigin: "var(--transform-origin)",
     transitionProperty: "opacity, transform",
-    transitionDuration: "160ms",
+    transitionDuration: motion.base,
     transitionTimingFunction: layout.ease,
   },
   // Entering and leaving: a little smaller and see-through, from where it is anchored. Never swallow clicks while closing.
@@ -46,7 +46,7 @@ export const floatingStyles = stylex.create({
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
     alignContent: "start",
-    gap: 1,
+    gap: 2,
     flex: "1 1 auto",
     minHeight: 0,
     overflowY: "auto",
@@ -58,7 +58,7 @@ export const floatingStyles = stylex.create({
     position: "relative",
     display: "flex",
     alignItems: "center",
-    gap: 9,
+    gap: 8,
     minWidth: 0,
     minHeight: 32,
     paddingBlock: 0,
@@ -76,17 +76,17 @@ export const floatingStyles = stylex.create({
   icon: { display: "grid", flex: "none", placeItems: "center", width: 16, height: 16, color: colors.text },
   iconDanger: { color: colors.danger },
   iconDisabled: { opacity: 0.5 },
-  label: { display: "grid", flex: 1, gap: 1, minWidth: 0 },
+  label: { display: "grid", flex: 1, gap: 2, minWidth: 0 },
   text: { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" },
   desc: {
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
-  trailing: { flex: "none", paddingInlineStart: 16, fontSize: 12, letterSpacing: "0.04em", color: colors.muted },
+  trailing: { flex: "none", paddingInlineStart: 16, fontSize: fontSize.small, lineHeight: lineHeight.small, letterSpacing: "0.04em", color: colors.muted },
   mark: { display: "grid", flex: "none", placeItems: "center", width: 16, height: 16, color: colors.ink },
   more: { display: "grid", flex: "none", placeItems: "center", width: 14, height: 14, color: colors.muted },
   title: {
@@ -95,8 +95,8 @@ export const floatingStyles = stylex.create({
     paddingTop: 6,
     paddingBottom: 4,
     paddingInline: 10,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
   },
@@ -112,7 +112,7 @@ export const floatingStyles = stylex.create({
     backgroundColor: colors.hover,
     pointerEvents: "none",
     transitionProperty: "transform, opacity, background-color",
-    transitionDuration: "180ms, 120ms, 120ms",
+    transitionDuration: `${motion.base}, ${motion.fast}, ${motion.fast}`,
     transitionTimingFunction: layout.ease,
   },
   glowDanger: { backgroundColor: colors.dangerSoft },
@@ -130,12 +130,12 @@ export const floatingStyles = stylex.create({
     backgroundColor: colors.tooltip,
     boxShadow: shadows.tooltip,
     color: colors.onTooltip,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     transformOrigin: "var(--transform-origin)",
     transitionProperty: "opacity, transform",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: layout.ease,
   },
 });
@@ -195,7 +195,7 @@ const tickStyles = stylex.create({
   path: {
     strokeDasharray: 1,
     animationName: { default: draw, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: "280ms",
+    animationDuration: motion.slow,
     animationDelay: "40ms",
     animationTimingFunction: layout.ease,
     animationFillMode: "both",

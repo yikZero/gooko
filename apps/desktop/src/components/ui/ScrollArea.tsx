@@ -1,7 +1,7 @@
 import { ScrollArea as Base } from "@base-ui/react/scroll-area";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode, Ref } from "react";
-import { colors, layout } from "@/theme/tokens.stylex";
+import { colors, focusRing, layout, motion, radii } from "@/theme/tokens.stylex";
 import { sx, type XStyle } from "./sx.ts";
 
 export type ScrollAreaProps = {
@@ -58,8 +58,8 @@ const styles = stylex.create({
     minHeight: 0,
     borderRadius: "inherit",
     overscrollBehavior: "contain",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outline: { default: "none", ":focus-visible": focusRing.line },
+    outlineOffset: focusRing.inside,
   },
   fadeY: { maskImage: FADE_Y },
   fadeX: { maskImage: FADE_X },
@@ -73,18 +73,18 @@ const styles = stylex.create({
     userSelect: "none",
     touchAction: "none",
     transitionProperty: "opacity",
-    transitionDuration: "280ms",
+    transitionDuration: motion.slow,
     transitionTimingFunction: layout.ease,
   },
   // Base UI sets the bar's insets inline and reads its padding for the thumb's travel, so the gap at the ends is padding.
   barY: { paddingBlock: 2, width: 10, justifyContent: "center" },
   barX: { paddingInline: 2, height: 10, alignItems: "center" },
-  barShown: { opacity: 1, pointerEvents: "auto", transitionDuration: "120ms" },
+  barShown: { opacity: 1, pointerEvents: "auto", transitionDuration: motion.fast },
   thumb: {
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: { default: colors.scrollThumb, ":hover": colors.scrollThumbHover, ":active": colors.scrollThumbHover },
     transitionProperty: "background-color",
-    transitionDuration: "150ms",
+    transitionDuration: motion.base,
   },
   thumbY: { width: 5, height: "var(--scroll-area-thumb-height)" },
   thumbX: { height: 5, width: "var(--scroll-area-thumb-width)" },

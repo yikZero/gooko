@@ -4,6 +4,8 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { cardLine } from "@/components/ui/card.styles";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -175,9 +177,9 @@ export function ProjectDialog({
             {selected.length > 1 && <span {...stylex.props(sharedStyles.note)}>{t("project.folderCount", { count: selected.length })}</span>}
           </div>
 
-          <div {...stylex.props(sharedStyles.sourceFoldersCard)}>
+          <Card flush>
             {selected.map((folder, index) => (
-              <div key={folder.path} {...stylex.props(sharedStyles.sourceFolderRow)}>
+              <div key={folder.path} {...stylex.props(sharedStyles.sourceFolderRow, cardLine.row)}>
                 <Icon icon={IconFolder1} className={stylex.props(sharedStyles.sourceFolderRowIcon).className} />
                 <span {...stylex.props(sharedStyles.sourceFolderRowInfo)}>
                   <span {...stylex.props(sharedStyles.sourceFolderRowName)} title={folder.path}>
@@ -199,11 +201,16 @@ export function ProjectDialog({
                 </span>
               </div>
             ))}
-            <button type="button" {...stylex.props(sharedStyles.sourceFolderAddRow)} aria-expanded={pickerOpen} onClick={() => setPickerOpen((v) => !v)}>
+            <button
+              type="button"
+              {...stylex.props(sharedStyles.sourceFolderAddRow, cardLine.row)}
+              aria-expanded={pickerOpen}
+              onClick={() => setPickerOpen((v) => !v)}
+            >
               <Icon icon={IconFolderAddRight} />
               <span>{t("project.addFolder")}</span>
             </button>
-          </div>
+          </Card>
         </div>
 
         {pickerOpen && (
@@ -241,7 +248,6 @@ export function ProjectDialog({
             </ScrollArea>
             <div {...stylex.props(sharedStyles.sourceFolderManual)}>
               <TextField
-                size="sm"
                 inputXstyle={sharedStyles.mono}
                 aria-label={t("project.path")}
                 spellCheck={false}

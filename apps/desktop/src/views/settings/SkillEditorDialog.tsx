@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { Field } from "@/components/ui/Field";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
@@ -11,7 +12,6 @@ import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { IconFolder1, IconTrashCan } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
 import type { GookoClient, ProjectInfo, SkillDetail, SkillScope } from "../../client.ts";
 import { shortHome } from "../../format.ts";
 import { useT } from "../../i18n.ts";
@@ -169,62 +169,53 @@ export function SkillEditorDialog({
 
         {!readOnly && (
           <div {...stylex.props(styles.row)}>
-            <div {...stylex.props(styles.field, styles.scope)}>
-              <span {...stylex.props(styles.label)}>{t("skills.scope")}</span>
-              <SegmentedControl<EditableScope>
-                variant="tray"
-                size="md"
-                fullWidth
-                aria-label={t("skills.scope")}
-                value={scope}
-                onChange={setScope}
-                options={[
-                  { value: "assistant" as const, label: t("skills.scopeAssistant") },
-                  { value: "project" as const, label: t("skills.scopeProject"), disabled: projects.length === 0 },
-                  { value: "shared" as const, label: t("skills.scopeShared") },
-                ].filter((o) => o.value !== "shared" || (!member && sharedScopeOffered(hasOthers, initialScope)))}
-              />
-              <small {...stylex.props(styles.hint)}>{t(SCOPE_HINT[scope])}</small>
-            </div>
+            <Field label={t("skills.scope")} hint={t(SCOPE_HINT[scope])} xstyle={styles.scope}>
+              {(control) => (
+                <SegmentedControl<EditableScope>
+                  {...control}
+                  variant="tray"
+                  size="md"
+                  fullWidth
+                  value={scope}
+                  onChange={setScope}
+                  options={[
+                    { value: "assistant" as const, label: t("skills.scopeAssistant") },
+                    { value: "project" as const, label: t("skills.scopeProject"), disabled: projects.length === 0 },
+                    { value: "shared" as const, label: t("skills.scopeShared") },
+                  ].filter((o) => o.value !== "shared" || (!member && sharedScopeOffered(hasOthers, initialScope)))}
+                />
+              )}
+            </Field>
             {scope === "project" && (
-              <div {...stylex.props(styles.field, styles.project)}>
-                <span {...stylex.props(styles.label)}>{t("skills.project")}</span>
-                <Select aria-label={t("skills.project")} value={project} options={projectOptions} onChange={setProject} />
-              </div>
+              <Field label={t("skills.project")} xstyle={styles.project}>
+                {(control) => <Select {...control} value={project} options={projectOptions} onChange={setProject} />}
+              </Field>
             )}
           </div>
         )}
 
-        <div {...stylex.props(styles.field)}>
-          <label {...stylex.props(styles.label)} htmlFor={`${id}-name`}>
-            {t("skills.name")}
-          </label>
-          <TextField
-            id={`${id}-name`}
-            data-autofocus={!readOnly ? "" : undefined}
-            inputXstyle={sharedStyles.mono}
-            value={name}
-            disabled={readOnly}
-            spellCheck={false}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="weekly-release-check"
-          />
-          {!readOnly && <small {...stylex.props(styles.hint)}>{t("skills.nameHint")}</small>}
-        </div>
+        <TextField
+          id={`${id}-name`}
+          label={t("skills.name")}
+          hint={!readOnly && t("skills.nameHint")}
+          data-autofocus={!readOnly ? "" : undefined}
+          inputXstyle={sharedStyles.mono}
+          value={name}
+          disabled={readOnly}
+          spellCheck={false}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="weekly-release-check"
+        />
 
-        <div {...stylex.props(styles.field)}>
-          <label {...stylex.props(styles.label)} htmlFor={`${id}-description`}>
-            {t("skills.description")}
-          </label>
-          <TextField
-            id={`${id}-description`}
-            value={description}
-            disabled={readOnly}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder={t("skills.descriptionPlaceholder")}
-          />
-          {!readOnly && <small {...stylex.props(styles.hint)}>{t("skills.descriptionHint")}</small>}
-        </div>
+        <TextField
+          id={`${id}-description`}
+          label={t("skills.description")}
+          hint={!readOnly && t("skills.descriptionHint")}
+          value={description}
+          disabled={readOnly}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder={t("skills.descriptionPlaceholder")}
+        />
 
         {!readOnly && (
           <div {...stylex.props(settingsStyles.capToggleRow)}>
@@ -239,22 +230,18 @@ export function SkillEditorDialog({
           </div>
         )}
 
-        <div {...stylex.props(styles.field)}>
-          <label {...stylex.props(styles.label)} htmlFor={`${id}-body`}>
-            {t("skills.body")}
-          </label>
-          <TextArea
-            id={`${id}-body`}
-            inputXstyle={sharedStyles.mono}
-            minRows={8}
-            maxRows={16}
-            value={body}
-            disabled={readOnly}
-            onChange={(e) => setBody(e.target.value)}
-            onSubmitShortcut={() => void save()}
-            placeholder={t("skills.bodyPlaceholder")}
-          />
-        </div>
+        <TextArea
+          id={`${id}-body`}
+          label={t("skills.body")}
+          inputXstyle={sharedStyles.mono}
+          minRows={8}
+          maxRows={16}
+          value={body}
+          disabled={readOnly}
+          onChange={(e) => setBody(e.target.value)}
+          onSubmitShortcut={() => void save()}
+          placeholder={t("skills.bodyPlaceholder")}
+        />
       </form>
     </Dialog>
   );
@@ -283,12 +270,6 @@ const styles = stylex.create({
     gap: 12,
     flexWrap: "wrap",
   },
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 5,
-    minWidth: 0,
-  },
   scope: {
     flexGrow: 1,
     flexShrink: 1,
@@ -297,15 +278,5 @@ const styles = stylex.create({
   project: {
     flex: 1,
     minWidth: 200,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.strong,
-  },
-  hint: {
-    fontSize: 12,
-    lineHeight: "17px",
-    color: colors.muted,
   },
 });

@@ -45,18 +45,7 @@ export const setupStyles = stylex.create({
   },
   /** A step's title and its controls, moving as one. */
   step: { display: "flex", flexDirection: "column", gap: 24 },
-  more: {
-    alignSelf: "flex-start",
-    padding: 0,
-    marginTop: -6,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontSize: 13,
-    color: { default: colors.muted, ":hover": colors.ink },
-    transitionProperty: "color",
-    transitionDuration: motion.fast,
-    transitionTimingFunction: layout.ease,
-  },
+  more: { alignSelf: "flex-start", marginTop: -6 },
   // The proxy found on this Mac, as a fact to agree with.
   found: {
     display: "flex",

@@ -7,7 +7,6 @@ import { Dialog } from "@/components/ui/Dialog";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors } from "@/theme/tokens.stylex";
 import type { AssistantColor } from "../../../../src/shared/assistant-color.ts";
 import type { AssistantInfo, GookoClient } from "../client.ts";
 import { type AvatarDraft, avatarForSave } from "../components/AvatarPicker.tsx";
@@ -96,36 +95,36 @@ export function AssistantDialog({ client, onClose, onCreated }: AssistantDialogP
             color={color}
             onColorChange={setColor}
           />
-          <div {...stylex.props(styles.formField, styles.formFieldGrow)}>
-            <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-name">
-              {t("assistants.name")}
-            </label>
-            <TextField id="asst-name" data-autofocus="" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("assistants.namePlaceholder")} />
-          </div>
-        </div>
-
-        <div {...stylex.props(styles.formField)}>
-          <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-desc">
-            {t("assistants.description")}
-          </label>
-          <TextField id="asst-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("assistants.descriptionPlaceholder")} />
-        </div>
-
-        <div {...stylex.props(styles.formField)}>
-          <label {...stylex.props(styles.fieldLabel)} htmlFor="asst-soul">
-            {t("assistants.soul")}
-          </label>
-          <TextArea
-            id="asst-soul"
-            minRows={6}
-            maxRows={14}
-            value={soul}
-            onChange={(e) => setSoul(e.target.value)}
-            onSubmitShortcut={() => void save()}
-            placeholder={t("assistants.soulPlaceholder")}
+          <TextField
+            id="asst-name"
+            label={t("assistants.name")}
+            xstyle={styles.formFieldGrow}
+            data-autofocus=""
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("assistants.namePlaceholder")}
           />
-          <small {...stylex.props(styles.fieldHint)}>{t("assistants.soulHint")}</small>
         </div>
+
+        <TextField
+          id="asst-desc"
+          label={t("assistants.description")}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder={t("assistants.descriptionPlaceholder")}
+        />
+
+        <TextArea
+          id="asst-soul"
+          label={t("assistants.soul")}
+          hint={t("assistants.soulHint")}
+          minRows={6}
+          maxRows={14}
+          value={soul}
+          onChange={(e) => setSoul(e.target.value)}
+          onSubmitShortcut={() => void save()}
+          placeholder={t("assistants.soulPlaceholder")}
+        />
       </form>
     </Dialog>
   );
@@ -138,24 +137,8 @@ const styles = stylex.create({
     gap: 14,
     flexWrap: "wrap",
   },
-  formField: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 5,
-    minWidth: 0,
-  },
   formFieldGrow: {
     flex: 1,
     minWidth: 200,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.strong,
-  },
-  fieldHint: {
-    fontSize: 12,
-    lineHeight: "17px",
-    color: colors.muted,
   },
 });

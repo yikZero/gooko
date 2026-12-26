@@ -254,7 +254,6 @@ export const McpServerCard = memo(function McpServerCard({
           {probe.tools.length > 8 && (
             <TextField
               xstyle={styles.toolSearch}
-              size="sm"
               aria-label={t("mcp.toolsSearch")}
               placeholder={t("mcp.toolsSearch")}
               prefix={<Icon icon={IconMagnifyingGlass} />}

@@ -7,11 +7,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { FoldChevron } from "@/components/ui/Fold";
 import { Tick } from "@/components/ui/floating";
 import { Loading, Skeleton } from "@/components/ui/Skeleton";
+import { TextButton } from "@/components/ui/TextButton";
 import { useCopyFeedback } from "@/components/ui/useCopyFeedback";
-import { colors, radii, typography } from "@/theme/tokens.stylex";
+import { colors, typography } from "@/theme/tokens.stylex";
 import { shortAddress, spacedCode } from "../../../../src/shared/pairing-text.ts";
 import { type GookoClient, useClient } from "../client.ts";
 import { useT } from "../i18n.ts";
@@ -225,9 +225,9 @@ export function PairDeviceDialog({
                   {expired ? t("devices.pairExpired") : t("devices.pairExpiresIn", { time: formatCountdown(remaining) })}
                 </StatusText>
                 {!expired && (
-                  <button type="button" {...stylex.props(styles.textButton)} disabled={loading} onClick={regenerate}>
+                  <TextButton size="md" xstyle={styles.renew} disabled={loading} onClick={regenerate}>
                     {t("devices.pairRegenerate")}
-                  </button>
+                  </TextButton>
                 )}
               </div>
               {/* Whom it is for is mostly somewhere else: the link is what can be sent. */}
@@ -236,16 +236,9 @@ export function PairDeviceDialog({
           </div>
 
           <div>
-            <button
-              type="button"
-              aria-expanded={otherOpen}
-              aria-controls={otherId}
-              {...stylex.props(styles.otherToggle)}
-              onClick={() => setOtherToggled(!otherOpen)}
-            >
+            <TextButton size="md" open={otherOpen} aria-controls={otherId} xstyle={styles.otherToggle} onClick={() => setOtherToggled(!otherOpen)}>
               {t("devices.pairOther")}
-              <FoldChevron open={otherOpen} xstyle={styles.chevron} />
-            </button>
+            </TextButton>
             {otherOpen && (
               <dl id={otherId} {...stylex.props(styles.facts)}>
                 <dt>{t("devices.pairAddresses")}</dt>
@@ -294,34 +287,16 @@ const styles = stylex.create({
   codeExpired: { color: colors.hint },
   under: { display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 4, fontVariantNumeric: "tabular-nums" },
   send: { marginTop: 8 },
-  textButton: {
+  renew: {
     // Easier to hit than the word is tall, without moving it.
     position: "relative",
     "::after": { content: '""', position: "absolute", insetBlock: -6, insetInline: -6 },
-    padding: 0,
-    borderWidth: 0,
-    borderRadius: radii.xs,
-    backgroundColor: "transparent",
-    font: "inherit",
-    // Quiet: it ends the code shown, and few need it before that runs out.
-    color: { default: colors.muted, ":hover:not(:disabled)": colors.ink },
-    opacity: { default: null, ":disabled": 0.5 },
   },
   qr: { position: "relative", display: "grid", flex: "none", placeItems: "center" },
   overQr: { position: "absolute" },
   paired: { display: "flex", alignItems: "center", gap: 6, margin: 0, color: colors.ink, overflowWrap: "anywhere" },
   pairedTick: { display: "grid", placeItems: "center", color: colors.ok },
-  otherToggle: {
-    display: "flex",
-    alignItems: "center",
-    gap: 2,
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    font: "inherit",
-    color: { default: colors.muted, ":hover": colors.ink },
-  },
-  chevron: { color: colors.hint },
+  otherToggle: { alignSelf: "flex-start" },
   facts: {
     display: "grid",
     gridTemplateColumns: "auto minmax(0, 1fr)",

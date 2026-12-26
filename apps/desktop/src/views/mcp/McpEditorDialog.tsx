@@ -5,13 +5,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ScopeToggle } from "@/components/ScopeToggle";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { Field } from "@/components/ui/Field";
 import { FoldChevron } from "@/components/ui/Fold";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, controlHeight, radii } from "@/theme/tokens.stylex";
 import type { GookoClient, McpExposure, McpRoleScope, McpServerConfig, McpTransport } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { errorText } from "../settings/queries.ts";
@@ -194,95 +195,85 @@ export function McpEditorDialog({
       >
         <McpLayerField client={client} value={layer} saved={savedLayer} onChange={setLayer} />
         <div {...stylex.props(styles.formGrid)}>
-          <div {...stylex.props(mcpStyles.formField)}>
-            <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-name">
-              {t("mcp.name")}
-            </label>
-            <TextField
-              id="mcp-name"
-              data-autofocus={fix?.field === "address" || fix?.field === "command" ? undefined : ""}
-              inputXstyle={sharedStyles.mono}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="linear"
-            />
-          </div>
-          <div {...stylex.props(mcpStyles.formField)}>
-            <span {...stylex.props(mcpStyles.fieldLabel)}>{t("mcp.transport")}</span>
-            <SegmentedControl<McpTransport>
-              variant="tray"
-              size="md"
-              aria-label={t("mcp.transport")}
-              value={transport}
-              onChange={setTransport}
-              options={[
-                { value: "http", label: t("mcp.transportHttp") },
-                { value: "stdio", label: t("mcp.transportStdio") },
-              ]}
-            />
-          </div>
+          <TextField
+            id="mcp-name"
+            label={t("mcp.name")}
+            data-autofocus={fix?.field === "address" || fix?.field === "command" ? undefined : ""}
+            inputXstyle={sharedStyles.mono}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="linear"
+          />
+          <Field label={t("mcp.transport")}>
+            {(control) => (
+              <SegmentedControl<McpTransport>
+                {...control}
+                variant="tray"
+                size="md"
+                value={transport}
+                onChange={setTransport}
+                options={[
+                  { value: "http", label: t("mcp.transportHttp") },
+                  { value: "stdio", label: t("mcp.transportStdio") },
+                ]}
+              />
+            )}
+          </Field>
         </div>
 
-        <div {...stylex.props(mcpStyles.formField)}>
-          <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-desc">
-            {t("mcp.description")}
-          </label>
-          <TextField id="mcp-desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("mcp.descriptionPlaceholder")} />
-          <small {...stylex.props(mcpStyles.fieldHint)}>{t("mcp.descriptionHint")}</small>
-        </div>
+        <TextField
+          id="mcp-desc"
+          label={t("mcp.description")}
+          hint={t("mcp.descriptionHint")}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder={t("mcp.descriptionPlaceholder")}
+        />
 
         {transport === "http" ? (
-          <div {...stylex.props(mcpStyles.formField)}>
-            <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-url">
-              URL
-            </label>
-            <TextField
-              id="mcp-url"
-              data-autofocus={fix?.field === "address" ? "" : undefined}
-              inputXstyle={sharedStyles.mono}
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://mcp.linear.app/mcp"
-            />
-          </div>
+          <TextField
+            id="mcp-url"
+            label="URL"
+            data-autofocus={fix?.field === "address" ? "" : undefined}
+            inputXstyle={sharedStyles.mono}
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://mcp.linear.app/mcp"
+          />
         ) : (
           <>
             <div {...stylex.props(mcpStyles.formRow)}>
-              <div {...stylex.props(mcpStyles.formField, mcpStyles.formFieldGrow)}>
-                <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-cmd">
-                  {t("mcp.command")}
-                </label>
-                <TextField
-                  id="mcp-cmd"
-                  data-autofocus={fix?.field === "command" ? "" : undefined}
-                  inputXstyle={sharedStyles.mono}
-                  value={command}
-                  onChange={(e) => setCommand(e.target.value)}
-                  placeholder="npx"
-                />
-              </div>
-              <div {...stylex.props(mcpStyles.formField, mcpStyles.formFieldGrow)}>
-                <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-cwd">
-                  {t("mcp.cwd")}
-                </label>
-                <TextField id="mcp-cwd" inputXstyle={sharedStyles.mono} value={cwd} onChange={(e) => setCwd(e.target.value)} placeholder="~/Code" />
-              </div>
-            </div>
-            <div {...stylex.props(mcpStyles.formField)}>
-              <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-args">
-                {t("mcp.args")}
-              </label>
-              <TextArea
-                id="mcp-args"
+              <TextField
+                id="mcp-cmd"
+                label={t("mcp.command")}
+                xstyle={mcpStyles.formFieldGrow}
+                data-autofocus={fix?.field === "command" ? "" : undefined}
                 inputXstyle={sharedStyles.mono}
-                minRows={3}
-                maxRows={6}
-                value={argsText}
-                onChange={(e) => setArgsText(e.target.value)}
-                onSubmitShortcut={() => void saveForm()}
-                placeholder={"-y\n@modelcontextprotocol/server-filesystem"}
+                value={command}
+                onChange={(e) => setCommand(e.target.value)}
+                placeholder="npx"
+              />
+              <TextField
+                id="mcp-cwd"
+                label={t("mcp.cwd")}
+                xstyle={mcpStyles.formFieldGrow}
+                inputXstyle={sharedStyles.mono}
+                value={cwd}
+                onChange={(e) => setCwd(e.target.value)}
+                placeholder="~/Code"
               />
             </div>
+            <TextArea
+              id="mcp-args"
+              label={t("mcp.args")}
+              inputXstyle={sharedStyles.mono}
+              minRows={3}
+              maxRows={6}
+              value={argsText}
+              onChange={(e) => setArgsText(e.target.value)}
+              onSubmitShortcut={() => void saveForm()}
+              placeholder={"-y\n@modelcontextprotocol/server-filesystem"}
+            />
           </>
         )}
 
@@ -305,61 +296,41 @@ export function McpEditorDialog({
             {oauthOpen && (
               <div {...stylex.props(styles.oauthBody)}>
                 <div {...stylex.props(styles.oauthGrid)}>
-                  <div {...stylex.props(mcpStyles.formField)}>
-                    <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-oauth-cid">
-                      {t("mcp.oauthClientId")}
-                    </label>
-                    <TextField
-                      id="mcp-oauth-cid"
-                      size="sm"
-                      inputXstyle={sharedStyles.mono}
-                      value={oauthClientId}
-                      onChange={(e) => setOauthClientId(e.target.value)}
-                      placeholder="1234567890.1234567890"
-                    />
-                  </div>
-                  <div {...stylex.props(mcpStyles.formField)}>
-                    <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-oauth-port">
-                      {t("mcp.oauthCallbackPort")}
-                    </label>
-                    <TextField
-                      id="mcp-oauth-port"
-                      size="sm"
-                      inputXstyle={sharedStyles.mono}
-                      value={oauthCallbackPort}
-                      onChange={(e) => setOauthCallbackPort(e.target.value)}
-                      placeholder="8765"
-                    />
-                  </div>
-                </div>
-                <div {...stylex.props(mcpStyles.formField)}>
-                  <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-oauth-secret">
-                    {t("mcp.oauthClientSecret")}
-                  </label>
                   <TextField
-                    id="mcp-oauth-secret"
-                    size="sm"
-                    type="password"
-                    autoComplete="off"
+                    id="mcp-oauth-cid"
+                    label={t("mcp.oauthClientId")}
                     inputXstyle={sharedStyles.mono}
-                    value={oauthSecret}
-                    onChange={(e) => setOauthSecret(e.target.value)}
-                    placeholder={oauth?.clientSecret ? t("mcp.valueReplaceHint") : ""}
+                    value={oauthClientId}
+                    onChange={(e) => setOauthClientId(e.target.value)}
+                    placeholder="1234567890.1234567890"
+                  />
+                  <TextField
+                    id="mcp-oauth-port"
+                    label={t("mcp.oauthCallbackPort")}
+                    inputXstyle={sharedStyles.mono}
+                    value={oauthCallbackPort}
+                    onChange={(e) => setOauthCallbackPort(e.target.value)}
+                    placeholder="8765"
                   />
                 </div>
-                <div {...stylex.props(mcpStyles.formField)}>
-                  <label {...stylex.props(mcpStyles.fieldLabel)} htmlFor="mcp-oauth-cb">
-                    {t("mcp.oauthCallbackUrl")}
-                  </label>
-                  <TextField
-                    id="mcp-oauth-cb"
-                    size="sm"
-                    inputXstyle={sharedStyles.mono}
-                    value={oauthCallbackUrl}
-                    onChange={(e) => setOauthCallbackUrl(e.target.value)}
-                    placeholder="http://localhost:8765/callback"
-                  />
-                </div>
+                <TextField
+                  id="mcp-oauth-secret"
+                  label={t("mcp.oauthClientSecret")}
+                  type="password"
+                  autoComplete="off"
+                  inputXstyle={sharedStyles.mono}
+                  value={oauthSecret}
+                  onChange={(e) => setOauthSecret(e.target.value)}
+                  placeholder={oauth?.clientSecret ? t("mcp.valueReplaceHint") : ""}
+                />
+                <TextField
+                  id="mcp-oauth-cb"
+                  label={t("mcp.oauthCallbackUrl")}
+                  inputXstyle={sharedStyles.mono}
+                  value={oauthCallbackUrl}
+                  onChange={(e) => setOauthCallbackUrl(e.target.value)}
+                  placeholder="http://localhost:8765/callback"
+                />
               </div>
             )}
           </div>
@@ -374,16 +345,16 @@ export function McpEditorDialog({
           {advancedOpen && (
             <div {...stylex.props(styles.oauthBody)}>
               <div {...stylex.props(styles.formGrid)}>
-                <div {...stylex.props(mcpStyles.formField)}>
-                  <span {...stylex.props(mcpStyles.fieldLabel)}>{t("mcp.exposure")}</span>
-                  <Select aria-label={t("mcp.exposure")} value={exposure} options={exposureOptions} onChange={(v) => setExposure(v as McpExposure)} />
-                </div>
-                <div {...stylex.props(mcpStyles.formField)}>
-                  <span {...stylex.props(mcpStyles.fieldLabel)}>{t("mcp.scopeLabel")}</span>
-                  <div {...stylex.props(styles.scopesInline)}>
-                    <ScopeToggle scopes={scopes} onChange={setScopes} />
-                  </div>
-                </div>
+                <Field label={t("mcp.exposure")}>
+                  {(control) => <Select {...control} value={exposure} options={exposureOptions} onChange={(v) => setExposure(v as McpExposure)} />}
+                </Field>
+                <Field label={t("mcp.scopeLabel")}>
+                  {(control) => (
+                    <fieldset {...control} {...stylex.props(styles.scopesInline)}>
+                      <ScopeToggle scopes={scopes} onChange={setScopes} />
+                    </fieldset>
+                  )}
+                </Field>
               </div>
             </div>
           )}
@@ -409,7 +380,10 @@ const styles = stylex.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: 6,
-    minHeight: 32,
+    minHeight: controlHeight.md,
+    margin: 0,
+    padding: 0,
+    borderWidth: 0,
   },
   oauthWrap: {
     borderRadius: radii.md,

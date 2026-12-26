@@ -2,7 +2,7 @@
 import { OTPField } from "@base-ui/react/otp-field";
 import * as stylex from "@stylexjs/stylex";
 import { type ClipboardEvent, type ReactNode, type Ref, useId } from "react";
-import { colors, layout, radii, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, typography } from "@/theme/tokens.stylex";
 import { codeDigits, SHORT_CODE_DIGITS } from "../../../../../src/shared/pairing-text.ts";
 import { fieldStyles } from "./field.styles.ts";
 import { sx } from "./sx.ts";
@@ -109,8 +109,8 @@ const styles = stylex.create({
     aspectRatio: "1",
     borderRadius: radii.md,
     fontFamily: typography.sans,
-    fontSize: 20,
-    lineHeight: "28px",
+    fontSize: fontSize.page,
+    lineHeight: lineHeight.page,
     fontWeight: 500,
     fontVariantNumeric: "tabular-nums",
     color: colors.strong,
@@ -135,7 +135,7 @@ const styles = stylex.create({
   invalid: { boxShadow: { default: `inset 0 0 0 1px color-mix(in srgb, ${colors.warn} 55%, transparent)`, ":focus": `inset 0 0 0 1.5px ${colors.strong}` } },
   nudge: {
     animationName: { default: nudge, "@media (prefers-reduced-motion: reduce)": "none" },
-    animationDuration: "320ms",
+    animationDuration: motion.slow,
     animationTimingFunction: layout.ease,
   },
 });

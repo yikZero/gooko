@@ -155,6 +155,7 @@ export function NetworkStep({
         />
         {mode === "proxy" && (
           <TextField
+            size="lg"
             aria-label={t("settings.httpProxy")}
             placeholder={t("setup.networkProxyPlaceholder")}
             value={proxy}

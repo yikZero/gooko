@@ -242,7 +242,6 @@ export function DevicesSettingsSection({ client, status, controller, loadError }
                     }}
                   >
                     <TextField
-                      size="sm"
                       xstyle={[settingsStyles.field, settingsStyles.fieldGrow]}
                       aria-label={t("devices.deviceName")}
                       placeholder={t("devices.deviceName")}

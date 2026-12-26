@@ -205,7 +205,6 @@ export function SecretsSettingsView({ client }: { client: GookoClient }) {
                 <div {...stylex.props(settingsStyles.barHeader)}>
                   <TextField
                     xstyle={settingsStyles.search}
-                    size="sm"
                     aria-label={t("secrets.searchPlaceholder")}
                     placeholder={t("secrets.searchPlaceholder")}
                     prefix={<Icon icon={IconMagnifyingGlass} />}

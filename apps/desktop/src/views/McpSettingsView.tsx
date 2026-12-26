@@ -301,7 +301,6 @@ export function McpSettingsView({ client }: { client: GookoClient }) {
         <div {...stylex.props(settingsStyles.barHeader)}>
           <TextField
             xstyle={settingsStyles.search}
-            size="sm"
             aria-label={t("mcp.searchServers")}
             placeholder={t("mcp.searchServers")}
             prefix={<Icon icon={IconMagnifyingGlass} />}

@@ -3,8 +3,9 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Icon } from "@/icon";
 import { IconChevronDownMedium } from "@/icons/central";
-import { colors, layout } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
+import type { FieldControlProps } from "./Field.tsx";
 import { fieldSizes, fieldStyles, fieldTrigger } from "./field.styles.ts";
 import { away, floatingStyles, Glide, Tick } from "./floating.tsx";
 import { sx, type XStyle } from "./sx.ts";
@@ -18,7 +19,7 @@ export type SelectOption = {
   disabled?: boolean;
 };
 
-export type SelectProps = {
+export type SelectProps = FieldControlProps & {
   options: SelectOption[];
   value: string | null;
   onChange: (value: string) => void;
@@ -45,7 +46,7 @@ export function Select({ options, value, onChange, placeholder, size = "md", dis
       disabled={disabled}
     >
       <Base.Trigger
-        aria-label={rest["aria-label"]}
+        {...rest}
         className={(s) => sx(fieldStyles.box, fieldSizes[size], fieldTrigger.box, s.open && fieldTrigger.open, disabled && fieldStyles.disabled, xstyle)}
       >
         {lead != null && <span {...stylex.props(floatingStyles.icon)}>{lead}</span>}
@@ -94,10 +95,10 @@ const styles = stylex.create({
     marginInlineEnd: -2,
     color: colors.text,
     transitionProperty: "transform",
-    transitionDuration: "240ms",
+    transitionDuration: motion.panel,
     transitionTimingFunction: layout.ease,
   },
   chevronOpen: { transform: "rotate(180deg)" },
-  popup: { minWidth: "var(--anchor-width)", maxWidth: "min(420px, calc(100vw - 16px))", borderRadius: 10 },
+  popup: { minWidth: "var(--anchor-width)", maxWidth: "min(420px, calc(100vw - 16px))", borderRadius: radii.md },
   option: { minHeight: 32, paddingBlock: 6, paddingInline: 8, gap: 8, borderRadius: 6 },
 });

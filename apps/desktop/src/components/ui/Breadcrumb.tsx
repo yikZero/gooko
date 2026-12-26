@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef, MouseEvent } from "react";
 import { Icon } from "@/icon";
 import { IconChevronRightMedium } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -54,7 +54,7 @@ export function Breadcrumb({ items, className, xstyle, "aria-label": ariaLabel, 
 }
 
 const styles = stylex.create({
-  nav: { display: "block", minWidth: 0, fontSize: 13, lineHeight: "20px", color: colors.muted },
+  nav: { display: "block", minWidth: 0, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.muted },
   list: { display: "flex", alignItems: "center", minWidth: 0, margin: 0, padding: 0, listStyle: "none", whiteSpace: "nowrap" },
   item: { display: "flex", flex: "none", alignItems: "center", minWidth: 0 },
   itemCurrent: { flex: "0 1 auto" },
@@ -75,7 +75,7 @@ const styles = stylex.create({
   link: {
     color: { default: "inherit", ":hover": colors.ink },
     transitionProperty: "color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   current: { fontWeight: 500, color: colors.ink },
   label: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },

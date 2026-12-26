@@ -4,7 +4,8 @@ import { Tabs } from "@base-ui/react/tabs";
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { useRegionLocale } from "@/i18n";
-import { colors, layout, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, layout, lineHeight, motion, radii, shadows } from "@/theme/tokens.stylex";
+import type { FieldControlProps } from "./Field.tsx";
 import { sx, type XStyle } from "./sx.ts";
 
 export type SegmentOption<T extends string = string> = {
@@ -15,7 +16,7 @@ export type SegmentOption<T extends string = string> = {
   disabled?: boolean;
 };
 
-export type SegmentedControlProps<T extends string = string> = {
+export type SegmentedControlProps<T extends string = string> = FieldControlProps & {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -98,7 +99,7 @@ export function SegmentedControl<T extends string = string>({
       <div ref={scroller} {...stylex.props(styles.scroller, underline && styles.scrollerUnderline)} style={fade.style} onScroll={fade.update}>
         {kind === "tabs" ? (
           <Tabs.Root value={value} onValueChange={(v) => onChange(v as T)}>
-            <Tabs.List ref={track} activateOnFocus aria-label={rest["aria-label"]} className={trackClass}>
+            <Tabs.List ref={track} activateOnFocus {...rest} className={trackClass}>
               {indicator}
               {options.map((o) => (
                 <Tabs.Tab
@@ -114,14 +115,7 @@ export function SegmentedControl<T extends string = string>({
             </Tabs.List>
           </Tabs.Root>
         ) : (
-          <RadioGroup
-            ref={track}
-            value={value}
-            onValueChange={(v) => onChange(v as T)}
-            disabled={disabled}
-            aria-label={rest["aria-label"]}
-            className={trackClass}
-          >
+          <RadioGroup ref={track} value={value} onValueChange={(v) => onChange(v as T)} disabled={disabled} {...rest} className={trackClass}>
             {indicator}
             {options.map((o) => (
               <Radio.Root key={o.value} value={o.value} disabled={o.disabled} data-segment={o.value} className={(s) => optionClass(s.checked, s.disabled)}>
@@ -195,8 +189,8 @@ const styles = stylex.create({
     fontWeight: 500,
     color: colors.text,
   },
-  rootSm: { fontSize: 12, lineHeight: "16px" },
-  rootMd: { fontSize: 13, lineHeight: "20px" },
+  rootSm: { fontSize: fontSize.small, lineHeight: lineHeight.small },
+  rootMd: { fontSize: fontSize.body, lineHeight: lineHeight.body },
   rootFull: { display: "flex", width: "100%" },
   rootTray: { borderRadius: 8, backgroundColor: colors.tray },
   rootBare: { color: colors.muted },
@@ -232,13 +226,13 @@ const styles = stylex.create({
     font: "inherit",
     whiteSpace: "nowrap",
     overflow: "clip",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
     transitionProperty: "color, background-color",
-    transitionDuration: "90ms",
+    transitionDuration: motion.fast,
   },
   optionSm: { height: 20, paddingBlock: 0, paddingInline: 8 },
   optionMd: { height: 24, paddingBlock: 0, paddingInline: 10 },
+  // Its round ends take a little more room beside the words.
   pillOption: { height: 30, paddingInline: 13, borderRadius: radii.pill },
   underlineOption: { height: 34, paddingInline: 2 },
   underlineOptionSm: { height: 30, paddingInline: 2 },
@@ -247,7 +241,7 @@ const styles = stylex.create({
   underlineHover: { backgroundColor: { default: "transparent", ":hover": "transparent" }, color: { default: "inherit", ":hover": colors.ink } },
   optionOff: { opacity: 0.4 },
   content: { display: "inline-flex", flex: "none", alignItems: "center", gap: 6, minWidth: 0 },
-  contentSm: { gap: 5 },
+  contentSm: { gap: 6 },
   icon: { display: "grid", placeItems: "center", width: 16, height: 16, overflow: "hidden", color: colors.muted },
   iconOn: { color: colors.ink },
   count: {
@@ -259,13 +253,13 @@ const styles = stylex.create({
     paddingInline: 4,
     borderRadius: radii.xs,
     backgroundColor: colors.chipHover,
-    fontSize: 11,
-    lineHeight: "16px",
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     fontVariantNumeric: "tabular-nums",
     color: colors.text,
   },
-  countSm: { minWidth: 14, height: 14, paddingInline: 3, borderRadius: 4, fontSize: 11, lineHeight: "14px" },
-  countOn: { backgroundColor: colors.card, boxShadow: `0 0 0 0.5px ${colors.line}`, color: colors.ink },
+  countSm: { minWidth: 14, height: 14, borderRadius: 4 },
+  countOn: { backgroundColor: colors.card, boxShadow: shadows.hairline, color: colors.ink },
   pill: { position: "absolute", left: 0, zIndex: 0, pointerEvents: "none" },
   pillBare: { top: 0, bottom: 0, borderRadius: radii.pill, backgroundColor: colors.select },
   pillTray: { top: 0, bottom: 0, borderRadius: 6, backgroundColor: colors.raised, boxShadow: shadows.control },
@@ -273,7 +267,7 @@ const styles = stylex.create({
   // The width follows the glide, so the pill never shows a jump between options of different widths.
   pillGlide: {
     transitionProperty: "transform, width, opacity",
-    transitionDuration: "200ms, 200ms, 120ms",
+    transitionDuration: `${motion.base}, ${motion.base}, ${motion.fast}`,
     transitionTimingFunction: layout.ease,
   },
 });

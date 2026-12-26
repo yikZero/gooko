@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/icon";
 import { IconCheckmark1, IconSquareBehindSquare1 } from "@/icons/central";
-import { colors, layout, radii, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, layout, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { useHighlightedLines } from "../../codeHighlighter.ts";
 import { withClass, type XStyle } from "./sx.ts";
@@ -155,11 +155,11 @@ const styles = stylex.create({
     overflow: "hidden",
     borderRadius: radii.md,
     backgroundColor: colors.codeBg,
-    boxShadow: `0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairline,
     color: colors.ink,
     fontFamily: typography.sans,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
   },
   head: {
     position: "relative",
@@ -169,7 +169,7 @@ const styles = stylex.create({
     gap: 8,
     height: 36,
     paddingBlock: 0,
-    paddingInlineStart: 14,
+    paddingInlineStart: 12,
     paddingInlineEnd: 6,
     boxShadow: `inset 0 -0.5px 0 ${colors.line}`,
   },
@@ -177,8 +177,8 @@ const styles = stylex.create({
     flex: 1,
     minWidth: 0,
     overflow: "hidden",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: colors.muted,
     whiteSpace: "nowrap",
@@ -198,14 +198,14 @@ const styles = stylex.create({
     backgroundColor: { default: "transparent", ":hover": colors.wash },
     color: { default: colors.muted, ":hover": colors.ink },
     transitionProperty: "background-color, color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
   },
   copied: { color: colors.ink },
   copyIcon: {
     position: "absolute",
     display: "grid",
     transitionProperty: "opacity, transform",
-    transitionDuration: "180ms, 240ms",
+    transitionDuration: `${motion.base}, ${motion.panel}`,
     transitionTimingFunction: `ease, ${layout.ease}`,
   },
   copyIconOut: { opacity: 0, transform: "scale(0.7)" },
@@ -217,23 +217,23 @@ const styles = stylex.create({
     overflow: "auto",
     overscrollBehaviorX: "contain",
     scrollbarWidth: "thin",
-    outline: { default: null, ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
+    outline: { default: null, ":focus-visible": focusRing.line },
+    outlineOffset: focusRing.inside,
   },
   pre: {
     margin: 0,
     paddingBlock: 10,
     paddingInline: 0,
     fontFamily: typography.mono,
-    fontSize: 12,
-    lineHeight: "20px",
+    fontSize: fontSize.code,
+    lineHeight: lineHeight.code,
     color: colors.ink,
     tabSize: 2,
     textAlign: "left",
   },
   code: { display: "block", width: "max-content", minWidth: "100%", font: "inherit" },
   codeWrap: { width: "auto" },
-  line: { display: "flex", minHeight: 20, paddingBlock: 0, paddingInline: 14 },
+  line: { display: "flex", minHeight: 20, paddingBlock: 0, paddingInline: 12 },
   lineNumbered: { paddingInlineStart: 0 },
   number: {
     position: "sticky",
@@ -241,7 +241,7 @@ const styles = stylex.create({
     zIndex: 1,
     flex: "none",
     paddingInlineStart: 16,
-    paddingInlineEnd: 14,
+    paddingInlineEnd: 12,
     backgroundColor: colors.codeBg,
     color: colors.faint,
     textAlign: "right",

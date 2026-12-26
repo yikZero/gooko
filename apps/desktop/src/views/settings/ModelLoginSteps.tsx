@@ -4,13 +4,14 @@
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Fold, FoldChevron } from "@/components/ui/Fold";
+import { Fold } from "@/components/ui/Fold";
 import { Spinner } from "@/components/ui/Spinner";
 import type { XStyle } from "@/components/ui/sx";
+import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { IconCheckCircle2, IconChevronRightMedium, IconExclamationTriangle } from "@/icons/central";
 import { sharedStyles } from "@/theme/shared.styles";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, radii, shadows } from "@/theme/tokens.stylex";
 import { ProviderMark } from "../../components/ProviderMark.tsx";
 import { type PlainMessageKey, useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -175,7 +176,7 @@ export function ModelLoginSteps({ flow, action }: { flow: ModelLoginFlow; action
         // The browser normally finishes by itself; pasting its address is the way out when it can't.
         <Fallback startOpen={!flow.onHost} hangs={action !== undefined}>
           {field}
-          <Button type="submit" form={FORM_ID} variant="secondary" loading={busy} disabled={!flow.canSubmit} xstyle={styles.fallbackSend}>
+          <Button type="submit" form={FORM_ID} size="lg" variant="secondary" loading={busy} disabled={!flow.canSubmit}>
             {t("modelAuth.continue")}
           </Button>
         </Fallback>
@@ -230,10 +231,9 @@ function Fallback({ startOpen, hangs, children }: { startOpen: boolean; hangs: b
   useEffect(() => setOpen(startOpen), [startOpen]);
   return (
     <div>
-      <button type="button" aria-expanded={open} aria-controls="model-auth-fallback" {...stylex.props(styles.toggle)} onClick={() => setOpen((was) => !was)}>
+      <TextButton size="md" open={open} aria-controls="model-auth-fallback" onClick={() => setOpen((was) => !was)}>
         {t("modelAuth.pageBroken")}
-        <FoldChevron open={open} xstyle={styles.chevron} />
-      </button>
+      </TextButton>
       <div {...stylex.props(hangs && styles.hangs)}>
         <Fold id="model-auth-fallback" open={open} xstyle={styles.fold} clip={styles.foldInner}>
           <p {...stylex.props(styles.note, styles.fallbackNote)}>{t("modelAuth.pasteAddress")}</p>
@@ -330,20 +330,6 @@ const styles = stylex.create({
     textDecorationColor: colors.line,
     textUnderlineOffset: "2px",
   },
-  toggle: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 4,
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    fontSize: 13,
-    lineHeight: "20px",
-    color: { default: colors.muted, ":hover": colors.ink },
-    transitionProperty: "color",
-    transitionDuration: motion.fast,
-    transitionTimingFunction: layout.ease,
-  },
   chevron: { flexShrink: 0, color: colors.hint },
   // Hung from a page that drags the window (`hangs`): what it holds is pressed, not dragged.
   fold: { WebkitAppRegion: "no-drag" },
@@ -352,5 +338,4 @@ const styles = stylex.create({
   foldInner: { marginInline: -4, paddingInline: 4, paddingBottom: 4 },
   fallbackNote: { paddingTop: 6, paddingBottom: 10 },
   fallbackRow: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "start", gap: 8 },
-  fallbackSend: { height: 36, paddingInline: 14, borderRadius: 8 },
 });

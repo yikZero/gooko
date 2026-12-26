@@ -7,9 +7,10 @@ import { type FormEvent, useEffect, useEffectEvent, useRef, useState } from "rea
 import { StatusText } from "@/components/StatusText";
 import { Button } from "@/components/ui/Button";
 import { CodeInput } from "@/components/ui/CodeField";
+import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { IconCheckmark1 } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, focusRing, radii } from "@/theme/tokens.stylex";
 import type { FoundServer } from "../../../../../src/pairing-beacon.ts";
 import { addressUrl, SHORT_CODE_DIGITS } from "../../../../../src/shared/pairing-text.ts";
 import type { GookoClient, SafePairLink, PairByCode as Target } from "../../client.ts";
@@ -169,9 +170,9 @@ export function PairByCode({
           error={addressProblem && t(addressProblem)}
           hint={
             found.length > 0 && (
-              <button type="button" {...stylex.props(styles.textButton)} disabled={busy} onClick={() => switchTo(undefined)}>
+              <TextButton size="md" disabled={busy} onClick={() => switchTo(undefined)}>
                 {t("onboarding.addressNearby")}
-              </button>
+              </TextButton>
             )
           }
         />
@@ -207,9 +208,9 @@ export function PairByCode({
               ))}
             </div>
           )}
-          <button type="button" {...stylex.props(styles.textButton)} disabled={busy} onClick={() => switchTo("")}>
+          <TextButton size="md" disabled={busy} onClick={() => switchTo("")}>
             {t("onboarding.addressByHand")}
-          </button>
+          </TextButton>
           {addressProblem && (
             <p role="alert" {...stylex.props(styles.problem)}>
               {t(addressProblem)}
@@ -242,15 +243,6 @@ const styles = stylex.create({
   // All of it as wide as the code (ui/CodeField.tsx), so that there is one right edge.
   form: { display: "flex", flexDirection: "column", gap: 16, width: "100%", maxWidth: 340 },
   wide: { width: "100%" },
-  textButton: {
-    flex: "none",
-    padding: 0,
-    borderWidth: 0,
-    backgroundColor: "transparent",
-    font: "inherit",
-    color: { default: colors.muted, ":hover:not(:disabled)": colors.ink },
-    opacity: { default: null, ":disabled": 0.5 },
-  },
   where: {
     display: "flex",
     flexWrap: "wrap",
@@ -277,7 +269,7 @@ const styles = stylex.create({
     paddingInline: 10,
     borderRadius: radii.md,
     color: { default: colors.text, ":hover": colors.ink },
-    outline: { default: null, ":has(:focus-visible)": `2px solid ${colors.focus}` },
+    outline: { default: null, ":has(:focus-visible)": focusRing.line },
   },
   serverOn: { backgroundColor: colors.card, color: colors.strong },
   radio: { position: "absolute", inset: 0, margin: 0, opacity: 0 },

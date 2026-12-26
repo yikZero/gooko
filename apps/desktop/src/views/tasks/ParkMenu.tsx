@@ -92,7 +92,6 @@ export function ParkMenu({
       header={
         <div {...stylex.props(newTaskPillStyles.menuHead)}>
           <TextField
-            size="sm"
             aria-label={t("tasks.park.note")}
             placeholder={t("tasks.park.note")}
             value={note}
@@ -105,7 +104,7 @@ export function ParkMenu({
               {/* It takes the focus as it appears: the choice that showed it goes away. */}
               <Calendar autoFocus min="today" value={day} onChange={setDay} />
               {/* Enter sets the task aside until then (the one choice left). */}
-              <ClockField size="sm" aria-label={t("tasks.park.time")} value={time} onChange={setClock} onEnter={(field) => firstChoice(field)?.click()} />
+              <ClockField aria-label={t("tasks.park.time")} value={time} onChange={setClock} onEnter={(field) => firstChoice(field)?.click()} />
             </>
           )}
         </div>

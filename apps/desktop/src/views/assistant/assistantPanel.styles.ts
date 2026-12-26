@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 export const panelStyles = stylex.create({
   whole: { display: "flex", flexDirection: "column", height: "100%" },
@@ -35,61 +35,25 @@ export const panelStyles = stylex.create({
     overflow: "hidden",
     fieldSizing: "content",
     transitionProperty: "background-color",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
     "::placeholder": { color: colors.muted, opacity: 1 },
   },
   ownLine: { margin: 0, paddingBlock: 2, textAlign: "center", textWrap: "balance" },
-  name: { fontSize: 20, fontWeight: 600, lineHeight: "28px", color: colors.strong },
+  name: { fontSize: fontSize.page, fontWeight: 600, lineHeight: lineHeight.page, color: colors.strong },
   description: { fontSize: 13, lineHeight: "18px", color: colors.muted },
 
   section: { display: "flex", flexDirection: "column", gap: 8, minWidth: 0 },
-  sectionTitle: { margin: 0, fontSize: 14, fontWeight: 500, lineHeight: "20px", color: colors.strong, fontVariantNumeric: "tabular-nums" },
-  // Rows to press lie on a white card with an edge, what is only read on a grey one without (`readOnly`).
-  card: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr)",
-    marginBlock: 0,
-    marginInline: -12,
-    padding: 0,
-    borderRadius: radii.md,
-    backgroundColor: colors.card,
-    boxShadow: shadows.card,
-    overflow: "clip",
-    listStyle: "none",
-  },
-  readOnly: { display: "block", backgroundColor: colors.tray, boxShadow: "none" },
-  // One device pixel, from the words to the far end's mark; the wash under the pointer still fills the row.
-  divided: {
-    position: "relative",
-    "::before": {
-      content: '""',
-      position: "absolute",
-      top: 0,
-      insetInline: 12,
-      borderTopWidth: 0.5,
-      borderTopStyle: "solid",
-      borderTopColor: colors.lineStrong,
-      pointerEvents: "none",
-    },
+  sectionTitle: {
+    margin: 0,
+    fontSize: fontSize.title,
+    fontWeight: 500,
+    lineHeight: lineHeight.title,
+    color: colors.strong,
+    fontVariantNumeric: "tabular-nums",
   },
   prose: { paddingBlock: 12, paddingInline: 12 },
 
-  add: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    width: "100%",
-    minHeight: 40,
-    paddingInline: 12,
-    borderWidth: 0,
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    font: "inherit",
-    fontSize: 13,
-    lineHeight: "20px",
-    color: { default: colors.muted, ":hover": colors.ink },
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
-  },
+  add: { gap: 8, minHeight: 40, color: { default: colors.muted, ":hover": colors.ink } },
 
   // Over the corner of the text while the pointer is on it or the keys are, and in sight however far down it is read.
   // It takes no room, so the text runs under it.
@@ -105,42 +69,12 @@ export const panelStyles = stylex.create({
     opacity: { default: 0, ":focus-within": 1, [stylex.when.ancestor(":hover")]: 1 },
     transform: "translateY(8px)",
     transitionProperty: "opacity",
-    transitionDuration: "120ms",
+    transitionDuration: motion.fast,
   },
   soulActions: { display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 },
-  more: {
-    alignSelf: "flex-start",
-    marginTop: 8,
-    padding: 0,
-    borderWidth: 0,
-    borderRadius: radii.xs,
-    backgroundColor: "transparent",
-    font: "inherit",
-    fontSize: 12,
-    fontWeight: 500,
-    lineHeight: "16px",
-    color: { default: colors.muted, ":hover": colors.ink },
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
-  },
+  more: { alignSelf: "flex-start", marginTop: 8 },
 
   group: { display: "flex", flexDirection: "column", gap: 8 },
-  item: {
-    display: "flex",
-    gap: 12,
-    width: "100%",
-    minWidth: 0,
-    paddingBlock: 10,
-    paddingInline: 12,
-    borderWidth: 0,
-    backgroundColor: { default: "transparent", ":hover": colors.hover },
-    font: "inherit",
-    lineHeight: "20px",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: -2,
-    textAlign: "start",
-    color: colors.ink,
-  },
   note: { alignItems: "flex-start" },
   noteText: {
     display: "-webkit-box",

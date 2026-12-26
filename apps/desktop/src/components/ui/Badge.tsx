@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef } from "react";
 import { useRegionLocale } from "@/i18n";
-import { colors, layout, typography } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, radii, typography } from "@/theme/tokens.stylex";
 import { Glyph, type GlyphSource } from "./glyph.tsx";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -81,18 +81,18 @@ const styles = stylex.create({
     paddingInline: 6,
     borderRadius: 4,
     fontFamily: typography.sans,
-    fontSize: 11,
+    fontSize: fontSize.caption,
     fontWeight: 500,
     "--gooko-icon-stroke": 1.75,
-    lineHeight: "16px",
+    lineHeight: lineHeight.caption,
     whiteSpace: "nowrap",
     verticalAlign: "middle",
     fontVariantNumeric: "tabular-nums",
   },
-  md: { height: 20, paddingInline: 7, gap: 5, borderRadius: 5, fontSize: 12 },
+  md: { height: 20, paddingInline: 8, gap: 6, borderRadius: radii.xs, fontSize: fontSize.small, lineHeight: lineHeight.small },
   lead: { paddingInlineStart: 4 },
-  leadMd: { paddingInlineStart: 5 },
-  count: { justifyContent: "center", minWidth: 18, paddingInline: 5, borderRadius: 999 },
+  leadMd: { paddingInlineStart: 4 },
+  count: { justifyContent: "center", minWidth: 18, paddingInline: 4, borderRadius: radii.pill },
   label: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" },
   dot: {
     position: "relative",
@@ -100,6 +100,7 @@ const styles = stylex.create({
     width: 6,
     height: 6,
     marginBlock: 0,
+    // A round thing looks nearer to its word than a letter does.
     marginInline: 1,
     borderRadius: "50%",
     backgroundColor: "currentColor",

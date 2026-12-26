@@ -59,8 +59,8 @@ export function SkillsSkeleton({ label, withHead = false, gridLabel }: { readonl
     <Loading label={label}>
       {withHead && <HeadSkeleton />}
       <div {...stylex.props(settingsStyles.barHeader, settingsStyles.capBar)}>
-        <Skeleton width={320} height={28} radius={7} />
-        <Skeleton width={200} height={28} radius={7} />
+        <Skeleton width={320} height={24} radius={8} />
+        <Skeleton width={200} height={24} radius={6} />
       </div>
       <SkillGrid label={gridLabel}>
         {[116, 132, 108, 124, 96, 128].map((w, i) => (

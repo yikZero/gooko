@@ -3,7 +3,7 @@ import { Dialog as Base } from "@base-ui/react/dialog";
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconCrossMedium } from "@/icons/central";
-import { colors, layout, overlay, shadows, zIndex } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, overlay, radii, shadows, zIndex } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { Button } from "./Button.tsx";
 import { IconButton } from "./IconButton.tsx";
@@ -278,7 +278,7 @@ const styles = stylex.create({
     backgroundColor: overlay.dialog,
     WebkitAppRegion: "no-drag",
     transitionProperty: "opacity",
-    transitionDuration: "180ms",
+    transitionDuration: motion.base,
   },
   backdropAway: { opacity: 0 },
   // Release pointer capture as soon as a dialog starts closing so clicks behind it aren't swallowed.
@@ -290,6 +290,7 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    // Clear of the title bar, and a little above the middle.
     paddingTop: 56,
     paddingBottom: 40,
     paddingInline: 16,
@@ -303,30 +304,38 @@ const styles = stylex.create({
     flexDirection: "column",
     maxWidth: "100%",
     minHeight: 0,
-    borderRadius: 14,
+    borderRadius: radii.lg,
     backgroundColor: colors.raised,
     boxShadow: shadows.modal,
     color: colors.ink,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "start",
     overflowX: "hidden",
     overflowY: "auto",
     outline: "none",
     WebkitAppRegion: "no-drag",
     transitionProperty: "opacity, transform",
-    transitionDuration: "240ms",
+    transitionDuration: motion.panel,
     transitionTimingFunction: layout.ease,
   },
   cardIn: { opacity: 0, transform: "translateY(6px) scale(0.97)" },
-  cardOut: { opacity: 0, transform: "scale(0.98)", transitionDuration: "150ms", transitionTimingFunction: "ease-out" },
+  cardOut: { opacity: 0, transform: "scale(0.98)", transitionDuration: motion.base, transitionTimingFunction: "ease-out" },
   head: { display: "flex", flex: "none", alignItems: "flex-start", gap: 12, paddingTop: 16, paddingInlineStart: 20, paddingInlineEnd: 12 },
   headAlert: { paddingTop: 20, paddingInlineEnd: 20 },
   headOnly: { paddingBottom: 20 },
   heading: { display: "grid", flex: 1, gap: 4, minWidth: 0 },
-  title: { margin: 0, fontSize: 14, lineHeight: "22px", fontWeight: 500, letterSpacing: "-0.005em", color: colors.strong, overflowWrap: "anywhere" },
+  title: {
+    margin: 0,
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
+    fontWeight: 500,
+    letterSpacing: "-0.005em",
+    color: colors.strong,
+    overflowWrap: "anywhere",
+  },
   desc: { margin: 0, color: colors.text, overflowWrap: "anywhere" },
-  close: { marginTop: -3 },
+  close: { marginTop: -4 },
   // The content scrolls between the head and the buttons; a hairline shows at the edge that has more. It sits 1 px in
   // under a 3 px cover: a card centered on half a pixel rounds the two apart, and the line would show with nothing to scroll.
   body: {
@@ -349,7 +358,7 @@ const styles = stylex.create({
   // With the footer's own top, still 20 to the actions; that part stays below the line when the content scrolls.
   bodyAboveFoot: { paddingBottom: 8 },
   bodyFlush: { display: "flex", flexDirection: "column", paddingTop: 4, paddingInline: 0, paddingBottom: 0, overflow: "hidden" },
-  error: { margin: 0, paddingInline: 20, paddingBottom: 12, fontSize: 13, lineHeight: "18px", color: colors.ink, overflowWrap: "anywhere" },
+  error: { margin: 0, paddingInline: 20, paddingBottom: 12, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.ink, overflowWrap: "anywhere" },
   errorAlone: { paddingTop: 12 },
   errorAboveFoot: { paddingTop: 4, paddingBottom: 0 },
   foot: {

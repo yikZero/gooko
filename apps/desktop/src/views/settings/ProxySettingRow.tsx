@@ -138,7 +138,6 @@ export function ProxySettingRow({ client, owner, disabled = false, snapshot, app
           }}
         >
           <TextField
-            size="sm"
             xstyle={[settingsStyles.field, settingsStyles.fieldGrow]}
             aria-label={t("settings.httpProxy")}
             placeholder={t("settings.httpProxyPlaceholder")}

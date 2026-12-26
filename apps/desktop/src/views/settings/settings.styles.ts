@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
 
 const spinAnim = stylex.keyframes({
   to: { transform: "rotate(360deg)" },
@@ -42,8 +42,8 @@ export const settingsStyles = stylex.create({
     marginTop: 4,
     marginBottom: 0,
     marginInline: 0,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.text,
   },
   head: {
@@ -60,8 +60,8 @@ export const settingsStyles = stylex.create({
   },
   headTitle: {
     margin: 0,
-    fontSize: 14,
-    lineHeight: "20px",
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
     fontWeight: 500,
     color: colors.strong,
   },
@@ -69,16 +69,18 @@ export const settingsStyles = stylex.create({
     marginTop: 2,
     marginBottom: 0,
     marginInline: 0,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     color: colors.muted,
   },
+  // The look of `Card flush`, its rows that of `CardRow roomy` (components/ui/Card.tsx).
   card: {
     position: "relative",
     marginTop: 12,
     borderRadius: radii.md,
     backgroundColor: colors.card,
     boxShadow: shadows.card,
+    overflow: "clip",
   },
   cardFlushTop: {
     marginTop: 0,
@@ -91,12 +93,22 @@ export const settingsStyles = stylex.create({
     gap: { default: 20, [MOBILE]: 10 },
     minHeight: 60,
     paddingTop: 12,
-    paddingRight: 14,
+    paddingRight: 16,
     paddingBottom: 12,
     paddingLeft: 16,
   },
   rowDivider: {
-    boxShadow: `inset 0 0.5px 0 ${colors.line}`,
+    position: "relative",
+    "::before": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      insetInline: 16,
+      borderTopWidth: 0.5,
+      borderTopStyle: "solid",
+      borderTopColor: colors.lineStrong,
+      pointerEvents: "none",
+    },
   },
   rowMain: {
     display: "flex",
@@ -115,13 +127,13 @@ export const settingsStyles = stylex.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: 6,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
     overflowWrap: "anywhere",
     transitionProperty: "color",
-    transitionDuration: "180ms",
+    transitionDuration: motion.base,
     transitionTimingFunction: "ease",
   },
   /** Something switched off: its name as quiet as what stands under it, and still readable. */
@@ -210,7 +222,7 @@ export const settingsStyles = stylex.create({
     height: 28,
     borderRadius: radii.sm,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     color: colors.ink,
   },
   mark: {
@@ -245,9 +257,9 @@ export const settingsStyles = stylex.create({
     width: "100%",
     minHeight: 54,
     paddingBlock: 0,
-    paddingInline: 14,
+    paddingInline: 16,
     borderWidth: 0,
-    borderRadius: radii.md,
+    outlineOffset: focusRing.inside,
     backgroundColor: {
       default: "transparent",
       ":hover": colors.hover,
@@ -255,12 +267,8 @@ export const settingsStyles = stylex.create({
     textAlign: "left",
     color: colors.strong,
     transitionProperty: "background-color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-  },
-  providerHeadOpen: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
   },
   providerHeadTitle: {
     flex: 1,
@@ -274,7 +282,6 @@ export const settingsStyles = stylex.create({
   providerChevron: { color: colors.faint },
   modelRow: {
     minHeight: 56,
-    boxShadow: `inset 0 0.5px 0 ${colors.line}`,
   },
   moreModels: {
     display: "block",
@@ -283,14 +290,10 @@ export const settingsStyles = stylex.create({
     paddingInline: 16,
     borderWidth: 0,
     backgroundColor: { default: "transparent", ":hover": colors.hover },
-    boxShadow: `inset 0 0.5px 0 ${colors.line}`,
     fontSize: 12,
     textAlign: "start",
     color: { default: colors.muted, ":hover": colors.ink },
-    // The last row of a card, inside its fold: nothing shows outside it.
-    borderEndStartRadius: radii.md,
-    borderEndEndRadius: radii.md,
-    outlineOffset: -2,
+    outlineOffset: focusRing.inside,
   },
   headSearch: {
     width: 220,
@@ -327,7 +330,6 @@ export const settingsStyles = stylex.create({
     paddingRight: 16,
     paddingBottom: 16,
     paddingLeft: 16,
-    boxShadow: `inset 0 0.5px 0 ${colors.line}`,
   },
   usageDaysHead: {
     fontSize: 12,
@@ -361,7 +363,7 @@ export const settingsStyles = stylex.create({
     paddingInline: 12,
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
     fontSize: 12,
     lineHeight: "18px",
     color: colors.muted,
@@ -389,18 +391,10 @@ export const settingsStyles = stylex.create({
       ":hover": colors.hover,
     },
     textAlign: "left",
-    borderRadius: 0,
+    outlineOffset: focusRing.inside,
     transitionProperty: "background-color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-  },
-  rowBtnFirst: {
-    borderTopLeftRadius: radii.md,
-    borderTopRightRadius: radii.md,
-  },
-  rowBtnLast: {
-    borderBottomLeftRadius: radii.md,
-    borderBottomRightRadius: radii.md,
   },
   rowChevron: {
     flexShrink: 0,
@@ -425,7 +419,7 @@ export const settingsStyles = stylex.create({
     paddingInline: 12,
     borderRadius: radii.md,
     backgroundColor: colors.tray,
-    boxShadow: `inset 0 0 0 0.5px ${colors.line}`,
+    boxShadow: shadows.hairlineInset,
   },
   fullWidth: {
     width: "100%",

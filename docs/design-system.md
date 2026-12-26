@@ -26,8 +26,8 @@ Three levels, no more:
 | 1 | menus, popovers, hover cards, toasts, the command palette | `shadows.pop` (`--gooko-pop-shadow`): a hairline ring and one soft shadow |
 | 2 | dialogs | `--gooko-modal-shadow`: the same ring and a deeper soft shadow |
 
-First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 36 px
-buttons and the main action first; on the right a picture, on
+First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 32 px
+buttons and fields (`lg`) and the main action first; on the right a picture, on
 `colors.stage` with `colors.stageWash`, the only tinted ground in the app, as a panel with round corners. On the welcome screen it is what Gooko does, three scenes in turn
 (`apps/desktop/src/views/onboarding/WelcomeScenes.tsx`): an ask, the work, one line back. They are about
 building a product, in words that need no code, and show only what works with nothing set up but an account. Its icons are the app's own, in
@@ -46,8 +46,8 @@ over photos and video, and the dim behind a drawer, use `overlay` in the tokens:
 Corners come from `radii`: `xs` 5 for small marks and compact icon buttons, `sm` 7 for chips, rows and fields inside
 a card, `md` 10 for cards and panels, `lg` 14 for popovers and hover cards, `xl` 18 for the composer and what docks on
 it, `pill` for capsules. An inner corner is no rounder than its container's. Circles are `"50%"`; a 2–3 px corner on a
-hairline mark (a progress segment, a highlight) needs no token. The controls in `components/ui` round by size: a
-button 6, a field 6 · 7 · 8 (sm · md · lg), a menu or select 12 with 8 on its rows.
+hairline mark (a progress segment, a highlight) needs no token. The controls in `components/ui` have their
+own: a button and a field 6, a text area 8, a menu 12 with 8 on its rows, the list of a select 10 with 6.
 
 ## 3. Color and status
 
@@ -75,6 +75,15 @@ button 6, a field 6 · 7 · 8 (sm · md · lg), a menu or select 12 with 8 on it
 | Bubble | `bubble`, `bubble-hover` | set; Gooko's navy and an assistant's hue stay |
 | Status | `link`, `ok`, `warn`, `danger`, `merged`, `dot-*` | the same hue in every theme: they say something |
 | Fixed | `qr-*`, `brand-*`, `link-icon-*`, `overlay` | never |
+
+How a theme's colors are found (`theme/palette.ts`), after Radix Colors, Tailwind and Linear's theme generator:
+
+- One set of lightness steps for the grounds of every theme, in OKLCH, where equal steps look equal.
+- A ground holds little of its hue: a chroma of 0.002 to 0.01 in light, about twice that in dark. Black and white has a
+  trace of a cool one (286) in both. More reads as a color, and takes the eye from states.
+- Color stays at the edges (sidebar, trays, a button); what is read lies on white or nearly white.
+- Second words have 4.5:1 by WCAG and Lc 50 by APCA. The first is too kind to gray words on black, so in dark the second decides.
+- Blue is no theme's accent, as it says "link"; nor is a red near `danger`.
 
 So a color that is black or white at some strength is written from `--gooko-tone`, not as `rgba(0, 0, 0, …)`.
 
@@ -247,10 +256,18 @@ nothing inside the window can climb over these. No `<dialog>` top layer: it woul
   does it lie over the picture.
 - A day is picked with `DateField` (a field) or `DatePicker` (any button), a time of day with `ClockField`; in a menu the
   `Calendar` stands in the menu itself. Biome refuses the browser's own date and time fields: their popup cannot be styled.
-- Controls side by side are one height. A field and a button of the same size are not: a `Button` is 24 · 28 · 32
-  (sm · md · lg), a `TextField` or `Select` 28 · 32 · 36, so a small field goes with a medium button and a medium
-  field with a large one. Actions in a dialog's body and footer are medium; a small button is for a settings row, a
-  label's own action ("More" beside "Avatar") or a control inside a box (a copy button in a link).
+- Controls side by side are one height, and one size is one height: buttons, fields, selects and segmented controls are
+  24 · 28 · 32 (sm · md · lg, `controlHeight`). Medium is the usual one: fields, a search that stands alone, the actions
+  in a dialog's body and footer. Small is for a settings row's button, a label's own action ("More" beside "Avatar"), a
+  control inside a box (a copy button in a link), and a field beside one of those. Large is first-run setup's.
+- A card is `Card`: white with an edge, `quiet` (gray, no edge) for what is only read. A list in one is `Card flush` with a
+  `CardRow` each: a button when it has `onClick`, with the wash and the focus ring inside; `roomy` is a row of Settings,
+  whose own styles (`settingsStyles.card`, `row`, `rowDivider`) give the same look. The line between two rows is half a
+  pixel, from where the words start to where they end. The card cuts what reaches out of it, so focus rings in it are
+  `focusRing.inside`.
+- A control's label and the line under it: `TextField` and `TextArea` have them (`label`, `hint`, `error`); any other
+  control goes in a `Field`, which also names it for a screen reader.
+- Words to press without a box ("Show all", "Other ways") are a `TextButton`; `open` gives it the chevron of a fold.
 - Interface text goes through `useT()` in React components (`useUi()` from `apps/desktop/src/uiText.ts` inside
   `components/ui/`) with a key in `apps/desktop/src/locales/en.json` (`apps/desktop/src/locales/README.md`): short, plain,
   and beginner-friendly, following `docs/i18n.md`, `apps/desktop/src/locales/glossary.json`, and

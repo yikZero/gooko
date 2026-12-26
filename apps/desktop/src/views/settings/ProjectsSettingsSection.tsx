@@ -195,13 +195,7 @@ export function ProjectsSettingsSection({ client, projects, controller, loadErro
             <button
               key={p.id}
               type="button"
-              {...stylex.props(
-                settingsStyles.row,
-                i > 0 && settingsStyles.rowDivider,
-                settingsStyles.rowBtn,
-                i === 0 && settingsStyles.rowBtnFirst,
-                i === projects.length - 1 && settingsStyles.rowBtnLast,
-              )}
+              {...stylex.props(settingsStyles.row, i > 0 && settingsStyles.rowDivider, settingsStyles.rowBtn)}
               onClick={() => onSelectSection(`project:${p.id}`)}
             >
               <span {...stylex.props(settingsStyles.rowMain)}>
@@ -351,7 +345,6 @@ export function ProjectsSettingsSection({ client, projects, controller, loadErro
                     }}
                   >
                     <TextField
-                      size="sm"
                       xstyle={settingsStyles.inlineField}
                       inputXstyle={sharedStyles.mono}
                       value={newRoot}

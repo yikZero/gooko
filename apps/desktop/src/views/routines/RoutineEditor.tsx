@@ -529,7 +529,7 @@ export function RoutineEditor({
               }))}
               empty={t("routines.secretsEmpty")}
               trigger={({ triggerProps }) => (
-                <Button size="lg" variant="secondary" icon={<Icon icon={IconKey1} />} title={t("routines.secretsHint")} {...triggerProps}>
+                <Button variant="secondary" icon={<Icon icon={IconKey1} />} title={t("routines.secretsHint")} {...triggerProps}>
                   {secretsText}
                 </Button>
               )}

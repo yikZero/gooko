@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef } from "react";
 import type { IconSize } from "@/icon";
-import { colors, layout } from "@/theme/tokens.stylex";
+import { colors, controlHeight, layout, motion } from "@/theme/tokens.stylex";
 import { Glyph, type GlyphSource } from "./glyph.tsx";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -45,8 +45,8 @@ const styles = stylex.create({
     display: "inline-grid",
     placeItems: "center",
     flex: "none",
-    width: 28,
-    height: 28,
+    width: controlHeight.md,
+    height: controlHeight.md,
     padding: 0,
     margin: 0,
     borderWidth: 0,
@@ -58,10 +58,10 @@ const styles = stylex.create({
     transform: { default: null, ":active:not(:disabled)": "scale(0.94)" },
     opacity: { default: null, ":disabled": 0.4 },
     transitionProperty: "background-color, color, transform, opacity",
-    transitionDuration: "140ms, 140ms, 160ms, 140ms",
+    transitionDuration: `${motion.fast}, ${motion.fast}, ${motion.base}, ${motion.fast}`,
     transitionTimingFunction: `ease, ease, ${layout.ease}, ease`,
   },
-  sm: { width: 24, height: 24 },
+  sm: { width: controlHeight.sm, height: controlHeight.sm },
   pressed: { backgroundColor: colors.chipHover, color: colors.ink },
   icon: { display: "grid", placeItems: "center", pointerEvents: "none" },
 });

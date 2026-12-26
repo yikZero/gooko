@@ -429,7 +429,6 @@ export function NewTaskDialog({
             header={
               <div {...stylex.props(newTaskPillStyles.menuHead)}>
                 <TextField
-                  size="sm"
                   aria-label={t("new.searchProjects")}
                   placeholder={t("new.searchProjects")}
                   value={projectSearch}

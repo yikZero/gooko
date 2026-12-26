@@ -5,7 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useId, useState } from "react";
 import { Fold, FoldChevron } from "@/components/ui/Fold";
 import { rowHoverMarker } from "@/theme/markers.stylex";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, focusRing } from "@/theme/tokens.stylex";
 import { settingsStyles } from "./settings.styles.ts";
 
 interface DrawerRowProps {
@@ -73,9 +73,9 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    minHeight: 58,
+    minHeight: 60,
     paddingTop: 0,
-    paddingRight: 14,
+    paddingRight: 16,
     paddingBottom: 0,
     paddingLeft: 0,
   },
@@ -86,12 +86,13 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-    paddingTop: 11,
+    paddingTop: 12,
     paddingRight: 4,
-    paddingBottom: 11,
+    paddingBottom: 12,
     paddingLeft: 16,
     borderWidth: 0,
     backgroundColor: "transparent",
+    outlineOffset: focusRing.inside,
     textAlign: "left",
     color: "inherit",
   },
@@ -121,7 +122,7 @@ const styles = stylex.create({
     gap: 10,
     paddingTop: 2,
     paddingRight: 16,
-    paddingBottom: 14,
+    paddingBottom: 16,
     paddingLeft: 16,
   },
   setting: {

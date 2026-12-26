@@ -26,6 +26,7 @@ Not now: themes in Settings, the iPhone's spacing (it keeps Dynamic Type and alr
 | D8 | A theme sets the tone, grounds, accent, button and bubble; status colors keep their hue | they say something (`docs/design-system.md` §3) |
 | D9 | In a card, hairlines are 0.5 px and start and end with the words (12 px in) | as in the assistant panel; Settings follows |
 | D10 | Numbers that only fit together stay off the scale, with a comment | drawn pictures, room for a button, half of a mark, a virtual list's row height |
+| D11 | A theme is worked out from a hue, its strength and an accent (`theme/palette.ts`); built in are Ink, Paper, Slate and Sakura | the owner left the choice to us; the rules are in `docs/design-system.md` §3 |
 
 ## Steps
 

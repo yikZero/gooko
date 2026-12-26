@@ -1,22 +1,55 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
-import { colors, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { colors, focusRing, fontSize, lineHeight, motion, radii, shadows, typography } from "@/theme/tokens.stylex";
+import { cardLine } from "./card.styles.ts";
 import { withClass, type XStyle } from "./sx.ts";
 
 /** Secondary text inside a card (description, footer, icon); a caller may set `"--gooko-card-muted"` in its xstyle. */
 const MUTED = "var(--gooko-card-muted)";
 
 export type CardProps = ComponentPropsWithRef<"div"> & {
-  as?: "div" | "section" | "article" | "li";
+  as?: "div" | "section" | "article" | "ul" | "li";
   selected?: boolean;
+  /** Gray and without an edge: what is only read. */
+  quiet?: boolean;
+  /** No padding, and what is inside is cut at the corners: for `CardRow`s. */
+  flush?: boolean;
   xstyle?: XStyle;
 };
 
 /** A surface at level 0 (docs/design-system.md §2): a hairline ring, no drop shadow. */
-export function Card({ as = "div", selected, className, xstyle, children, ...rest }: CardProps) {
+export function Card({ as = "div", selected, quiet, flush, className, xstyle, children, ...rest }: CardProps) {
   const Tag = as as ElementType;
   return (
-    <Tag {...rest} {...withClass(className, stylex.props(styles.card, selected && styles.selected, xstyle))}>
+    <Tag {...rest} {...withClass(className, stylex.props(styles.card, quiet && styles.quiet, flush && styles.flush, selected && styles.selected, xstyle))}>
+      {children}
+    </Tag>
+  );
+}
+
+export type CardRowProps = Omit<ComponentPropsWithRef<"button">, "ref" | "type"> & {
+  /** What it is while it cannot be pressed. */
+  as?: "div" | "li";
+  /** The rows of Settings: 60 px at least, 16 px at the sides. */
+  roomy?: boolean;
+  /** Only the line: what is inside brings its own padding (a list item around a row to press). */
+  flush?: boolean;
+  xstyle?: XStyle;
+};
+
+/** A row in a `flush` card; with `onClick`, a button. */
+export function CardRow({ as = "div", roomy, flush, className, xstyle, children, ...rest }: CardRowProps) {
+  const pressable = rest.onClick !== undefined;
+  const Tag = (pressable ? "button" : as) as ElementType;
+  return (
+    <Tag
+      {...(pressable && { type: "button" })}
+      {...rest}
+      {...withClass(
+        className,
+        stylex.props(cardLine.row, roomy && cardLine.roomy, !flush && styles.row, !flush && roomy && styles.rowRoomy, pressable && styles.rowButton, xstyle),
+      )}
+    >
       {children}
     </Tag>
   );
@@ -73,16 +106,33 @@ const styles = stylex.create({
     boxShadow: shadows.card,
     color: colors.ink,
     fontFamily: typography.sans,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     textAlign: "start",
     listStyle: "none",
     transitionProperty: "background-color",
-    transitionDuration: "160ms",
+    transitionDuration: motion.base,
   },
   selected: {
     backgroundColor: `color-mix(in srgb, ${colors.ink} 3.5%, ${colors.card})`,
-    boxShadow: `0 0 0 0.5px ${colors.lineStrong}`,
+    boxShadow: shadows.hairlineStrong,
+  },
+  quiet: { backgroundColor: colors.tray, boxShadow: "none" },
+  flush: { gap: 0, padding: 0, overflow: "clip" },
+  row: { display: "flex", alignItems: "center", gap: 12, minWidth: 0, paddingBlock: 10, paddingInline: 12 },
+  rowRoomy: { minHeight: 60, paddingBlock: 12, paddingInline: 16 },
+  rowButton: {
+    width: "100%",
+    margin: 0,
+    borderWidth: 0,
+    backgroundColor: { default: "transparent", ":hover": colors.hover },
+    font: "inherit",
+    lineHeight: lineHeight.body,
+    textAlign: "start",
+    color: "inherit",
+    outlineOffset: focusRing.inside,
+    transitionProperty: "background-color",
+    transitionDuration: motion.fast,
   },
   head: { display: "flex", alignItems: "flex-start", gap: 12, minWidth: 0 },
   icon: {
@@ -97,13 +147,13 @@ const styles = stylex.create({
   titles: { display: "grid", flex: 1, gap: 2, minWidth: 0 },
   title: {
     margin: 0,
-    fontSize: 13,
-    lineHeight: "20px",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
     fontWeight: 500,
     color: colors.strong,
     overflowWrap: "anywhere",
   },
-  desc: { margin: 0, fontSize: 13, lineHeight: "20px", color: MUTED, overflowWrap: "anywhere" },
+  desc: { margin: 0, fontSize: fontSize.body, lineHeight: lineHeight.body, color: MUTED, overflowWrap: "anywhere" },
   action: { display: "flex", flex: "none", alignItems: "center", gap: 4, height: 20 },
   body: { minWidth: 0, overflowWrap: "anywhere" },
   foot: {
@@ -113,8 +163,8 @@ const styles = stylex.create({
     gap: 8,
     minWidth: 0,
     minHeight: 28,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: MUTED,
   },
 });
