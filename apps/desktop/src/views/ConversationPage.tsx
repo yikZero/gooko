@@ -35,6 +35,7 @@ import { conversationStyles } from "./conversation/conversation.styles.ts";
 import { detailsOpen, sessionHasWorktree } from "./conversation/detailsPanel.ts";
 import { isReadOnly } from "./conversation/readOnly.ts";
 import { SideDrawer } from "./conversation/SideDrawer.tsx";
+import { usePanelGlide } from "./conversation/usePanelGlide.ts";
 import { useSessionInfo } from "./conversation/useSessionInfo.ts";
 import type { HistorySearch } from "./history/historySearch.ts";
 import type { SettingsSection } from "./Sidebar.tsx";
@@ -134,9 +135,11 @@ export function ConversationPage({
   }, [detailsShown]);
   // Refreshed only when toggling details ON (never during drag) so dragging doesn't re-render or break double-click reset.
   const [detailsDefaultSize, setDetailsDefaultSize] = useState(readDetailsSize);
+  const pageBodyRef = useRef<HTMLElement>(null);
+  const paneRef = useRef<HTMLDivElement>(null);
+  const { drawn, byHand } = usePanelGlide(panel, pageBodyRef, paneRef, detailsDefaultSize);
   const [narrow, setNarrow] = useState(false);
   const floating = narrow ? panel : undefined;
-  const pageBodyRef = useRef<HTMLElement>(null);
   const detailsToggleRef = useRef<HTMLButtonElement>(null);
   const [detailsTab, setDetailsTabState] = useState<SessionDetailsTab>(() => detailsTabMemory.get(id) ?? "changes");
   const setDetailsTab = useCallback(
@@ -161,30 +164,36 @@ export function ConversationPage({
   const chatHandleRef = useRef<ChatColumnHandle>(null);
   const focusComposer = useRef(false);
 
-  const showDetails = useCallback((next: boolean) => {
-    detailsRef.current = next;
-    localStorage.setItem(DETAILS_KEY, next ? "1" : "0");
-    startTransition(() => {
-      if (next) setDetailsDefaultSize(readDetailsSize());
-      setDetailsChoice(next);
-      setHistoryOpen(false);
-    });
-  }, []);
+  const showDetails = useCallback(
+    (next: boolean) => {
+      detailsRef.current = next;
+      localStorage.setItem(DETAILS_KEY, next ? "1" : "0");
+      byHand();
+      startTransition(() => {
+        if (next) setDetailsDefaultSize(readDetailsSize());
+        setDetailsChoice(next);
+        setHistoryOpen(false);
+      });
+    },
+    [byHand],
+  );
   const toggleDetails = useCallback(() => showDetails(!detailsRef.current), [showDetails]);
 
   const openHistory = useCallback(() => {
+    byHand();
     startTransition(() => {
       setDetailsDefaultSize(readDetailsSize());
       setHistoryOpen(true);
       setHistoryFocusTick((v) => v + 1);
     });
-  }, []);
+  }, [byHand]);
 
   const closeHistory = useCallback(() => {
     historySearch.current = undefined;
     focusComposer.current = true;
+    byHand();
     startTransition(() => setHistoryOpen(false));
-  }, []);
+  }, [byHand]);
   // Once it is closed, not before: under the drawer the chat is inert and takes no focus.
   useEffect(() => {
     if (historyOpen || !focusComposer.current) return;
@@ -336,10 +345,10 @@ export function ConversationPage({
     </StepNamesContext>
   );
 
-  const panelLabel = t(panel === "history" ? "history.title" : "session.details");
+  const panelLabel = t(drawn === "history" ? "history.title" : "session.details");
   const sidePanel = (
     <Suspense fallback={null}>
-      {panel === "history" && (
+      {drawn === "history" && (
         <ConversationHistory
           client={client}
           conversationId={id}
@@ -354,8 +363,8 @@ export function ConversationPage({
         />
       )}
       {/* Kept under the history: what was open in it, a file or a folder, is still open after. */}
-      {session && details && (
-        <Activity mode={panel === "details" ? "visible" : "hidden"}>
+      {session && (details || drawn === "details") && (
+        <Activity mode={drawn === "details" ? "visible" : "hidden"}>
           <SessionDetails
             key={effectiveInfo.id}
             client={client}
@@ -431,13 +440,21 @@ export function ConversationPage({
             }
           }}
         >
-          <ResizablePanel id="chat" defaultSize={panel && !narrow ? 100 - detailsDefaultSize : 100} minSize={35}>
+          <ResizablePanel id="chat" defaultSize={drawn && !narrow ? 100 - detailsDefaultSize : 100} minSize={35}>
             {chatColumn}
           </ResizablePanel>
-          {panel && !narrow && (
+          {drawn && !narrow && (
             <>
               <ResizableHandle aria-label={panelLabel} />
-              <ResizablePanel id="details" defaultSize={detailsDefaultSize} minSize={24} maxSize={65}>
+              <ResizablePanel
+                ref={paneRef}
+                id="details"
+                inert={!panel || undefined}
+                xstyle={conversationStyles.sidePane}
+                defaultSize={detailsDefaultSize}
+                minSize={24}
+                maxSize={65}
+              >
                 {sidePanel}
               </ResizablePanel>
             </>

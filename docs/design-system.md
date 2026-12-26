@@ -166,6 +166,9 @@ costs, percentages, line numbers) uses `fontVariantNumeric: "tabular-nums"`. Cod
 - Animate only `transform`, `opacity`, `color`, `background-color` and `border-color`. The guard refuses
   `transition: all` and transitions on `box-shadow`, `width` or `height`: scale a progress bar with
   `transform: scaleX()` instead.
+- The sidebar and the panel beside the chat are the exception: they glide as the person opens or closes them, and the
+  chat gives them room on the way. What is in them keeps its width. What opens by itself, on arriving at a task, is
+  there at once, and a very long chat takes its new width in one step (`views/conversation/usePanelGlide.ts`).
 - Gooko's own face on first-run setup's welcome screen is the one exception: it blinks and looks toward the pointer
   (`apps/desktop/src/views/onboarding/GookoFace.tsx`).
 - At most one loading indicator in view, and only while something runs. A turn at work shows Gooko's pixel mark

@@ -37,6 +37,8 @@ export const conversationStyles = stylex.create({
     minHeight: 0,
     display: "flex",
   },
+  // Its own ground: over a very long chat it glides across the text.
+  sidePane: { backgroundColor: colors.panel },
   sessionSplit: {
     flex: 1,
     minWidth: 0,

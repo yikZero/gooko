@@ -264,7 +264,8 @@ export function ResizableHandle({ className, xstyle, "aria-label": ariaLabel, re
 }
 
 const styles = stylex.create({
-  group: { display: "flex", width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  // Clipped, not hidden: the focus on something still off the edge would scroll the panes away.
+  group: { display: "flex", width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "clip" },
   vertical: { flexDirection: "column" },
   // While dragging: no text selection, and the panes don't take the pointer.
   resizing: { userSelect: "none" },
@@ -288,6 +289,8 @@ const styles = stylex.create({
   handleH: {
     width: 0,
     borderInlineStartWidth: 0.5,
+    // It takes no room: half a pixel more or less would lay out a whole pane again as the line comes or goes.
+    marginInlineStart: -0.5,
     borderColor: colors.line,
     cursor: "col-resize",
     // As on the sidebar's edge: a line that fades toward both ends.
