@@ -104,7 +104,7 @@ export async function handleAssistantDialog(
       if (input.only_if_running === true && !ctx.host.isRunning(peer.conversationId)) {
         return { sent: false, assistant: peer.id, reason: "not_running", note: "Assistant is not currently running a turn; nothing was sent." };
       }
-      const words = handedWords(0);
+      const words = handedWords();
       const message = briefWithPersonWords(text("message")!, words.said);
       const heldPending = ctx.store.attention.checkPeerHold(peer.conversationId, row.id, ctx.host.isRunning(peer.conversationId));
       if (heldPending) return heldPending;

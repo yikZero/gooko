@@ -594,7 +594,7 @@ test("work handed out can carry the person's last messages and the files they up
     user(fromScout(h.store, TEST_MAIN, "Scout's words are not theirs."), t0 + 5000),
   ]);
 
-  // Nothing goes along with a message to a session unless the assistant asks for it.
+  // Another assistant's message began this turn: what the person said before it is not about this work.
   await h.dialog(TEST_MAIN, "send_to_session", { session: "s1", message: "Fix the crash." });
   assert.equal(h.sent.at(-1)?.files, undefined);
   assert.doesNotMatch(h.sent.at(-1)!.message, /own words/);
@@ -614,6 +614,11 @@ test("work handed out can carry the person's last messages and the files they up
     reply("Done.", t0 + 6000),
     user(formatCommandKeyMarker("k-pasted", "See the attached images.\n\nAttached images saved on host:\n- pasted.png: /tmp/pasted.png"), t0 + 7000),
   ]);
+  // ... and with a message to work already under way.
+  await h.dialog(TEST_MAIN, "send_to_session", { session: "s1", message: "Another picture of it." });
+  assert.deepEqual(h.sent.at(-1)?.files, ["pasted.png"]);
+  await h.dialog(TEST_MAIN, "send_to_session", { session: "s1", message: "Carry on.", include_recent_messages: 0 });
+  assert.equal(h.sent.at(-1)?.files, undefined);
   const created: CreateSession[] = [];
   h.gooko.createSession = (request: CreateSession) => {
     created.push(request);
