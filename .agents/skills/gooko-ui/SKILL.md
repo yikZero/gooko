@@ -10,7 +10,7 @@ The look and the rules are in `docs/design-system.md`; this is how to write the 
 
 ## Where things go
 
-- `apps/desktop/src/components/ui/`: shared controls (Button, TextField, Select, Menu, Dialog, Tooltip, Toaster…).
+- `apps/desktop/src/components/ui/`: shared controls (Button, TextButton, TextField, Field, Select, Card, CardRow, Menu, Dialog, Tooltip, Toaster…).
   One file each, named after the component, no suffixes.
 - A component for one feature lives beside the screen that uses it (`views/routines/ScheduleRow.tsx`,
   `views/settings/SkillGrid.tsx`), not in `components/ui`.
@@ -64,6 +64,10 @@ The look and the rules are in `docs/design-system.md`; this is how to write the 
   second value in the `:root.dark` block. Tints worked out in code (avatar initials) use `oklch()` inside
   `apps/desktop/src/theme/` so their lightness holds across hues (`scripts/guard.mjs` rejects color literals outside `theme/`).
 - A text area grows with `field-sizing: content` between a `min-height` and `max-height` in `lh`; no measuring in JS.
+- The focus ring comes from `base.css`: write no `outline` for it. A full-width row, and anything a parent cuts off (a `Card
+  flush`), only sets `outlineOffset: focusRing.inside`. Tokens are strings: `-token` compiles to `NaN`.
+- Text takes `fontSize.x` with `lineHeight.x`, a control's height comes from `controlHeight`. Lists in a card are `Card flush`
+  with `CardRow`; a label and a hint around a control without its own are `Field` (`docs/design-system.md` §8).
 - Borders use longhands (`borderWidth`, `borderStyle`, `borderColor`; enforced by `scripts/guard.mjs`).
 - Never `cursor: "pointer"`: `@layer cursor` in `base.css` follows the person's setting.
 - Transitions name their properties and stay on `transform`, `opacity` and colors; no `all`, `box-shadow`, `width`
