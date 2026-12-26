@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dot } from "@/components/ui/Dot";
 import { toast } from "@/components/ui/Toaster";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight } from "@/theme/tokens.stylex";
 import { type GookoClient, useClient } from "../../client.ts";
 import { useT } from "../../i18n.ts";
 import { reopenSetup, STEP_ORDER, STEP_TITLES } from "../setup/setupSteps.ts";
@@ -16,7 +16,16 @@ import { settingsStyles } from "./settings.styles.ts";
 
 const local = stylex.create({
   wrap: { marginTop: 24 },
-  list: { display: "flex", flexWrap: "wrap", columnGap: 16, rowGap: 4, marginTop: 6, fontSize: 12, color: colors.muted },
+  list: {
+    display: "flex",
+    flexWrap: "wrap",
+    columnGap: 16,
+    rowGap: 4,
+    marginTop: 6,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    color: colors.muted,
+  },
   item: { display: "inline-flex", alignItems: "center", gap: 6 },
 });
 

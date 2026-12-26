@@ -29,7 +29,7 @@ import { checkTone, splitChecks } from "./settingsRules.ts";
 
 const local = stylex.create({
   checkTitle: { display: "inline-flex", alignItems: "center", gap: 8 },
-  detail: { fontFamily: typography.mono, fontSize: 12, overflowWrap: "anywhere" },
+  detail: { fontFamily: typography.mono },
   hint: { color: colors.text },
   last: { marginTop: 32 },
 });

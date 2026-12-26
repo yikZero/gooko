@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { fieldStyles } from "@/components/ui/field.styles";
 import { Kbd } from "@/components/ui/Kbd";
 import { IconChevronRightMedium, IconMagnifyingGlass } from "@/icons/central";
-import { colors, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import { ProviderMark } from "../../components/ProviderMark.tsx";
 import { Icon } from "../../icon.tsx";
 
@@ -189,7 +189,7 @@ export function IntegrationPicker({
 }
 
 /** Seven providers and the start of the next, which says there are more; a short window takes from it. */
-const LIST_HEIGHT = 428;
+const LIST_HEIGHT = 424;
 
 const styles = stylex.create({
   picker: { display: "flex", flexDirection: "column", flex: "1 1 auto", minWidth: 0, minHeight: 0 },
@@ -200,7 +200,7 @@ const styles = stylex.create({
     gap: 12,
     height: 48,
     paddingInline: 20,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
     color: colors.muted,
@@ -214,14 +214,31 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     color: colors.ink,
     font: "inherit",
-    fontSize: 14,
+    fontSize: fontSize.input,
+    lineHeight: lineHeight.input,
     outline: "none",
     "::placeholder": { color: colors.faint },
     "::-webkit-search-cancel-button": { display: "none" },
   },
   split: { display: "grid", gridTemplateColumns: "264px minmax(0, 1fr)", flexGrow: 0, flexShrink: 1, flexBasis: LIST_HEIGHT, minHeight: 0 },
-  list: { minHeight: 0, overflowY: "auto", padding: 8, borderRightWidth: 1, borderRightStyle: "solid", borderRightColor: colors.line, scrollbarWidth: "thin" },
-  groupLabel: { paddingTop: 10, paddingBottom: 6, paddingInline: 12, fontSize: 12, fontWeight: 500, color: colors.muted },
+  list: {
+    minHeight: 0,
+    overflowY: "auto",
+    padding: 8,
+    borderRightWidth: 0.5,
+    borderRightStyle: "solid",
+    borderRightColor: colors.line,
+    scrollbarWidth: "thin",
+  },
+  groupLabel: {
+    paddingTop: 10,
+    paddingBottom: 6,
+    paddingInline: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    fontWeight: 500,
+    color: colors.muted,
+  },
   row: {
     display: "flex",
     alignItems: "center",
@@ -235,9 +252,17 @@ const styles = stylex.create({
   },
   rowOn: { backgroundColor: { default: colors.select, ":hover": colors.select } },
   rowText: { display: "grid", flex: 1, minWidth: 0 },
-  rowName: { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 13, lineHeight: "18px", fontWeight: 500, color: colors.strong },
+  rowName: {
+    overflow: "hidden",
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    fontWeight: 500,
+    color: colors.strong,
+  },
   rowPoint: { flexShrink: 0, color: colors.muted },
-  rowPlan: { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 12, lineHeight: "18px", color: colors.muted },
+  rowPlan: { overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   tile: {
     display: "grid",
     flex: "none",
@@ -246,7 +271,7 @@ const styles = stylex.create({
     boxShadow: shadows.control,
     color: colors.strong,
   },
-  tileSmall: { width: 28, height: 28, borderRadius: 7 },
+  tileSmall: { width: 28, height: 28, borderRadius: radii.sm },
   tileLarge: { width: 52, height: 52, borderRadius: 12 },
   // In the middle of its half, a little above the center; the buttons stay in place from one provider to the next.
   detail: {
@@ -270,15 +295,24 @@ const styles = stylex.create({
     gap: 8,
     marginTop: 16,
     marginBottom: 0,
-    fontSize: 16,
+    fontSize: fontSize.heading,
     fontWeight: 500,
-    lineHeight: "24px",
+    lineHeight: lineHeight.heading,
     color: colors.strong,
   },
-  tag: { paddingInline: 6, borderRadius: radii.xs, backgroundColor: colors.tray, fontSize: 12, fontWeight: 400, lineHeight: "18px", color: colors.text },
-  description: { marginTop: 4, marginBottom: 24, fontSize: 13, lineHeight: "20px", color: colors.muted, textWrap: "balance" },
+  tag: {
+    paddingBlock: 2,
+    paddingInline: 8,
+    borderRadius: radii.xs,
+    backgroundColor: colors.tray,
+    fontSize: fontSize.small,
+    fontWeight: 400,
+    lineHeight: lineHeight.small,
+    color: colors.text,
+  },
+  description: { marginTop: 4, marginBottom: 24, fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.muted, textWrap: "balance" },
   actions: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 },
-  empty: { margin: 0, paddingBlock: 24, textAlign: "center", fontSize: 12, color: colors.muted },
+  empty: { margin: 0, paddingBlock: 24, textAlign: "center", fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.muted },
   foot: {
     display: "flex",
     flexShrink: 0,
@@ -287,10 +321,11 @@ const styles = stylex.create({
     gap: 12,
     height: 44,
     paddingInline: 20,
-    borderTopWidth: 1,
+    borderTopWidth: 0.5,
     borderTopStyle: "solid",
     borderTopColor: colors.line,
-    fontSize: 12,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
   },
   count: { display: "inline-flex", alignItems: "center", gap: 8 },

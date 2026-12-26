@@ -2,7 +2,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { Fold, FoldChevron } from "@/components/ui/Fold";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, motion, radii } from "@/theme/tokens.stylex";
 import { settingsStyles } from "./settings.styles.ts";
 
 export function SettingsFold({ title, desc, defaultOpen = false, children }: { title: string; desc?: string; defaultOpen?: boolean; children: ReactNode }) {
@@ -50,7 +50,7 @@ const styles = stylex.create({
   toggle: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
     marginInline: -2,
     padding: 2,
     borderWidth: 0,
@@ -63,12 +63,11 @@ const styles = stylex.create({
     font: "inherit",
     textAlign: "left",
     transitionProperty: "color",
-    transitionDuration: "140ms",
+    transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 2,
   },
   chevron: { color: colors.muted },
+  // Under the title: past the chevron (12) and its gap.
   desc: {
     paddingLeft: 20,
   },

@@ -5,7 +5,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import * as stylex from "@stylexjs/stylex";
 import { sx } from "@/components/ui/sx";
-import { colors, layout, motion, radii, themePreview } from "@/theme/tokens.stylex";
+import { colors, fontSize, layout, lineHeight, motion, radii, shadows, themePreview } from "@/theme/tokens.stylex";
 import { useT } from "../../i18n.ts";
 import type { ThemeMode } from "../../theme.ts";
 
@@ -109,7 +109,7 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
     minWidth: 0,
     padding: 0,
     margin: 0,
@@ -117,8 +117,6 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     textAlign: "center",
     color: colors.text,
-    outline: { default: "none", ":focus-visible": `2px solid ${colors.focus}` },
-    outlineOffset: 3,
     borderRadius: radii.md,
     userSelect: "none",
   },
@@ -141,7 +139,7 @@ const styles = stylex.create({
       [REDUCED_MOTION]: "none",
     },
     transitionProperty: "border-color, transform",
-    transitionDuration: "140ms, 160ms",
+    transitionDuration: `${motion.fast}, ${motion.base}`,
     transitionTimingFunction: `ease, ${layout.ease}`,
   },
   frameChecked: {
@@ -163,9 +161,10 @@ const styles = stylex.create({
     position: "absolute",
     inset: 0,
     borderRadius: "inherit",
-    boxShadow: `inset 0 0 0 0.5px ${colors.lineStrong}`,
+    boxShadow: shadows.hairlineInsetStrong,
     pointerEvents: "none",
   },
+  // A drawn window: its sizes are those of the picture, not steps of the spacing.
   mini: {
     display: "flex",
     width: "100%",
@@ -319,8 +318,8 @@ const styles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     fontWeight: 500,
     color: {
       default: colors.muted,

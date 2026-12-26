@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { StatusText } from "@/components/StatusText";
 import { sx } from "@/components/ui/sx";
 import { IconMoon } from "@/icons/central";
-import { colors, radii } from "@/theme/tokens.stylex";
+import { colors, fontSize, lineHeight, radii, shadows } from "@/theme/tokens.stylex";
 import { useClock } from "../../clock.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -107,7 +107,7 @@ const styles = stylex.create({
   wrap: {
     containerType: "inline-size",
     paddingTop: 2,
-    paddingBottom: 14,
+    paddingBottom: 12,
     paddingInline: 16,
     display: "flex",
     flexDirection: "column",
@@ -118,15 +118,15 @@ const styles = stylex.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    fontSize: 12,
-    lineHeight: "16px",
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
   summary: {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 6,
   },
   moon: {
     color: colors.muted,
@@ -142,7 +142,7 @@ const styles = stylex.create({
     height: "100%",
     borderRadius: radii.pill,
     backgroundColor: colors.page,
-    boxShadow: `inset 0 0 0 0.5px ${colors.lineStrong}`,
+    boxShadow: shadows.hairlineInsetStrong,
     overflow: "hidden",
   },
   segment: {
@@ -157,6 +157,7 @@ const styles = stylex.create({
     top: -2,
     bottom: -2,
     width: 2,
+    // Half its width: its middle is the minute.
     marginLeft: -1,
     backgroundColor: colors.ink,
     borderRadius: 1,
@@ -164,9 +165,9 @@ const styles = stylex.create({
   },
   ticks: {
     position: "relative",
-    height: 15,
-    fontSize: 11,
-    lineHeight: "15px",
+    height: 16,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
     color: colors.muted,
     fontVariantNumeric: "tabular-nums",
   },
