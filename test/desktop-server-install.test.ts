@@ -1,14 +1,15 @@
-// The desktop app's install of its own server (apps/desktop/electron/server-install.ts) and the protocol check
+// The desktop app's install of its own server (apps/desktop/electron/server-install.ts, src/standalone/launch-agent.ts) and the protocol check
 // (apps/desktop/src/protocolCompat.ts).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { chmodSync, closeSync, constants, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { serverCompat } from "../apps/desktop/src/protocolCompat.ts";
 import { FALLBACK_PATH } from "../src/login-path.ts";
 import { PROTOCOL_VERSION } from "../src/protocol.ts";
+import { launchAgent } from "../src/standalone/launch-agent.ts";
 import { scratch } from "./helpers.ts";
 
 const require = createRequire(import.meta.url);
@@ -20,9 +21,8 @@ test("the LaunchAgent runs the installed copy's launcher, Node and server, with 
   const before = process.env.GOOKO_HOME;
   process.env.GOOKO_HOME = join(home, "a&b");
   try {
-    const { plistText } = require("../apps/desktop/electron/server-install.ts");
     const helper = join(home, "a&b", "server", "Gooko Server.app");
-    const text: string = plistText(helper);
+    const text: string = launchAgent({ helper, state: dirname(helper) });
     const file = join(home, "agent.plist");
     writeFileSync(file, text);
     const plist = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", file], { encoding: "utf8" }));
@@ -43,9 +43,8 @@ test("the LaunchAgent runs the installed copy's launcher, Node and server, with 
 });
 
 test("the LaunchAgent's PATH is the copy's bin/ and the fixed fallback the server starts from", () => {
-  const { plistText } = require("../apps/desktop/electron/server-install.ts");
   const helper = "/Users/me/.gooko/server/Gooko Server.app";
-  const path = /<key>PATH<\/key><string>([^<]*)<\/string>/.exec(plistText(helper))?.[1];
+  const path = /<key>PATH<\/key><string>([^<]*)<\/string>/.exec(launchAgent({ helper, state: dirname(helper) }))?.[1];
   assert.equal(path, [`${helper}/Contents/Resources/bin`, ...FALLBACK_PATH].join(":"));
 });
 
@@ -65,12 +64,12 @@ test("the app starts its server's update only for a newer build it has not faile
   process.env.HOME = join(root, "user");
   process.env.GOOKO_HOME = join(root, "user", ".gooko");
   try {
-    const { failedBefore, plistText, syncServer } = require("../apps/desktop/electron/server-install.ts");
+    const { failedBefore, newerInPlace, syncServer } = require("../apps/desktop/electron/server-install.ts");
     const server = join(root, "user", ".gooko", "server");
     const installed = helper(join(server, "Gooko Server.app"), 117);
     mkdirSync(join(root, "user", "Library", "LaunchAgents"), { recursive: true });
     const { launchdLabel } = require("../apps/desktop/electron/identity.json");
-    writeFileSync(join(root, "user", "Library", "LaunchAgents", `${launchdLabel}.plist`), plistText(installed));
+    writeFileSync(join(root, "user", "Library", "LaunchAgents", `${launchdLabel}.plist`), launchAgent({ helper: installed, state: server }));
     const app = { isPackaged: false };
     const appJson = join(server, "app.json");
     const bundle = (build: number) => {
@@ -80,7 +79,9 @@ test("the app starts its server's update only for a newer build it has not faile
     bundle(116);
     assert.equal(syncServer(app), undefined);
     assert.ok(!existsSync(appJson), "an older app does not become where updates come from");
+    assert.equal(newerInPlace(app)?.id, "0.1.0+117", "nor does its Repair put its older server in place");
     bundle(117);
+    assert.equal(newerInPlace(app), undefined);
     assert.equal(syncServer(app), undefined);
     assert.ok(existsSync(appJson));
 
@@ -122,12 +123,12 @@ test("the app does not take over its server's updates for an older version, what
   process.env.HOME = join(root, "user");
   process.env.GOOKO_HOME = join(root, "user", ".gooko");
   try {
-    const { plistText, syncServer } = require("../apps/desktop/electron/server-install.ts");
+    const { syncServer } = require("../apps/desktop/electron/server-install.ts");
     const server = join(root, "user", ".gooko", "server");
     const installed = helper(join(server, "Gooko Server.app"), 204, "0.2.0-beta.1");
     mkdirSync(join(root, "user", "Library", "LaunchAgents"), { recursive: true });
     const { launchdLabel } = require("../apps/desktop/electron/identity.json");
-    writeFileSync(join(root, "user", "Library", "LaunchAgents", `${launchdLabel}.plist`), plistText(installed));
+    writeFileSync(join(root, "user", "Library", "LaunchAgents", `${launchdLabel}.plist`), launchAgent({ helper: installed, state: server }));
     // A hotfix of the version before, built later.
     process.env.GOOKO_SERVER_HELPER_APP = helper(join(root, "hotfix", "Gooko.app", "Contents", "Helpers", "Gooko Server.app"), 208, "0.1.2");
     assert.equal(syncServer({ isPackaged: false }), undefined);
@@ -146,7 +147,7 @@ test("a service set up under the launchd label is found as the app's", { skip: p
   process.env.HOME = join(root, "user");
   process.env.GOOKO_HOME = join(root, "user", ".gooko");
   try {
-    const { installedServer, plistText } = require("../apps/desktop/electron/server-install.ts");
+    const { installedServer } = require("../apps/desktop/electron/server-install.ts");
     const { plistPath } = require("../apps/desktop/electron/local.ts");
     const identity = require("../apps/desktop/electron/identity.json");
     const agents = join(root, "user", "Library", "LaunchAgents");
@@ -156,7 +157,7 @@ test("a service set up under the launchd label is found as the app's", { skip: p
     assert.equal(plistPath(), current, "nothing set up: the current label");
 
     const installed = helper(join(root, "user", ".gooko", "server", "Gooko Server.app"), 117);
-    writeFileSync(current, plistText(installed));
+    writeFileSync(current, launchAgent({ helper: installed, state: dirname(installed) }));
     assert.equal(plistPath(), current);
     assert.deepEqual(installedServer(), { mode: "app", release: { id: "0.1.0+117", version: "0.1.0", build: 117 } });
   } finally {

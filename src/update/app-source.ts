@@ -6,7 +6,9 @@
 // place while the old copy still runs: the next run boot-tests that copy and restarts onto it, nothing to move.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { sideBySide } from "./copies.ts";
+import { readReleaseFile } from "../release.ts";
+import { compareReleases } from "../shared/version.ts";
+import { type Copies, sideBySide } from "./copies.ts";
 import type { ReleaseSource } from "./types.ts";
 
 type Run = (command: string, args: readonly string[], options?: { timeoutMs?: number }) => Promise<string>;
@@ -24,7 +26,7 @@ export interface AppSourceParts {
 const serverDir = (helper: string) => join(helper, "Contents", "Resources", "server");
 
 /**
- * The app whose copy of the server updates the installed one: the desktop app records where it runs from at each
+ * The app whose copy of the server may update the installed one: the desktop app records where it runs from at each
  * start (`server/app.json`); without that, the usual place.
  */
 export function appHelperFor(serverRoot: string): string {
@@ -34,25 +36,43 @@ export function appHelperFor(serverRoot: string): string {
   } catch {}
   return "/Applications/Gooko.app/Contents/Helpers/Gooko Server.app";
 }
+
+/**
+ * That app's copy, when it is newer than the server that runs; undefined when it is not, or there is no app: then the
+ * update comes from the release feed (src/update/standalone-source.ts).
+ */
+export function newerApp(serverRoot: string, running: string | undefined, helper = appHelperFor(serverRoot)): string | undefined {
+  const carried = readReleaseFile(serverDir(helper));
+  if (!carried) return undefined;
+  const id = running ? /^(.+)\+(\d+)$/.exec(running) : null;
+  // One that does not answer, or from before release ids: the copy in place says what it is.
+  const current = id ? { version: id[1]!, build: Number(id[2]) } : readReleaseFile(serverDir(join(serverRoot, "Gooko Server.app")));
+  if (!current) return helper;
+  return (compareReleases(carried, current) ?? 0) > 0 ? helper : undefined;
+}
+
 const nodeOf = (helper: string) => join(helper, "Contents", "Resources", "node");
+
+/** The Mac's copy at `installed` and the ones beside it; `target` is what a reason calls the one to come. */
+export const helperCopies = (installed: string, target = "the app's server"): Copies => sideBySide({ installed, target, serverDir, nodeOf });
+
+/** `candidate` has the same signer as the installed copy (an ad-hoc build has none to compare: then only that it is intact). */
+export async function verifySigner(run: Run, installed: string, candidate: string): Promise<string> {
+  await run("codesign", ["--verify", "--deep", "--strict", candidate]);
+  const described = await run("codesign", ["--display", "--requirements", "-", installed]);
+  const requirement = /designated => (.+)/.exec(described)?.[1]?.trim();
+  if (!requirement) throw new Error(`the running copy has no designated requirement to check the new one against:\n${described.trim()}`);
+  if (requirement.startsWith("cdhash")) return "intact (the running copy is ad-hoc signed: no signer to compare)";
+  await run("codesign", ["--verify", "--deep", "--strict", "--test-requirement", `=${requirement}`, candidate]);
+  return "intact, signed like the running copy";
+}
 
 /** Where the app copy lives, for the report: `/Applications/Gooko.app` rather than its helper inside. */
 const appOf = (helper: string) => (/\.app\/Contents\/Helpers\/[^/]+\.app\/?$/.test(helper) ? dirname(dirname(dirname(helper))) : helper);
 
 export function appSource(parts: AppSourceParts): ReleaseSource {
   const { installed, run } = parts;
-  const copies = sideBySide({ installed, target: "the app's server", serverDir, nodeOf });
-
-  /** Same signer as the running copy (an ad-hoc build has none to compare: then only that it is intact). */
-  const verify = async () => {
-    await run("codesign", ["--verify", "--deep", "--strict", parts.from]);
-    const described = await run("codesign", ["--display", "--requirements", "-", installed]);
-    const requirement = /designated => (.+)/.exec(described)?.[1]?.trim();
-    if (!requirement) throw new Error(`the running copy has no designated requirement to check the new one against:\n${described.trim()}`);
-    if (requirement.startsWith("cdhash")) return "intact (the running copy is ad-hoc signed: no signer to compare)";
-    await run("codesign", ["--verify", "--deep", "--strict", "--test-requirement", `=${requirement}`, parts.from]);
-    return "intact, signed like the running copy";
-  };
+  const copies = helperCopies(installed);
 
   return {
     async plan(options, running) {
@@ -64,7 +84,7 @@ export function appSource(parts: AppSourceParts): ReleaseSource {
     },
     prepare: (plan) =>
       copies.prepare(plan, {
-        verify,
+        verify: () => verifySigner(run, installed, parts.from),
         async fill(next) {
           await run("/usr/bin/ditto", [parts.from, next], { timeoutMs: 10 * 60_000 });
           // Copied out of a downloaded app: the quarantine flag would stop launchd from running it.

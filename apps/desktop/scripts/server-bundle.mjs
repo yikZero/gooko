@@ -31,7 +31,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-const SERVER_PARTS = ["src", "extensions", "skills", "templates", "package.json", "LICENSE", "NOTICE"];
+const SERVER_PARTS = ["src", "extensions", "skills", "templates", "package.json", "LICENSE", "NOTICE", "apps/desktop/electron/identity.json"];
 
 /** What a bundle is built for, by Node's names, and what its native files are (`binaryKind`). */
 const NATIVE = { "darwin-arm64": "macho-arm64", "linux-x64": "elf-x64", "linux-arm64": "elf-arm64" };

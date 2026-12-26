@@ -7,40 +7,20 @@
 //   - `KillMode=process`: only the server is stopped. A conversation's background jobs and the updater, which the server
 //     started, go on over its restart; Pi's processes end with their input.
 //   - gooko.env is read by the launcher (scripts/gooko-server.sh), as a shell reads it, not by systemd.
-import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import type { GookoHome } from "../home.ts";
-import { tryLock } from "../lock.ts";
 import { INSTALL_DIR, readReleaseFile } from "../release.ts";
 import { compareReleases } from "../shared/version.ts";
-import { ensureUpdateDirs, updatePaths } from "../update/report.ts";
 import { packageCopies } from "../update/standalone-source.ts";
 import { liveStatus } from "../update/system.ts";
+import { commandLink, commandLinkPath } from "./command-link.ts";
+import { execSystem, holdUpdates, type Service, type ServiceOptions, START_TIMEOUT_MS, waitForRelease } from "./service.ts";
 
 export const UNIT = "gooko-server.service";
 /** The drain of a stop (src/main.ts) fits in it. */
 const STOP_SECONDS = 180;
-const START_TIMEOUT_MS = 90_000;
-
-export interface CommandResult {
-  readonly status: number | null;
-  readonly output: string;
-}
-export type Exec = (command: string, args: readonly string[], timeoutMs?: number) => CommandResult;
-
-/** A login over SSH or sudo may come without the runtime directory's variable, which `systemctl --user` finds its manager by. */
-function userManagerEnv(): NodeJS.ProcessEnv {
-  const runtime = `/run/user/${userInfo().uid}`;
-  return process.env.XDG_RUNTIME_DIR || !existsSync(runtime) ? process.env : { ...process.env, XDG_RUNTIME_DIR: runtime };
-}
-
-const execSystem: Exec = (command, args, timeoutMs = 30_000) => {
-  const result = spawnSync(command, [...args], { encoding: "utf8", timeout: timeoutMs, env: userManagerEnv() });
-  return { status: result.status, output: `${result.stdout ?? ""}${result.stderr ?? ""}${result.error ? String(result.error.message) : ""}`.trim() };
-};
 
 export interface ServicePaths {
   readonly root: string;
@@ -58,7 +38,7 @@ export function servicePaths(home: Pick<GookoHome, "root">, userHome = homedir()
     installed: join(home.root, "server", "release"),
     log: join(home.root, "server", "logs", "gooko.log"),
     unit: join(configHome || join(userHome, ".config"), "systemd", "user", UNIT),
-    link: join(userHome, ".local", "bin", "gooko-server"),
+    link: commandLinkPath(userHome),
   };
 }
 
@@ -90,56 +70,24 @@ WantedBy=default.target
 `;
 }
 
-/** Whether `link` is ours to make or remove: nothing there, or a link into a Gooko package. */
-function ourLink(link: string): boolean {
-  try {
-    return lstatSync(link).isSymbolicLink() && readlinkSync(link).endsWith("/gooko-server");
-  } catch {
-    return true;
-  }
-}
-
-export interface ServiceOptions {
-  readonly home: GookoHome;
+export interface SystemdOptions extends ServiceOptions {
   readonly paths?: ServicePaths;
-  /** The package this command runs from. */
-  readonly from?: string;
-  readonly exec?: Exec;
-  readonly say?: (line: string) => void;
-  /** Resolves with the release of the server that answers now, if one does. */
-  readonly live?: () => Promise<string | undefined>;
-  readonly startTimeoutMs?: number;
 }
 
-export interface SystemdService {
-  install(): Promise<void>;
-  uninstall(): void;
-  /** Waits until it runs again, unless told not to (`--no-block`): it stops once running turns have ended. */
-  restart(options?: { readonly wait: boolean }): void;
-  status(): CommandResult;
-}
-
-export function systemdService(options: ServiceOptions): SystemdService {
+export function systemdService(options: SystemdOptions): Service {
   const { home, exec = execSystem, say = console.log, startTimeoutMs = START_TIMEOUT_MS } = options;
   const paths = options.paths ?? servicePaths(home);
   const from = options.from ?? dirname(INSTALL_DIR);
   const serverDir = join(home.root, "server");
   const live = options.live ?? (async () => (await liveStatus(serverDir))?.release);
   const { installed } = paths;
+  const link = commandLink({ command: join(installed, "gooko-server"), say, userHome: dirname(dirname(dirname(paths.link))) });
   const copies = packageCopies(installed);
 
   const systemctl = (...args: string[]) => exec("systemctl", ["--user", ...args], (STOP_SECONDS + 20) * 1000);
   const must = (...args: string[]) => {
     const result = systemctl(...args);
     if (result.status !== 0) throw new Error(`systemctl --user ${args.join(" ")} failed: ${result.output}`);
-  };
-  /** The update lock: no update moves the package or restarts the service meanwhile. */
-  const holdUpdates = () => {
-    const updates = updatePaths(serverDir);
-    ensureUpdateDirs(updates);
-    const unlock = tryLock(updates.lock);
-    if (!unlock) throw new Error("an update or another install is running; try again once it is done");
-    return unlock;
   };
   const needManager = () => {
     const { status, output } = systemctl("show-environment");
@@ -158,20 +106,12 @@ export function systemdService(options: ServiceOptions): SystemdService {
       say(`\nIt stops when you log out, and does not start at boot, until you run once:\n  sudo loginctl enable-linger ${user}`);
   };
 
-  const link = () => {
-    if (!ourLink(paths.link)) return say(`${paths.link} is something else and was left alone; the command is ${join(installed, "gooko-server")}`);
-    mkdirSync(dirname(paths.link), { recursive: true });
-    rmSync(paths.link, { force: true });
-    symlinkSync(join(installed, "gooko-server"), paths.link);
-    if (!(process.env.PATH ?? "").split(":").includes(dirname(paths.link))) say(`${dirname(paths.link)} is not on your PATH yet; the command is ${paths.link}`);
-  };
-
   return {
     async install() {
       const release = readReleaseFile(join(from, "server"));
       if (release?.kind !== "standalone") throw new Error(`${from} is not the server's package; see docs/server.md`);
       needManager();
-      const unlock = holdUpdates();
+      const unlock = holdUpdates(serverDir);
       try {
         mkdirSync(dirname(paths.log), { recursive: true, mode: 0o700 });
         const target = copies.releaseOf(from)!;
@@ -191,14 +131,10 @@ export function systemdService(options: ServiceOptions): SystemdService {
         if (systemctl("is-active", "--quiet", UNIT).status === 0) say("stopping the running server (running turns finish first)");
         systemctl("stop", UNIT);
         if (!inPlace) copies.swapIn();
-        link();
+        link.make();
         must("enable", UNIT);
         must("start", UNIT);
-        const deadline = Date.now() + startTimeoutMs;
-        while ((await live().catch(() => undefined)) !== target.id) {
-          if (Date.now() >= deadline) throw new Error(`the server did not start in time; its log: ${paths.log}`);
-          await sleep(250);
-        }
+        await waitForRelease({ live, id: target.id, timeoutMs: startTimeoutMs, log: paths.log });
         say(`Gooko server ${target.id} is running`);
         linger();
       } finally {
@@ -207,12 +143,12 @@ export function systemdService(options: ServiceOptions): SystemdService {
     },
     uninstall() {
       needManager();
-      const unlock = holdUpdates();
+      const unlock = holdUpdates(serverDir);
       try {
         systemctl("disable", "--now", UNIT);
         rmSync(paths.unit, { force: true });
         must("daemon-reload");
-        if (ourLink(paths.link)) rmSync(paths.link, { force: true });
+        link.remove();
         say(`removed the service. Your data and the program are still in ${home.root}`);
       } finally {
         unlock();

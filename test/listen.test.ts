@@ -20,7 +20,8 @@ import { freePort, scratch, TEST_USER, testStore, zhError } from "./helpers.ts";
 const raw = (home: GookoHome) => JSON.parse(readFileSync(join(home.root, "settings.json"), "utf8")) as Record<string, unknown>;
 const NO_BIND: NodeJS.ProcessEnv = {};
 /** The rules of a Mac's server, wherever the test runs. */
-const MAC: ListenHost = { platform: "darwin" };
+const plainNic = (address: string) => ({ address, netmask: "", family: "IPv4" as const, mac: "", internal: false, cidr: null });
+const MAC: ListenHost = { platform: "darwin", interfaces: { en0: [plainNic("192.168.1.20")] } };
 
 /** A non-loopback IPv4 address of this machine, to reach a listener on every interface from (none: loopback only). */
 const otherAddress = Object.values(networkInterfaces())
@@ -106,9 +107,8 @@ test("pairing links offer only the addresses listened on", () => {
 });
 
 test("a server that is no Mac opens on its mesh VPN address alone, and only its own machine opens it further", () => {
-  const nic = (address: string) => ({ address, netmask: "", family: "IPv4" as const, mac: "", internal: false, cidr: null });
-  const onVps: ListenHost = { platform: "linux", interfaces: { eth0: [nic("203.0.113.7")] } };
-  const onMesh: ListenHost = { platform: "linux", interfaces: { eth0: [nic("203.0.113.7")], tailscale0: [nic("100.64.0.3")] } };
+  const onVps: ListenHost = { platform: "linux", interfaces: { eth0: [plainNic("203.0.113.7")] } };
+  const onMesh: ListenHost = { platform: "linux", interfaces: { eth0: [plainNic("203.0.113.7")], tailscale0: [plainNic("100.64.0.3")] } };
   const newHome = (name: string) => {
     const home = gookoHome({ GOOKO_HOME: scratch(name) });
     prepareHome(home);
@@ -136,6 +136,28 @@ test("a server that is no Mac opens on its mesh VPN address alone, and only its 
   // An address chosen on the machine is what pairing and Settings turn on again.
   saveSettings(vps, { listenOnNetwork: false, listenOn: "0.0.0.0" });
   assert.deepEqual(openForPairing(vps, NO_BIND, onVps), { address: "0.0.0.0", source: "settings", turnedOn: true });
+});
+
+test("a rented Mac with a public address opens no more than a Linux server does", () => {
+  const home = (name: string) => {
+    const home = gookoHome({ GOOKO_HOME: scratch(name) });
+    prepareHome(home);
+    pinListenOnNetwork(home);
+    return home;
+  };
+  const rented = { en0: [plainNic("203.0.113.7")], en1: [plainNic("192.168.1.20")] };
+  const closed = home("listen-mac-public");
+  assert.deepEqual(openForPairing(closed, NO_BIND, { platform: "darwin", interfaces: rented }), {
+    address: "127.0.0.1",
+    source: "settings",
+    turnedOn: false,
+  });
+  const mesh = { ...rented, utun4: [plainNic("100.64.0.3")] };
+  assert.equal(openForPairing(closed, NO_BIND, { platform: "darwin", interfaces: mesh }).address, "100.64.0.3");
+
+  // At home, the mesh VPN beside the Wi-Fi changes nothing.
+  const atHome = { en0: [plainNic("192.168.1.20")], utun4: [plainNic("100.64.0.3")] };
+  assert.equal(openForPairing(home("listen-mac-home"), NO_BIND, { platform: "darwin", interfaces: atHome }).address, "0.0.0.0");
 });
 
 /** An authenticated client: its welcome, and the next message it is sent. */

@@ -22,6 +22,9 @@ export function isMeshVpnAddress(address: string): boolean {
   return Number(octets[0]) === 100 && second >= 64 && second <= 127;
 }
 
+/** A home or office network's address (RFC 1918): none that the public internet reaches. */
+export const isPrivateAddress = (address: string): boolean => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address);
+
 export interface PairingPayload {
   readonly v: 1;
   readonly urls: readonly string[];

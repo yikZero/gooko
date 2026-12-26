@@ -3,8 +3,9 @@
 // (`standalone`, docs/server.md). The last two are packaged: `release.json` gives the version and build, and there is
 // no `.git`. Updates compare these ids, and the app compares them with its own.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gitAvailable } from "./git-available.ts";
 
@@ -79,5 +80,13 @@ export function currentRelease(dir = INSTALL_DIR): Release {
   return { mode: "source", id: commit ?? "unknown", version, ...(commit ? { commit } : {}) };
 }
 
-/** How a person runs Gooko's command line here: the package's own command, or the checkout's script. */
-export const cliCommand = (): string => (readReleaseFile(INSTALL_DIR)?.kind === "standalone" ? "gooko-server" : "node src/cli.ts");
+/**
+ * How a person runs Gooko's command line here: a checkout's script, or a packaged copy's command by the shortest name
+ * that works (`~/.local/bin` is on no Mac's PATH by itself, and a server the app set up may have no link there).
+ */
+export function cliCommand(env: NodeJS.ProcessEnv = process.env, dir = INSTALL_DIR): string {
+  if (!readReleaseFile(dir)) return "node src/cli.ts";
+  if ((env.PATH ?? "").split(":").some((path) => path && existsSync(join(path, "gooko-server")))) return "gooko-server";
+  if (existsSync(join(env.HOME || homedir(), ".local", "bin", "gooko-server"))) return "~/.local/bin/gooko-server";
+  return `"${join(dirname(dir), "gooko-server")}"`;
+}

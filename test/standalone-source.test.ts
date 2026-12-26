@@ -29,16 +29,22 @@ function serverCopy(path: string, build: number, version = "0.4.0") {
   writeFileSync(join(path, "server", "release.json"), JSON.stringify({ version, build, kind: "standalone" }));
   writeFileSync(join(path, "node"), "");
 }
+function macCopy(path: string, build: number) {
+  const resources = join(path, "Contents", "Resources");
+  mkdirSync(join(resources, "server"), { recursive: true });
+  writeFileSync(join(resources, "server", "release.json"), JSON.stringify({ version: "0.4.0", build }));
+  writeFileSync(join(resources, "node"), "");
+}
 const buildAt = (path: string) => (JSON.parse(readFileSync(join(path, "server", "release.json"), "utf8")) as { build: number }).build;
 
 /** The server's copy in `from` as a published package, with its SHA-256 file. */
-function pack(archive: string, from: string) {
-  execFileSync("tar", ["-C", from, "-czf", archive, "gooko-server"]);
+function pack(archive: string, from: string, top = "gooko-server") {
+  execFileSync("tar", ["-C", from, "-czf", archive, top]);
   writeFileSync(`${archive}.sha256`, `${createHash("sha256").update(readFileSync(archive)).digest("hex")}  ${basename(archive)}\n`);
 }
 
 /** A published release 0.4.0+301 and a machine that runs 0.4.0+300. */
-function setup(name: string, platform = "linux-x64") {
+function setup(name: string, platform = "linux-x64", signedByUs = true) {
   const root = scratch(name);
   const published = join(root, "published");
   mkdirSync(published, { recursive: true });
@@ -46,16 +52,24 @@ function setup(name: string, platform = "linux-x64") {
   for (const target of ["linux-x64", "linux-arm64"]) {
     pack(join(published, serverPackageName(target)), join(root, "build"));
   }
+  macCopy(join(root, "build", "Gooko Server.app"), 301);
+  pack(join(published, serverPackageName("darwin-arm64")), join(root, "build"), "Gooko Server.app");
   const release = () => serverFeed({ dir: published, version: "0.4.0", build: 301, asset: (file) => `${RELEASES}/${file}` });
   const { feed } = release();
-  const installed = join(root, "release");
-  serverCopy(installed, 300);
+  const mac = platform === "darwin-arm64";
+  const installed = join(root, mac ? "Gooko Server.app" : "release");
+  (mac ? macCopy : serverCopy)(installed, 300);
   const asked: string[] = [];
   const smoked: string[] = [];
   const source = standaloneSource({
     installed,
     platform,
     run: async (command, args) => {
+      if (command === "codesign") {
+        if (args.includes("--display")) return 'designated => identifier "com.example.server"';
+        if (args.includes("--test-requirement") && !signedByUs) throw new Error("code failed to satisfy specified code requirement(s)");
+        return "";
+      }
       if (command !== "curl") return execFileSync(command, [...args], { encoding: "utf8" });
       const url = args.at(-1)!;
       asked.push(url);
@@ -82,6 +96,30 @@ test("a standalone server updates to what a release publishes for its machine, a
   assert.equal(buildAt(installed), 301);
   await source.switchBack(planned.plan);
   assert.equal(buildAt(installed), 300);
+});
+
+test("a Mac's server updates from the release too, and only to a package signed like the one it runs", async () => {
+  const build = (path: string) => buildAt(join(path, "Contents", "Resources"));
+  const { source, installed, asked } = setup("standalone-mac", "darwin-arm64");
+  const planned = await source.plan({}, "0.4.0+300");
+  assert.ok(planned.ok);
+  for (const step of source.prepare(planned.plan)) await step.run();
+  assert.equal(asked.at(-1), `${RELEASES}/gooko-server-darwin-arm64.tar.gz`);
+  await source.switchTo(planned.plan);
+  assert.equal(build(installed), 301);
+  await source.switchBack(planned.plan);
+  assert.equal(build(installed), 300);
+
+  assert.match(JSON.stringify(await source.plan({}, "0.4.0+302")), /the release \(0\.4\.0\+301\) is older/, "no app is named: there may be none");
+
+  const other = setup("standalone-mac-signer", "darwin-arm64", false);
+  const plan = await other.source.plan({}, "0.4.0+300");
+  assert.ok(plan.ok);
+  await assert.rejects(async () => {
+    for (const step of other.source.prepare(plan.plan)) await step.run();
+  }, /code requirement/);
+  assert.deepEqual(other.smoked, [], "nothing of it is started");
+  assert.ok(!existsSync(`${other.installed}.next`));
 });
 
 test("a package other than the one the feed names is never unpacked", async () => {

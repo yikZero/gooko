@@ -252,8 +252,11 @@ export function doctorChecks({
   const { server, models } = status;
   // How the service comes back with a fresh PATH: the app's Repair, the package's command, or the checkout's script.
   const reinstall = {
-    app: l("use Settings → Computer & devices → Advanced → Repair background service", "到「设置 → 电脑与设备 → 高级设置」点「修复后台服务」"),
-    standalone: l("run gooko-server service restart on it", "在服务端的电脑上运行 gooko-server service restart"),
+    app: l(
+      `use Settings → Computer & devices → Advanced → Repair background service in Gooko on that Mac, or run ${cliCommand()} service restart there`,
+      `在那台 Mac 的 Gooko 里到「设置 → 电脑与设备 → 高级设置」点「修复后台服务」，或在那台 Mac 上运行 ${cliCommand()} service restart`,
+    ),
+    standalone: l(`run ${cliCommand()} service restart on it`, `在服务端的电脑上运行 ${cliCommand()} service restart`),
     source: l("run scripts/launchd.sh install in the checkout", "在源码目录运行 scripts/launchd.sh install"),
   }[server.mode];
 
@@ -301,7 +304,7 @@ export function doctorChecks({
           detail: l("Not managed as a background service (won’t restart automatically)", "未由系统后台服务管理（退出后不会自动重启）"),
           hint:
             server.mode === "standalone"
-              ? l("Run gooko-server service install", "运行 gooko-server service install")
+              ? l(`Run ${cliCommand()} service install`, `运行 ${cliCommand()} service install`)
               : l("Install it from the app, or scripts/launchd.sh install from a checkout", "在 App 里安装，或在源码目录运行 scripts/launchd.sh install"),
         },
   );

@@ -17,7 +17,7 @@
     "test:parity": "node --import ./test/write-results.mjs --test --test-concurrency=3 --test-force-exit test/parity/*.test.ts",
     "test:tear": "tear test test/models/*.tear.ts --fixed --schedule random --runs 200",
     "test:scroll": "node apps/desktop/scripts/scroll-lab.mjs",
-    "test:macos": "node --import ./test/write-results.mjs --test --test-timeout=60000 --test-force-exit test/launcher.test.ts test/members-gooko.test.ts test/desktop-server-install.test.ts test/lock.test.ts test/update-service.test.ts test/update-system.test.ts test/desktop-updater.test.ts test/desktop-public-release.test.ts test/avatar-store.test.ts test/heic.test.ts test/video.test.ts test/reaper.test.ts",
+    "test:macos": "node --import ./test/write-results.mjs --test --test-timeout=60000 --test-force-exit test/launcher.test.ts test/members-gooko.test.ts test/desktop-server-install.test.ts test/lock.test.ts test/update-service.test.ts test/update-system.test.ts test/standalone-launchd.test.ts test/desktop-updater.test.ts test/desktop-public-release.test.ts test/avatar-store.test.ts test/heic.test.ts test/video.test.ts test/reaper.test.ts",
     "test:mutation": "stryker run",
     "verify": "pnpm check && pnpm test",
     "verify:changed": "node scripts/verify-changed.mjs",

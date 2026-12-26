@@ -8,11 +8,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 import type { GookoHome } from "../home.ts";
 import { cliCommand } from "../release.ts";
 import { loadSettings } from "../settings.ts";
-import { appHelperFor } from "./app-source.ts";
+import { newerApp } from "./app-source.ts";
 import { appRunner, DETACHED_ENV, launchUpdater, readServiceInfo } from "./control.ts";
 import { planFromRunning, runUpdate, UpdateLockedError, upToDate } from "./engine.ts";
 import { activeRun, askToGiveWay, isRunId, newRunId, readReport, shortRelease, takeGiveWay, updatePaths } from "./report.ts";
-import { systemPorts } from "./system.ts";
+import { liveStatus, systemPorts } from "./system.ts";
 import type { UpdateReport, UpdateRequester } from "./types.ts";
 
 const USAGE = `usage: ${cliCommand()} update [--check] [--force] [--by HH:MM] [--ref <commit | tag> | --app <Gooko Server.app>]`;
@@ -98,8 +98,9 @@ export async function updateCommand(home: GookoHome, args: readonly string[]): P
   }
   const id = parsed.id ?? newRunId();
   const serverDir = join(home.root, "server");
-  // A server the app installed updates from an app's copy, never from git.
-  const app = parsed.app ?? (readServiceInfo(serverDir)?.mode === "app" ? appHelperFor(serverDir) : undefined);
+  // A Mac's packaged server updates from a newer app on that Mac, else from the release feed; a tag is the feed's.
+  const fromApp = readServiceInfo(serverDir)?.mode === "app" && (parsed.ref === undefined || parsed.ref.includes("+"));
+  const app = parsed.app ?? (fromApp ? newerApp(serverDir, (await liveStatus(serverDir).catch(() => undefined))?.release) : undefined);
   // With an app, --ref is only the release that app must carry (the one the owner confirmed).
   if (app && parsed.ref && !parsed.ref.includes("+")) {
     console.error("the app's copy of the server updates from an app (--app); --ref names its release (version+build), not a commit");

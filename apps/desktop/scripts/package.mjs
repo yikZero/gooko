@@ -58,6 +58,10 @@ function buildEmbeddedServerHelper(appPath, icnsPath, assetsCarPath) {
   execFileSync("xcrun", ["swiftc", ...swiftFlags, "-o", join(helperMacOS, "gooko-mac-apps"), macAppsSrc], { stdio: "inherit" });
   execFileSync("/usr/bin/osacompile", ["-o", join(helperRes, "Shortcuts.scpt"), shortcutsSrc], { stdio: "inherit" });
 
+  // Its command for a person (`gooko-server`), beside the Node and server it runs.
+  cpSync(join(root, "..", "..", "scripts", "gooko-server.sh"), join(helperRes, "gooko-server"));
+  chmodSync(join(helperRes, "gooko-server"), 0o755);
+
   if (icnsPath && existsSync(icnsPath)) cpSync(icnsPath, join(helperRes, "Gooko.icns"));
   if (assetsCarPath && existsSync(assetsCarPath)) cpSync(assetsCarPath, join(helperRes, "Assets.car"));
 

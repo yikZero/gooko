@@ -16,7 +16,7 @@
 // build from GOOKO_BUILD, the notes from docs/releases/<version>.md. Its files go up before its latest.json; then it
 // is published, as the latest only when it is newer than the latest. --skip-build goes on from a run that broke off:
 // what is done (DMG, notarization, stapling) is not redone.
-// --server-packages <dir> publishes the Linux server's packages of the same version and build with it
+// --server-packages <dir> publishes the Linux server's packages of the same version and build with it, and the Mac's, made from the app
 // (scripts/server-package.mjs, built on Linux), and the feed standalone servers update from; --github needs it.
 // --install-local puts the build in this Mac's /Applications; --sync-host <ssh alias> in that Mac's.
 import { execFile, execFileSync } from "node:child_process";
@@ -29,6 +29,7 @@ import { promisify } from "node:util";
 import { isDeveloperIdSigned, isStapled, notarizeAndStapleApp, notarizeAndStapleDmg, resolveNotaryAuthArgs } from "../apps/desktop/scripts/codesign.mjs";
 import { desktopReleaseId } from "../apps/desktop/scripts/release-id.mjs";
 import { checkBuildAbove, checkRemoteTag, latestReleaseTitle, listReleases, makesLatest, releaseArgs } from "./desktop-release.mjs";
+import { packMacServer } from "./mac-server-package.mjs";
 import { readNotesArg, releaseNotes, releaseNotesFile } from "./release-notes.mjs";
 import { serverFeed } from "./server-feed.mjs";
 
@@ -292,6 +293,7 @@ if (opts.github) {
   };
   mkdirSync(GITHUB_DIR, { recursive: true });
   writeFileSync(join(GITHUB_DIR, "latest.json"), `${JSON.stringify(githubManifest, null, 2)}\n`, "utf8");
+  packMacServer({ appBundle: APP_BUNDLE, dir: opts.serverPackages, staple: isStapled(APP_BUNDLE) });
   const server = serverFeed({ dir: opts.serverPackages, version, build, asset });
   writeFileSync(join(GITHUB_DIR, "server.json"), `${JSON.stringify(server.feed, null, 2)}\n`, "utf8");
   serverFiles = [...server.publish, join(ROOT, "scripts/install-server.sh")];

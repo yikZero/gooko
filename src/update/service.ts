@@ -11,7 +11,7 @@ import type { GookoHome } from "../home.ts";
 import type { PendingUpdateCard } from "../protocol.ts";
 import type { Release } from "../release.ts";
 import { loadSettings } from "../settings.ts";
-import { appHelperFor } from "./app-source.ts";
+import { newerApp } from "./app-source.ts";
 import { describeReport, nextClockTime } from "./cli.ts";
 import { appRunner, launchUpdater, readServiceInfo, type UpdaterRunner } from "./control.ts";
 import { upToDate } from "./engine.ts";
@@ -54,8 +54,10 @@ export interface ServerUpdateState {
   readonly commit?: string;
   /** Its version, also for a commit. */
   readonly version: string;
-  /** How it was installed: from a checkout (updates from git), by the app (from its copy) or as a package (from the releases). */
+  /** How it was installed: from a checkout (updates from git), as a Mac's `Gooko Server.app`, or as a Linux package. */
   readonly mode: Release["mode"];
+  /** Where the last check looked, for a Mac's copy: a newer app on that Mac, or the release feed. */
+  readonly via?: "app" | "release";
   readonly check?: UpdateCheck;
   /** Why an update cannot be started or checked (no service manager, local changes, no upstream…). */
   readonly unavailable?: string;
@@ -150,12 +152,13 @@ export function createUpdateService(options: UpdateServiceOptions): UpdateServic
   const now = options.now ?? Date.now;
   const serverDir = `${home.root}/server`;
   const { release } = options;
-  /** The app on this Mac whose copy of the server is the target, for a server the app installed. */
-  const app = () => (release.mode === "app" ? appHelperFor(serverDir) : undefined);
+  /** The app on this Mac whose newer copy of the server is the target; without one, a packaged server asks the release feed. */
+  const app = () => (release.mode === "app" ? newerApp(serverDir, release.id) : undefined);
   const plan =
     options.plan ??
     ((running: string) => {
       const from = app();
+      if (release.mode === "app") via = from ? "app" : "release";
       const { remote, branch } = loadSettings(home).update;
       const ports = systemPorts({ home, runId: newRunId(), ...(from ? { appSource: from } : {}) });
       return ports.source.plan({ ...(remote ? { remote } : {}), ...(branch ? { branch } : {}) }, running);
@@ -173,6 +176,7 @@ export function createUpdateService(options: UpdateServiceOptions): UpdateServic
     if (row.kind === "update") commitsByRequest.delete(row.id);
   });
   let check: UpdateCheck | undefined;
+  let via: ServerUpdateState["via"];
   let unavailable: string | undefined;
   let checking: Promise<void> | undefined;
 
@@ -198,6 +202,7 @@ export function createUpdateService(options: UpdateServiceOptions): UpdateServic
       commit: release.id,
       version: release.version,
       mode: release.mode,
+      ...(via ? { via } : {}),
       ...(check ? { check } : {}),
       ...(unavailable ? { unavailable: localizeUpdateReason(unavailable, language) } : {}),
       ...(run ? { run } : {}),

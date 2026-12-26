@@ -1,14 +1,18 @@
-// The feed a standalone server updates from (docs/server.md): `server.json`, beside the Linux packages of a release.
-// Read by src/update/standalone-source.ts.
+// The feed a server updates from (docs/server.md): `server.json`, beside the packages of a release. Read by
+// src/update/standalone-source.ts.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** What a release serves. A server on a platform left out would find no update. */
-export const SERVER_PLATFORMS = ["linux-x64", "linux-arm64"];
+export const SERVER_PLATFORMS = ["linux-x64", "linux-arm64", "darwin-arm64"];
 
 export const serverPackageName = (platform) => `gooko-server-${platform}.tar.gz`;
+
+/** Where a package keeps its release.json: a Mac's is the helper of Gooko.app (scripts/mac-server-package.mjs). */
+export const releaseFileIn = (platform) =>
+  platform.startsWith("darwin-") ? "Gooko Server.app/Contents/Resources/server/release.json" : "gooko-server/server/release.json";
 
 /**
  * The feed of the packages in `dir` (scripts/server-package.mjs makes them) and every file of theirs to publish.
@@ -25,7 +29,7 @@ export function serverFeed({ dir, version, build, asset }) {
     if (!existsSync(path) || !existsSync(`${path}.sha256`)) throw new Error(`${name} and its .sha256 are missing in ${dir}`);
     const sha256 = createHash("sha256").update(readFileSync(path)).digest("hex");
     if (readFileSync(`${path}.sha256`, "utf8").split(/\s/)[0] !== sha256) throw new Error(`${name} is not the package its .sha256 names`);
-    const inside = JSON.parse(execFileSync("tar", ["-xzOf", path, "gooko-server/server/release.json"], { encoding: "utf8" }));
+    const inside = JSON.parse(execFileSync("tar", ["-xzOf", path, releaseFileIn(platform)], { encoding: "utf8" }));
     if (inside.version !== version || inside.build !== build) throw new Error(`${name} holds ${inside.version}+${inside.build}, not ${version}+${build}`);
     files[platform] = { url: asset(name), size: statSync(path).size, sha256 };
     publish.push(path, `${path}.sha256`);

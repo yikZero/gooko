@@ -20,6 +20,7 @@ export const sharedScopeOffered = (hasOthers: boolean, current: string): boolean
 export interface ServerUpdateFacts {
   readonly commit?: string;
   readonly mode?: "app" | "standalone" | "source";
+  readonly via?: "app" | "release";
   readonly check?: { readonly behind: number };
   readonly unavailable?: string;
   readonly run?: { readonly status: string; readonly from?: string; readonly to?: string };
@@ -39,6 +40,8 @@ export function serverUpdateCardVisible(state: ServerUpdateFacts, isLocal: boole
   if (run && STAYS_SHOWN.has(run.status)) return true;
   // A failed run is news until the server moves to another release (as the card's own line says).
   if (run && (run.status === "failed" || run.status === "rolled_back") && run.from === state.commit) return true;
+  // A newer release than this app's own server: the app updates itself first and brings it along.
+  if (state.via === "release") return false;
   if (state.unavailable) return true;
   return (state.check?.behind ?? 0) > 0;
 }

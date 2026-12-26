@@ -1,28 +1,30 @@
 # The server on its own
 
-Gooko's server runs without the desktop app on a Linux machine that stays on: a home server, a workstation or a VPS.
-Your Mac and iPhone connect to it as they do to a host Mac. On a Mac the server comes with the app instead
-([install.md](install.md)).
+Gooko's server runs without the desktop app on a machine that stays on: a Linux home server, workstation or VPS, or a
+Mac nobody sits at. Your Mac and iPhone connect to it. On the Mac you also work at, install the app instead: it sets
+up the same server ([install.md](install.md)). What is different on such a Mac is under
+[On a Mac](#on-a-mac).
 
 Agents have **full access** to the account the server runs as: its files, commands and logins ([SECURITY.md](../SECURITY.md)).
 Give it an account of its own, or a machine whose contents you are willing to let an agent act on.
 
 ## Install
 
-You need x86-64 or ARM64, a distribution with glibc and systemd (Debian 12, Ubuntu 22.04, Fedora or later; not Alpine),
-and `curl`, `tar` and `flock` (util-linux). Git is wanted for coding sessions. As the account the server is to run as,
-not root:
+You need a Mac with Apple silicon and macOS 15 or later, or a Linux machine: x86-64 or ARM64, a distribution with glibc
+and systemd (Debian 12, Ubuntu 22.04, Fedora or later; not Alpine), and `curl`, `tar` and `flock` (util-linux). Git is
+wanted for coding sessions. As the account the server is to run as, not root:
 
 ```bash
 curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
 ```
 
 It downloads the package for the machine from the release, checks its SHA-256, puts it in `~/.gooko/server/release` and
-starts it as a systemd user service. The package holds the server, its Node and Pi's search tools; nothing is
+starts it as a systemd user service (on a Mac: `~/.gooko/server/Gooko Server.app`, after checking who signed it, and a
+LaunchAgent). The package holds the server, its Node and Pi's search tools; nothing is
 installed system-wide, and `~/.local/bin/gooko-server` links to its command. `GOOKO_VERSION=v1.2.3` in front of `sh`
 installs that release, and `GOOKO_PACKAGE=<file>` a package already on the machine.
 
-A user service stops at logout unless its account lingers. The installer turns that on, or says the one command an
+On Linux a user service stops at logout unless its account lingers. The installer turns that on, or says the one command an
 administrator has to run (`sudo loginctl enable-linger <account>`).
 
 Then sign in to a model provider, here or later in the app, and pair a device:
@@ -37,8 +39,9 @@ end it. The command also prints a pairing link, which does the same without typi
 
 ## Who can reach it
 
-A new server listens on its own machine alone (`127.0.0.1:4801`). It never opens every address by itself, since the
-machine may be on the public internet:
+A new server listens on its own machine alone (`127.0.0.1:4801`). On a Mac whose addresses are all private, as at home
+or in an office, `gooko-server pair` opens it to that network and there is nothing to choose. A Linux machine, and a Mac
+with a public address, never opens every address by itself, since it may be on the public internet:
 
 - **With a mesh VPN** (an address in `100.64.0.0/10`, as Tailscale gives out), `gooko-server pair` opens that address
   and shows it with the code. Nothing else to do.
@@ -63,19 +66,45 @@ gooko-server devices                # and: revoke <id>
 ```
 
 **Update** beside the server in Settings → Updates & about updates it from a paired device. Either way the new
-release is downloaded beside the running one, checked, started once on a copy of the data, and switched to; when it does not come up, the
-release before is put back ([update.md](update.md#the-standalone-server)). Running the installer again repairs an install.
+release is downloaded beside the running one, checked, started once on a copy of the data, and switched to; when it does
+not come up, the release before is put back ([update.md](update.md#the-standalone-server)). Running the installer again
+repairs an install.
 
 Settings go in `~/.gooko/server/gooko.env`, one `KEY=value` per line
 ([the variables](install.md#environment-variables)); `gooko-server service restart` applies them. The data is in `~/.gooko`, as
-[on a Mac](install.md#where-your-data-lives). The master key of saved secrets is a file, `~/.gooko/server/vault.key`: back it
-up apart from the data, or give the key in the environment.
+[on a Mac](install.md#where-your-data-lives). The master key of saved secrets is a file on Linux,
+`~/.gooko/server/vault.key`: back it up apart from the data, or give the key in the environment. On a Mac it is in the
+[login Keychain](install.md#where-your-data-lives).
 
-To remove it: `gooko-server service uninstall`, then `rm -rf ~/.gooko` to delete the program and your data as well.
+To remove it: `gooko-server service uninstall` (on a Mac it takes the program along), then `rm -rf ~/.gooko` to delete
+the program and your data as well. On a Mac the key stays in the Keychain until you [delete it too](install.md#uninstall).
 
-## What differs from a Mac
+## On a Mac
 
-Conversations, memory, projects, worktrees, routines, push notifications and the apps work the same. The rest needs tools
+It is the same server the app sets up, in the same place, so the two go together:
+
+- **The app may come later.** Gooko.app opened on that Mac finds the server and connects to it.
+- **The app may go.** Delete it, and the server runs on. Its next update comes from the release instead.
+- **Updates** come from Gooko.app when the one on that Mac carries a newer server, otherwise from the release. An older
+  app never replaces a newer server.
+
+It runs in the account's desktop session, where the Keychain, Reminders and computer control are, so the account has to
+be signed in at that Mac. Set up a Mac nobody sits at for that:
+
+- **After a power cut** the server starts once someone signs in. To have the Mac do it alone, turn on automatic login
+  (System Settings → Users & Groups), which needs FileVault off ([Apple](https://support.apple.com/102316)): the disk is
+  then no longer encrypted. Turn on starting up after a power failure (System Settings → Energy) as well.
+- **Computer control** needs CuaDriver in `/Applications` (an administrator account puts it there: Settings → Browser &
+  computer use on a paired device), and its Accessibility and Screen Recording allowed once on that Mac's own screen;
+  Screen Sharing will do. The desktop must stay unlocked, and a Mac with no display may need an HDMI dummy plug.
+- **Over SSH** the login Keychain cannot be read. `gooko-server vault` has to run in Terminal on that Mac.
+
+A server that runs from a git checkout is left alone by all of this: remove its service first
+(`scripts/launchd.sh uninstall`), then run the installer.
+
+## What Linux needs
+
+Conversations, memory, projects, worktrees, routines, push notifications and the apps work as on a Mac. The rest needs tools
 of its own, found on the `PATH` of your login shell once the server restarts; `gooko-server doctor` has a line for most:
 
 | Feature | Needs on Linux |
