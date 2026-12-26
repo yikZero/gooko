@@ -10,7 +10,7 @@
   initial-value: 0px;
 }
 /* The sidebar width, set on the shell every pointermove while dragging: not inherited, so a drag restyles the shell
-   alone instead of the whole tree below it. Only the shell's own grid reads it. */
+   alone instead of the whole tree below it. What else reads it (the sidebar, the button that folds it) says `inherit`. */
 @property --side-w {
   syntax: "<length>";
   inherits: false;

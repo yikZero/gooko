@@ -466,7 +466,7 @@ export function createMainRuntime(deps: MainRuntimeDeps) {
       pairingBusy = false;
     }
   }
-  const TRAFFIC_LIGHT_POS = { x: 18, y: 25 };
+  const TRAFFIC_LIGHT_POS = { x: 18, y: 17 };
   const mediaOverlay = createMediaOverlayController({
     ipcMain,
     trusted,

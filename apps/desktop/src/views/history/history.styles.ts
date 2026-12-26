@@ -21,7 +21,9 @@ export const historyStyles = stylex.create({
     paddingBottom: 4,
     paddingLeft: 12,
   },
-  field: { flex: 1, minWidth: 0 },
+  // It has the focus from the moment the panel opens: a lighter ring than a field in a form.
+  field: { flex: 1, minWidth: 0, "--field-focus": `0 0 0 1px color-mix(in srgb, ${colors.ink} 16%, transparent)` },
+  fieldEnd: { display: "inline-flex", alignItems: "center", gap: 2 },
   fieldIcon: { display: "grid", color: colors.muted },
   dayChip: {
     flexShrink: 0,
@@ -47,6 +49,7 @@ export const historyStyles = stylex.create({
   note: { flexShrink: 0, margin: 0, paddingTop: 8, paddingInline: 14, fontSize: 12, color: colors.muted, fontVariantNumeric: "tabular-nums" },
   scroll: { flex: 1, minHeight: 0 },
   list: { display: "flex", flexDirection: "column", paddingBlock: 6, paddingInline: 6 },
+  listByDay: { paddingTop: 0 },
   stale: { opacity: 0.6 },
   empty: { paddingBlock: 48, paddingInline: 24 },
   end: { height: 1 },
@@ -67,9 +70,12 @@ export const historyStyles = stylex.create({
     color: colors.ink,
   },
   rowActive: { backgroundColor: { default: colors.select, ":hover": colors.select } },
-  message: { flexDirection: "column", alignItems: "stretch", gap: 2 },
+  // Stepping up through the rows stops below the day that stays at the top.
+  message: { flexDirection: "column", alignItems: "stretch", gap: 2, scrollMarginTop: 36 },
   messageHead: { display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, fontSize: 12, color: colors.muted },
   who: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  // What the person asked is what one looks for: their name stands out from the answers.
+  whoAsked: { fontWeight: 500, color: colors.ink },
   time: { flexShrink: 0, fontVariantNumeric: "tabular-nums" },
   snippet: {
     display: "-webkit-box",
@@ -79,6 +85,20 @@ export const historyStyles = stylex.create({
     overflowWrap: "anywhere",
     fontSize: 13,
     lineHeight: 1.5,
+  },
+
+  dayName: {
+    position: "sticky",
+    top: 0,
+    zIndex: 1,
+    margin: 0,
+    paddingTop: 10,
+    paddingBottom: 4,
+    paddingInline: 8,
+    backgroundColor: colors.panel,
+    fontSize: 13,
+    fontWeight: 600,
+    color: colors.strong,
   },
 
   // A file or a link: opening it is the row, going to its message the button at its end.

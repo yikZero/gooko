@@ -1,4 +1,4 @@
-// The desktop window: pairing, then the workspace – the sidebar on the gray page and the page as a rounded panel:
+// The desktop window: pairing, then the workspace – the sidebar on the gray page and the page beside it, split by a hairline:
 // Gooko main conversation, the tasks and their sessions, settings.
 
 import * as stylex from "@stylexjs/stylex";
@@ -8,7 +8,6 @@ import {
   addTransitionType,
   type CSSProperties,
   lazy,
-  type PointerEvent as ReactPointerEvent,
   Suspense,
   startTransition,
   useCallback,
@@ -45,6 +44,7 @@ import { syncNotificationAvatars } from "./notificationAvatars.ts";
 import { PageHistory } from "./pageHistory.ts";
 import { serverCompat } from "./protocolCompat.ts";
 import { queryClient } from "./queryClient.ts";
+import { useSidebarPane } from "./sidebarPane.ts";
 import { stopConversation } from "./takeBack.ts";
 import { ConversationPage, clearLostSends } from "./views/ConversationPage.tsx";
 import { clearExpandStore } from "./views/conversation/expandState.tsx";
@@ -72,12 +72,6 @@ const client = new GookoClient();
 const prefetchConversation = (id: string) => client.prefetch(id);
 
 const LAST_PROJECT = "gooko.lastProject";
-const SIDEBAR_KEY = "gooko.sidebar";
-const SIDEBAR_WIDTH_KEY = "gooko.sidebarWidth";
-const SIDEBAR_DEFAULT = 268;
-const SIDEBAR_MIN = 220;
-const SIDEBAR_MAX = 380;
-const clampSidebar = (w: number) => Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.round(w)));
 
 export function App() {
   const t = useT();
@@ -220,16 +214,9 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const [assistantModal, setAssistantModal] = useState<{ mode: "create" } | { mode: "edit"; assistant: AssistantInfo } | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<{ readonly id: string; readonly title: string }>();
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "collapsed");
-  const [sidebarWidth, setSidebarWidth] = useState(() => {
-    const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
-    return Number.isFinite(saved) && saved >= SIDEBAR_MIN && saved <= SIDEBAR_MAX ? saved : SIDEBAR_DEFAULT;
-  });
-  const liveWidthRef = useRef(sidebarWidth);
-  const [resizing, setResizing] = useState(false);
-  const shellRef = useRef<HTMLDivElement>(null);
-  const resizeCleanupRef = useRef<(() => void) | null>(null);
-  useEffect(() => () => resizeCleanupRef.current?.(), []);
+  const sidebar = useSidebarPane();
+  const { folded: collapsed, resizing } = sidebar;
+  const following = resizing && !sidebar.gliding;
   const [lastProject, setLastProject] = useState<string | undefined>(() => localStorage.getItem(LAST_PROJECT) ?? undefined);
   const selected = page.kind === "conversation" ? page.id : undefined;
   const current = conversations.find((c) => c.id === selected);
@@ -267,11 +254,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
       else setPage({ kind: "settings", section: "general" });
     } else if (key === "b" && !e.shiftKey && !commandOpen && !addProjectOpen && !modalOpen) {
       e.preventDefault();
-      setCollapsed((c) => {
-        const next = !c;
-        localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "open");
-        return next;
-      });
+      sidebar.toggle();
     } else if ((e.key === "[" || e.key === "]") && !e.shiftKey && !commandOpen && !addProjectOpen && !modalOpen) {
       e.preventDefault();
       navigateHistory(e.key === "[" ? -1 : 1);
@@ -310,12 +293,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     }
   }, [page, projects, conversations.length, setPage]);
 
-  const setSidebar = useCallback((next: boolean) => {
-    setCollapsed(next);
-    localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "open");
-  }, []);
-  const onCollapseSidebar = useCallback(() => setSidebar(true), [setSidebar]);
-  const onExpandSidebar = useCallback(() => setSidebar(false), [setSidebar]);
   const onOpenCommand = useCallback(() => setCommandOpen(true), []);
   const onCloseCommand = useCallback(() => setCommandOpen(false), []);
   const onOpenAddProject = useCallback(() => setAddProjectOpen(true), []);
@@ -341,7 +318,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
     void stopConversation(client, id);
   }, []);
   const taskActions = useTaskActions(client);
-  // "New task": the one dialog a task starts from (⌘N, the sidebar's first row, a project's "+", selected text, ⌘K).
+  // "New task": the one dialog a task starts from (⌘N, a project's "+", selected text, ⌘K).
   const [newTask, setNewTask] = useState<NewTaskSeed | null>(null);
   const [newTaskMounted, setNewTaskMounted] = useState(false);
   if (newTask && !newTaskMounted) setNewTaskMounted(true);
@@ -354,52 +331,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
   const closeNewTask = useCallback(() => setNewTask(null), []);
   const onRevealInFinder = useCallback((path: string) => {
     void client.revealInFinder(path);
-  }, []);
-  const onResizeStart = useCallback((e: ReactPointerEvent<HTMLElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
-    resizeCleanupRef.current?.();
-    const startX = e.clientX;
-    const startW = liveWidthRef.current;
-    let latest = startW;
-    setResizing(true);
-    const onMove = (ev: PointerEvent) => {
-      latest = clampSidebar(startW + (ev.clientX - startX));
-      liveWidthRef.current = latest;
-      shellRef.current?.style.setProperty("--side-w", `${latest}px`);
-    };
-    const finish = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-      window.removeEventListener("blur", finish);
-      resizeCleanupRef.current = null;
-      liveWidthRef.current = latest;
-      setResizing(false);
-      setSidebarWidth(latest);
-      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(latest));
-    };
-    resizeCleanupRef.current = finish;
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
-    window.addEventListener("blur", finish);
-  }, []);
-  const onResizeReset = useCallback(() => {
-    liveWidthRef.current = SIDEBAR_DEFAULT;
-    setSidebarWidth(SIDEBAR_DEFAULT);
-    localStorage.setItem(SIDEBAR_WIDTH_KEY, String(SIDEBAR_DEFAULT));
-  }, []);
-  const onResizeStep = useCallback((delta: number) => {
-    setSidebarWidth((prev) => {
-      const next = clampSidebar(prev + delta);
-      liveWidthRef.current = next;
-      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(next));
-      return next;
-    });
   }, []);
   const onRename = useCallback((id: string, title: string) => setRenameTarget({ id, title }), []);
   const onCreatedSession = useCallback(
@@ -435,14 +366,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         </Badge>
       </button>
     ) : null;
-  const expand = collapsed ? (
-    <>
-      <Tooltip content={t("nav.expand")} shortcut="⌘B" side="bottom">
-        <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.expand")} title="" xstyle={shellStyles.noDrag} onClick={onExpandSidebar} />
-      </Tooltip>
-      {offlineBadge}
-    </>
-  ) : null;
   const errorBanner = error ? (
     <div {...stylex.props(shellStyles.banner)} role="alert">
       <span>{error}</span>
@@ -476,11 +399,16 @@ function Workspace({ status }: { status: ConnectionStatus }) {
 
   const shell = (
     <div
-      ref={shellRef}
-      {...stylex.props(shellStyles.shell, collapsed && shellStyles.shellCollapsed, resizing && shellStyles.shellResizing)}
+      ref={sidebar.shellRef}
+      {...stylex.props(
+        shellStyles.shell,
+        collapsed && shellStyles.shellCollapsed,
+        resizing && shellStyles.shellResizing,
+        following && shellStyles.shellFollowing,
+      )}
       data-collapsed={collapsed || undefined}
       data-resizing={resizing || undefined}
-      style={{ "--side-w": `${sidebarWidth}px` } as CSSProperties}
+      style={{ "--side-w": `${sidebar.width}px` } as CSSProperties}
     >
       <ReadMarker client={client} connected={connected} conversationId={current?.id} unread={Boolean(current?.unread)} />
       <Sidebar
@@ -492,9 +420,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         isLocal={isLocal}
         showMembers={showMembers}
         compat={compat}
-        width={sidebarWidth}
-        minWidth={SIDEBAR_MIN}
-        maxWidth={SIDEBAR_MAX}
+        width={sidebar.width}
         resizing={resizing}
         collapsed={collapsed}
         tasks={tasks}
@@ -506,7 +432,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         onNewTask={onNewTask}
         onPage={setPage}
         onBackFromSettings={backFromSettings}
-        onCollapse={onCollapseSidebar}
         onOpenCommand={onOpenCommand}
         onEditAssistant={onOpenEditAssistant}
         onAddProject={onOpenAddProject}
@@ -514,14 +439,14 @@ function Workspace({ status }: { status: ConnectionStatus }) {
         onStopConversation={onStopConversation}
         onRename={onRename}
         onRevealInFinder={onRevealInFinder}
-        onResizeStart={onResizeStart}
-        onResizeReset={onResizeReset}
+        onResizeStart={sidebar.onResizeStart}
+        onResizeReset={sidebar.reset}
         onPrefetch={prefetchConversation}
-        onResizeStep={onResizeStep}
+        onResizeStep={sidebar.step}
         guide={guide}
       />
       <ContextMenu aria-label="Gooko" items={buildWorkspaceContextItems}>
-        <main {...stylex.props(shellStyles.main, collapsed && shellStyles.mainCollapsed)}>
+        <main {...stylex.props(shellStyles.main)}>
           {activeConvPage && (
             <Activity mode={page.kind === "conversation" ? "visible" : "hidden"}>
               <ConversationPage
@@ -536,7 +461,6 @@ function Workspace({ status }: { status: ConnectionStatus }) {
                 jumpNonce={activeConvPage.jumpNonce}
                 models={models}
                 collapsed={collapsed}
-                onExpand={onExpandSidebar}
                 onRename={onRename}
                 onOpenSettings={onOpenSettings}
                 onEditAssistant={onOpenEditAssistant}
@@ -553,7 +477,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
             >
               <div {...stylex.props(shellStyles.pageCol)}>
                 <header data-drag-region="" {...stylex.props(shellStyles.pageHead, shellStyles.pageHeadBare, collapsed && shellStyles.pageHeadCollapsed)}>
-                  {expand}
+                  {offlineBadge}
                   <div {...stylex.props(shellStyles.pageTitle)} />
                 </header>
                 {errorBanner}
@@ -593,6 +517,16 @@ function Workspace({ status }: { status: ConnectionStatus }) {
           )}
         </main>
       </ContextMenu>
+      {/* Last, or the header under it would drag the window instead of taking the click. */}
+      <Tooltip content={t(collapsed ? "nav.expand" : "nav.collapse")} shortcut="⌘B" side="bottom">
+        <IconButton
+          icon={IconSidebarSimpleLeftWide}
+          label={t(collapsed ? "nav.expand" : "nav.collapse")}
+          title=""
+          xstyle={[shellStyles.sideToggle, collapsed && shellStyles.sideToggleFolded, following && shellStyles.shellFollowing]}
+          onClick={sidebar.toggle}
+        />
+      </Tooltip>
       {newTaskMounted && (
         <Suspense fallback={null}>
           <NewTaskDialog

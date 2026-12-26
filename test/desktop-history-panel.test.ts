@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dayOf } from "../apps/desktop/src/days.ts";
-import { byMonth, daySpan } from "../apps/desktop/src/views/history/historySearch.ts";
+import { byDay, byMonth, daySpan } from "../apps/desktop/src/views/history/historySearch.ts";
 
 const hours = (span: ReturnType<typeof daySpan>) => span && (span.untilMs - span.sinceMs) / 3_600_000;
 
@@ -39,5 +39,25 @@ test("media are grouped by month without being reordered", () => {
   assert.deepEqual(
     groups.flatMap((group) => group.records),
     records,
+  );
+});
+
+test("messages stand under the person's own day, also just before and after midnight", () => {
+  const at = (day: number, hour: number, minute: number) => ({
+    kind: "message" as const,
+    seq: day * 100 + hour,
+    entryId: "e",
+    role: "user" as const,
+    snippet: "",
+    highlights: [],
+    timestampMs: new Date(2026, 11, day, hour, minute).getTime(),
+  });
+  const groups = byDay([at(26, 9, 0), at(26, 0, 1), at(25, 23, 59)]);
+  assert.deepEqual(
+    groups.map((group) => [dayOf(group.at), group.records.length]),
+    [
+      ["2026-12-26", 2],
+      ["2026-12-25", 1],
+    ],
   );
 });

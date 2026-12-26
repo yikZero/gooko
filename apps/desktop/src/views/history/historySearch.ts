@@ -19,15 +19,17 @@ export function daySpan(day: string): { readonly sinceMs: number; readonly until
   return since && { sinceMs: since.getTime(), untilMs: new Date(since.getFullYear(), since.getMonth(), since.getDate() + 1).getTime() };
 }
 
-/** Records under the month they are from, in the order they came. */
-export function byMonth<T extends ConversationRecord>(records: readonly T[]): { readonly month: number; readonly records: readonly T[] }[] {
-  const groups: { month: number; records: T[] }[] = [];
+/** Records under what `startOf` makes of their time, in the order they came. */
+function grouped<T extends ConversationRecord>(records: readonly T[], startOf: (at: Date) => Date): { readonly at: number; readonly records: readonly T[] }[] {
+  const groups: { at: number; records: T[] }[] = [];
   for (const record of records) {
-    const at = new Date(record.timestampMs);
-    const month = new Date(at.getFullYear(), at.getMonth()).getTime();
+    const at = startOf(new Date(record.timestampMs)).getTime();
     const last = groups.at(-1);
-    if (last?.month === month) last.records.push(record);
-    else groups.push({ month, records: [record] });
+    if (last?.at === at) last.records.push(record);
+    else groups.push({ at, records: [record] });
   }
   return groups;
 }
+
+export const byMonth = <T extends ConversationRecord>(records: readonly T[]) => grouped(records, (at) => new Date(at.getFullYear(), at.getMonth()));
+export const byDay = <T extends ConversationRecord>(records: readonly T[]) => grouped(records, (at) => new Date(at.getFullYear(), at.getMonth(), at.getDate()));

@@ -3,6 +3,7 @@
 // works any of it out. Searching across conversations is src/search.ts, whose index and word rules this reads.
 import type { StatementSync } from "node:sqlite";
 import { clientError } from "./client-errors.ts";
+import { noticeWords } from "./entry-projection.ts";
 import { FILE_REF_COLUMNS, type FileRefSql, fileRefOf } from "./files/store.ts";
 import { toFileObject } from "./files/types.ts";
 import type {
@@ -125,7 +126,7 @@ function messageRecords(prepare: Prepare, input: ConversationRecordsInput, from:
       timestampMs: row.timestamp_ms,
       role,
       ...(role === "user" && row.sender_name ? { senderName: row.sender_name } : {}),
-      ...buildSnippet(row.plain_text, query.verifyTerms),
+      ...buildSnippet(role === "notice" ? noticeWords(row.plain_text) : row.plain_text, query.verifyTerms),
     };
   };
 

@@ -1,11 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
-import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
+import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
 // Shared StyleX layout primitives for the App Shell frame, main panel, page headers, body/column containers, and error banner.
 export const shellStyles = stylex.create({
   shell: {
+    position: "relative",
     display: "grid",
     gridTemplateColumns: "var(--side-w, 268px) minmax(0, 1fr)",
     height: "100%",
@@ -17,9 +18,27 @@ export const shellStyles = stylex.create({
     transitionTimingFunction: layout.ease,
   },
   shellResizing: {
-    transitionProperty: "none",
     userSelect: "none",
+    cursor: "col-resize",
   },
+  /** The columns are where the pointer is; only folding and opening glide. */
+  shellFollowing: {
+    transitionProperty: "none",
+  },
+  // One button for both: it rides from the sidebar's far corner to the traffic lights as the page glides over.
+  sideToggle: {
+    "--side-w": "inherit",
+    position: "absolute",
+    zIndex: 4,
+    top: 10,
+    left: 0,
+    transform: "translateX(calc(var(--side-w, 268px) - 38px))",
+    transitionProperty: { default: "transform, background-color, color", [REDUCED_MOTION]: "none" },
+    transitionDuration: `${motion.panel}, 140ms, 140ms`,
+    transitionTimingFunction: `${layout.ease}, ease, ease`,
+    WebkitAppRegion: "no-drag",
+  },
+  sideToggleFolded: { transform: "translateX(92px)" },
   shellCollapsed: {
     gridTemplateColumns: "0 minmax(0, 1fr)",
   },
@@ -40,17 +59,9 @@ export const shellStyles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
     minHeight: 0,
-    marginTop: layout.gap,
-    marginRight: layout.gap,
-    marginBottom: layout.gap,
-    marginLeft: 0,
-    borderRadius: radii.md,
     backgroundColor: colors.panel,
-    boxShadow: shadows.card,
     overflow: "hidden",
-  },
-  mainCollapsed: {
-    marginLeft: layout.gap,
+    isolation: "isolate",
   },
   pageHead: {
     position: "relative",
@@ -67,53 +78,17 @@ export const shellStyles = stylex.create({
     borderBottomWidth: 1,
     borderBottomStyle: "solid",
     borderBottomColor: colors.line,
+    transitionProperty: { default: "padding-left", [REDUCED_MOTION]: "none" },
+    transitionDuration: motion.panel,
+    transitionTimingFunction: layout.ease,
     WebkitAppRegion: "drag",
   },
+  // Clear of the traffic lights and the button beside them.
   pageHeadCollapsed: {
-    paddingLeft: 84,
+    paddingLeft: 128,
   },
   pageHeadBare: {
     borderBottomColor: "transparent",
-  },
-  pageHeadAssistant: {
-    display: "grid",
-    gridTemplateColumns: "minmax(36px, 1fr) minmax(0, auto) minmax(36px, 1fr)",
-    gap: 12,
-    paddingTop: 0,
-    paddingRight: 12,
-    paddingBottom: 0,
-    paddingLeft: 12,
-    borderBottomColor: "transparent",
-    backgroundColor: colors.panel,
-    "::after": {
-      content: '""',
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: "100%",
-      height: 10,
-      backgroundImage: `linear-gradient(to bottom, color-mix(in srgb, ${colors.panel} 88%, transparent) 0%, transparent 100%)`,
-      pointerEvents: "none",
-    },
-  },
-  pageHeadAssistantCollapsed: {
-    gridTemplateColumns: "minmax(110px, 1fr) minmax(0, auto) minmax(110px, 1fr)",
-    paddingLeft: 12,
-  },
-  pageHeadLeft: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    minWidth: 0,
-  },
-  pageHeadLeftCollapsed: {
-    paddingLeft: 72,
-  },
-  pageHeadRight: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    minWidth: 0,
   },
   pageTitle: {
     minWidth: 0,
@@ -121,14 +96,6 @@ export const shellStyles = stylex.create({
     alignItems: "center",
     gap: 8,
     flex: 1,
-  },
-  pageTitleCentered: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    justifyContent: "center",
-    gap: 6,
-    maxWidth: "100%",
   },
   pageTitleHeading: {
     margin: 0,
@@ -138,15 +105,6 @@ export const shellStyles = stylex.create({
     overflow: "hidden",
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
-  },
-  pageTitleHeadingCentered: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    fontSize: 13,
-    fontWeight: 500,
-    color: colors.text,
-    letterSpacing: "-0.005em",
   },
   pageActions: {
     display: "flex",

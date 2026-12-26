@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
-import { folderHoverMarker, searchHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
-import { colors, layout, motion, radii } from "@/theme/tokens.stylex";
+import { folderHoverMarker, sessionRowMarker } from "@/theme/markers.stylex";
+import { colors, layout, motion, radii, shadows } from "@/theme/tokens.stylex";
 
 const REDUCED_MOTION = "@media (prefers-reduced-motion: reduce)" as const;
 
@@ -16,39 +16,37 @@ const sideFade = stylex.keyframes({
 // - Right alignment rail: right = 18px across titlebar icons, counts, timestamps, and hover actions
 export const styles = stylex.create({
   side: {
+    // It is not inherited by itself (base.css): handed down to `content`, which keeps the open width.
+    "--side-w": "inherit",
     position: "relative",
-    zIndex: 2,
+    zIndex: 3,
     display: "flex",
-    flexDirection: "column",
     minWidth: 0,
     minHeight: 0,
-    transitionProperty: "opacity",
-    transitionDuration: "200ms",
-    transitionTimingFunction: "ease",
+    // The one line between the sidebar and the page.
+    "::after": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      width: 1,
+      backgroundColor: colors.line,
+      pointerEvents: "none",
+    },
   },
-  sideCollapsed: {
-    overflow: "hidden",
-    opacity: 0,
-    pointerEvents: "none",
-  },
-  // Matches main panel's 8px top margin + 48px headHeight (vertical center y = 32px) so titlebar icons
-  // sit dead-level with both macOS traffic lights (y = 25..37, center 31px) and the conversation header.
-  head: {
+  // Folding slides the page over the sidebar: what is in it keeps its width and its place.
+  clip: { "--side-w": "inherit", flex: 1, display: "flex", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  content: {
+    "--side-w": "inherit",
+    flex: "none",
     display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 2,
-    height: 56,
-    paddingTop: 8,
-    paddingRight: 12,
-    paddingBottom: 0,
-    paddingLeft: 78,
-    flexShrink: 0,
-    WebkitAppRegion: "drag",
+    flexDirection: "column",
+    width: "var(--side-w, 268px)",
+    minHeight: 0,
   },
-  noDrag: {
-    WebkitAppRegion: "no-drag",
-  },
+  // The traffic lights and the button that folds the sidebar (App.tsx) lie on it.
+  head: { height: layout.headHeight, flexShrink: 0, WebkitAppRegion: "drag" },
   leadSlot: {
     flexShrink: 0,
     width: 16,
@@ -56,30 +54,35 @@ export const styles = stylex.create({
     display: "grid",
     placeItems: "center",
   },
-  // Whisper-quiet shortcut keycap revealed only on hover or keyboard focus.
-  rowShortcut: {
-    flexShrink: 0,
-    display: "inline-flex",
+  // The field that opens the command palette: it looks like one, on the card color.
+  search: {
+    display: "flex",
     alignItems: "center",
-    height: 18,
-    paddingInline: 5,
-    borderRadius: radii.xs,
-    backgroundColor: colors.kbdFill,
-    boxShadow: `inset 0 0 0 0.5px ${colors.kbdEdge}`,
-    fontSize: 11,
-    fontFamily: "var(--mono)",
-    color: colors.muted,
-    letterSpacing: "0.02em",
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(":hover", searchHoverMarker)]: 1,
-      [stylex.when.ancestor(":focus-visible", searchHoverMarker)]: 1,
+    gap: 8,
+    width: "100%",
+    minWidth: 0,
+    height: 30,
+    marginBottom: 10,
+    paddingBlock: 0,
+    paddingInline: 8,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    backgroundColor: colors.card,
+    boxShadow: { default: shadows.control, ":hover": shadows.controlHover },
+    color: { default: colors.muted, ":hover": colors.ink },
+    fontSize: 13,
+    textAlign: "left",
+    outline: {
+      default: null,
+      ":focus-visible": `2px solid ${colors.focus}`,
     },
-    transitionProperty: "opacity",
+    outlineOffset: -2,
+    transitionProperty: "color",
     transitionDuration: motion.fast,
     transitionTimingFunction: "ease",
   },
-  // Pinned top nav entries (Inbox + New task): borderless, quiet, zero competing boxes.
+  searchKeys: { marginRight: -2 },
+  // Search and "For you" stay in place above the list.
   inboxWrap: {
     flexShrink: 0,
     display: "flex",
@@ -192,9 +195,6 @@ export const styles = stylex.create({
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: colors.line,
     paddingTop: 8,
     paddingRight: 10,
     paddingBottom: 10,
@@ -319,10 +319,9 @@ export const styles = stylex.create({
   },
   // Restored familiar 32px-avatar assistant row with title, relative timestamp, and 1-line preview.
   navAssistant: {
-    height: "auto",
-    minHeight: 46,
+    height: 48,
     alignItems: "center",
-    paddingBlock: 7,
+    paddingBlock: 0,
     paddingInline: 8,
     gap: 10,
     backgroundColor: {
@@ -639,35 +638,39 @@ export const styles = stylex.create({
     minWidth: 0,
     maxWidth: "60%",
   },
+  // A strip on the edge of the page; the line in it fades toward both ends, and waits a moment before it shows.
   resize: {
     position: "absolute",
     top: 0,
-    right: -3,
+    right: -6,
     bottom: 0,
-    width: 6,
+    width: 12,
     height: "auto",
     margin: 0,
-    paddingBlock: 8,
-    paddingInline: 2,
+    padding: 0,
     borderWidth: 0,
-    backgroundColor: {
-      default: "transparent",
-      ":hover": colors.lineStrong,
-      ":focus-visible": colors.focus,
-    },
-    backgroundClip: "content-box",
+    backgroundColor: "transparent",
     zIndex: 5,
     cursor: "col-resize",
+    touchAction: "none",
     WebkitAppRegion: "no-drag",
-    outline: {
-      default: null,
-      ":focus-visible": "none",
+    outline: "none",
+    "::after": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      right: 6,
+      width: 1,
+      backgroundImage: `linear-gradient(to bottom, transparent, ${colors.faint} 22%, ${colors.faint} 78%, transparent)`,
+      opacity: { default: 0, ":hover": 1, ":focus-visible": 1 },
+      transitionProperty: "opacity",
+      transitionDuration: motion.base,
+      transitionDelay: { default: "0ms", ":hover": "100ms" },
+      transitionTimingFunction: "ease",
     },
-    transitionProperty: "background-color",
-    transitionDuration: "140ms",
-    transitionTimingFunction: "ease",
   },
   resizeActive: {
-    backgroundColor: colors.lineStrong,
+    "::after": { opacity: 1, transitionDelay: "0ms" },
   },
 });

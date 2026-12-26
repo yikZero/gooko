@@ -618,7 +618,11 @@ export function buildSnippet(
   readonly snippet: string;
   readonly highlights: readonly (readonly [number, number])[];
 } {
-  const flat = plainText.replace(/\s+/g, " ").trim();
+  // A line break after Chinese punctuation leaves no space: 「好了。下一步」.
+  const flat = plainText
+    .replace(/\s+/g, " ")
+    .replace(/(?<=[。，！？；：、）」』》】]) | (?=[（「『《【])/g, "")
+    .trim();
   if (!flat) return { snippet: "", highlights: [] };
   // Terms are found in a width-folded copy (same length, same offsets): `api` in `ＡＰＩ`.
   const probe = foldWidth(flat);

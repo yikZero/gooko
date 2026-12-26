@@ -4,8 +4,12 @@ import { test } from "node:test";
 import { conversationRecords } from "../src/conversation-records.ts";
 import { insertFileRef, upsertFile } from "../src/files/store.ts";
 import type { FileRole } from "../src/files/types.ts";
+import { memberMessage } from "../src/gooko/dialog-access.ts";
+import { formatNotes } from "../src/gooko/helpers.ts";
 import type { ConversationRecordsResponse, RecordKind } from "../src/protocol.ts";
+import { notesHeadline } from "../src/sessions/news.ts";
 import type { Store } from "../src/store.ts";
+import type { NoteRow } from "../src/store-notes.ts";
 import { scratch, TEST_MAIN, TEST_USER, testStore, zhError } from "./helpers.ts";
 
 const at = (minute: number) => Date.UTC(2026, 10, 1, 8, minute);
@@ -139,4 +143,36 @@ test("links are the ones written in a message, not the ones a tool call opened",
 test("a cursor that no page answered with is refused", () => {
   const { store } = newStore();
   assert.throws(() => list(store, "message", { cursor: "1; DROP" }), zhError(/无效的分页游标/));
+});
+
+test("a notice is listed in the words a person reads, without the marks the assistant is handed", () => {
+  const { store } = newStore();
+  const notes: NoteRow[] = [
+    {
+      id: 1,
+      conversationId: TEST_MAIN,
+      subject: "r",
+      priority: "action",
+      text: "The train is booked out.",
+      createdAt: at(1),
+      details: { kind: "routine", routine: "Morning report" },
+    },
+    { id: 2, conversationId: TEST_MAIN, subject: "s", priority: "info", text: "[2026] is a year, not a mark.", createdAt: at(2) },
+    { id: 3, conversationId: TEST_MAIN, subject: "m", priority: "info", text: memberMessage("Bob", "Pip", "See you at six."), createdAt: at(3) },
+  ];
+  const notice = {
+    id: "n1",
+    type: "custom_message",
+    customType: "gooko-notes",
+    display: true,
+    timestamp: stamp(3),
+    content: formatNotes(notes),
+    details: notesHeadline(notes),
+  };
+  store.appendEntries(TEST_MAIN, [notice]);
+  const [record] = list(store, "message").records;
+  assert.equal(
+    record?.kind === "message" && record.snippet,
+    "Morning report: The train is booked out. [2026] is a year, not a mark. Bob · Pip: See you at six.",
+  );
 });

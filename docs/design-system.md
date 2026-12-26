@@ -9,6 +9,9 @@ yet: bring a screen in line when you work on it, and don't copy what doesn't.
 Black and white, quiet by default: information first, color only when something needs the person. Light and dark are
 tuned separately, not inverted. The window is one sidebar, the conversation, and a panel on the right only when one
 is open (a session's details); no second sidebar, so a small MacBook screen keeps room for the conversation.
+They lie flat, edge to edge: the sidebar on `colors.page`, the rest on `colors.panel`, a single hairline between them.
+The sidebar starts with search, then "For you". It folds away whole (⌘B, or its edge dragged in), and the page slides
+over it. A new task starts from ⌘N, search or a project's "+"; it has no row of its own.
 
 ## 2. Surfaces and shadows
 
@@ -22,8 +25,7 @@ Three levels, no more:
 
 First-run setup is the one screen in two halves: on the left one thing to do at a time, on the panel color, with 36 px
 buttons and the main action first; on the right a picture, on
-`colors.stage` with `colors.stageWash`, the only tinted ground in the app, standing in the window as the app's own panel
-does. On the welcome screen it is what Gooko does, three scenes in turn
+`colors.stage` with `colors.stageWash`, the only tinted ground in the app, as a panel with round corners. On the welcome screen it is what Gooko does, three scenes in turn
 (`apps/desktop/src/views/onboarding/WelcomeScenes.tsx`): an ask, the work, one line back. They are about
 building a product, in words that need no code, and show only what works with nothing set up but an account. Its icons are the app's own, in
 `colors.muted`: a colored one takes the eye from what the scene says. What follows is timed to its cause (a file comes
@@ -164,6 +166,9 @@ costs, percentages, line numbers) uses `fontVariantNumeric: "tabular-nums"`. Cod
 - Animate only `transform`, `opacity`, `color`, `background-color` and `border-color`. The guard refuses
   `transition: all` and transitions on `box-shadow`, `width` or `height`: scale a progress bar with
   `transform: scaleX()` instead.
+- The sidebar and the panel beside the chat are the exception: they glide as the person opens or closes them, and the
+  chat gives them room on the way. What is in them keeps its width. What opens by itself, on arriving at a task, is
+  there at once, and a very long chat takes its new width in one step (`views/conversation/usePanelGlide.ts`).
 - Gooko's own face on first-run setup's welcome screen is the one exception: it blinks and looks toward the pointer
   (`apps/desktop/src/views/onboarding/GookoFace.tsx`).
 - At most one loading indicator in view, and only while something runs. A turn at work shows Gooko's pixel mark

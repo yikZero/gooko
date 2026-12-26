@@ -264,6 +264,13 @@ describe("SearchIndex (FTS5 + structured entities + history_around)", () => {
     const { snippet: emojiSnippet } = buildSnippet(emojiText, ["关键目标"], 31);
     assert.equal(emojiSnippet.isWellFormed(), true);
 
+    // Paragraphs run together without a gap after Chinese punctuation, and the marks still sit on the words.
+    const lines = buildSnippet("改好了。\n\n下一步 deploy。\n（周六）", ["deploy"]);
+    assert.equal(lines.snippet, "改好了。下一步 deploy。（周六）");
+    assert.deepEqual(
+      lines.highlights.map(([from, to]) => lines.snippet.slice(from, to)),
+      ["deploy"],
+    );
     const dotted = buildSnippet("İSTANBUL hello world", ["hello"], 80);
     assert.equal(dotted.highlights.length, 1);
     const [ds, de] = dotted.highlights[0]!;

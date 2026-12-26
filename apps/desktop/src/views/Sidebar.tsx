@@ -1,5 +1,4 @@
-// The sidebar: compact titlebar, recessed search + new-task bar, pinned Linear-style Inbox row,
-// restored 32px-avatar Assistants block, and a pure unbroken Projects tree (SidebarTasks.tsx).
+// The sidebar: search first, then "For you", the assistants and the projects (SidebarTasks.tsx).
 
 import * as stylex from "@stylexjs/stylex";
 import {
@@ -15,12 +14,11 @@ import {
   ViewTransition,
 } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { IconButton } from "@/components/ui/IconButton";
+import { Kbd } from "@/components/ui/Kbd";
 import { ContextMenu, type ContextMenuItem } from "@/components/ui/Menu";
 import { Spinner } from "@/components/ui/Spinner";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconSidebarSimpleLeftWide, IconStopCircle } from "@/icons/central";
-import { searchHoverMarker } from "@/theme/markers.stylex";
+import { IconFolderAddRight, IconInbox, IconMagnifyingGlass, IconPencil, IconSettingsGear2, IconStopCircle } from "@/icons/central";
 import type { TaskCounts, TaskInfo } from "../../../../src/protocol.ts";
 import { cut } from "../../../../src/shared/message-format.ts";
 import type { AssistantInfo, ConnectionStatus, ConversationInfo, ProjectInfo } from "../client.ts";
@@ -33,6 +31,7 @@ import { Icon } from "../icon.tsx";
 import type { Page, SettingsSection } from "../navigation.ts";
 import { projectSectionId } from "../navigation.ts";
 import type { ServerCompat } from "../protocolCompat.ts";
+import { SIDEBAR_MAX, SIDEBAR_MIN } from "../sidebarPane.ts";
 import { ago } from "../time.ts";
 import { getRelativeClockTick, subscribeRelativeClock } from "../visibility.ts";
 import { ServerCompatBanner } from "./ServerCompatBanner.tsx";
@@ -83,8 +82,6 @@ export interface SidebarProps {
   /** Whether the server speaks this app's protocol version (src/protocolCompat.ts). */
   compat: ServerCompat;
   width: number;
-  minWidth: number;
-  maxWidth: number;
   resizing: boolean;
   collapsed?: boolean;
   /** The person's tasks: what the list shows. */
@@ -98,7 +95,6 @@ export interface SidebarProps {
   onNewTask: (project?: string) => void;
   onPage: (page: Page) => void;
   onBackFromSettings: () => void;
-  onCollapse: () => void;
   onOpenCommand: () => void;
   onEditAssistant: (id: string) => void;
   onAddProject: () => void;
@@ -125,8 +121,6 @@ export const Sidebar = memo(function Sidebar({
   showMembers,
   compat,
   width,
-  minWidth,
-  maxWidth,
   resizing,
   collapsed: sidebarCollapsed = false,
   tasks,
@@ -138,7 +132,6 @@ export const Sidebar = memo(function Sidebar({
   onNewTask,
   onPage,
   onBackFromSettings,
-  onCollapse,
   onOpenCommand,
   onEditAssistant,
   onAddProject,
@@ -301,231 +294,223 @@ export const Sidebar = memo(function Sidebar({
     );
 
   return (
-    <aside
-      {...stylex.props(styles.side, sidebarCollapsed && styles.sideCollapsed)}
-      inert={sidebarCollapsed || undefined}
-      aria-hidden={sidebarCollapsed || undefined}
-    >
-      <div data-drag-region="" {...stylex.props(styles.head)}>
-        {!isSettings && (
-          <Tooltip content={t("nav.search")} shortcut="⌘K" side="bottom">
-            <IconButton icon={IconMagnifyingGlass} label={t("nav.search")} title="" xstyle={styles.noDrag} onClick={onOpenCommand} />
-          </Tooltip>
-        )}
-        <Tooltip content={t("nav.collapse")} shortcut="⌘B" side="bottom">
-          <IconButton icon={IconSidebarSimpleLeftWide} label={t("nav.collapse")} title="" xstyle={styles.noDrag} onClick={onCollapse} />
-        </Tooltip>
-      </div>
-      {!isSettings && (
-        <div {...stylex.props(styles.inboxWrap)}>
-          <Tooltip content={inboxCounts} side="right" disabled={!inboxCounts}>
-            <button
-              type="button"
-              data-shot="nav-inbox"
-              {...stylex.props(styles.navItem, onInbox && styles.navItemCurrent)}
-              aria-current={onInbox ? "page" : undefined}
-              aria-description={inboxCounts || undefined}
-              onClick={() => onPage({ kind: "tasks" })}
-            >
-              <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-                <Icon icon={IconInbox} className={stylex.props(styles.navItemIcon, onInbox && styles.navItemIconCurrent).className} />
-              </span>
-              <span {...stylex.props(styles.navTitle)}>{t("nav.inbox")}</span>
-              {taskCounts.waiting > 0 && (
-                <span aria-hidden="true" {...stylex.props(styles.inboxCount)}>
-                  {taskCounts.waiting}
+    <aside {...stylex.props(styles.side)} inert={sidebarCollapsed || undefined} aria-hidden={sidebarCollapsed || undefined}>
+      <div {...stylex.props(styles.clip)}>
+        <div {...stylex.props(styles.content)}>
+          <div data-drag-region="" {...stylex.props(styles.head)} />
+          {!isSettings && (
+            <div {...stylex.props(styles.inboxWrap)}>
+              <button type="button" data-shot="nav-search" {...stylex.props(styles.search)} aria-haspopup="dialog" onClick={onOpenCommand}>
+                <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
+                  <Icon icon={IconMagnifyingGlass} />
                 </span>
-              )}
-            </button>
-          </Tooltip>
-          <button type="button" data-shot="nav-new" {...stylex.props(styles.navItem, searchHoverMarker)} onClick={() => onNewTask()}>
-            <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-              <Icon icon={IconPencil} className={stylex.props(styles.navItemIcon).className} />
-            </span>
-            <span {...stylex.props(styles.navTitle)}>{t("tasks.new")}</span>
-            <span {...stylex.props(styles.rowShortcut)} aria-hidden="true">
-              ⌘N
-            </span>
-          </button>
-        </div>
-      )}
-      {isSettings ? (
-        <ViewTransition
-          key="settings"
-          default="none"
-          enter={{ "settings-enter": "vt-fade", default: "none" }}
-          exit={{ "settings-exit": "vt-fade", default: "none" }}
-        >
-          <SettingsSidebarNav section={page.section} onBack={onBackFromSettings} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />
-        </ViewTransition>
-      ) : (
-        <ViewTransition
-          key="main"
-          default="none"
-          enter={{ "settings-exit": "vt-fade", default: "none" }}
-          exit={{ "settings-enter": "vt-fade", default: "none" }}
-        >
-          <ContextMenu aria-label="Gooko" items={buildContextItems}>
-            <nav
-              key="main"
-              {...stylex.props(styles.mainPane)}
-              aria-label="Gooko"
-              onPointerOver={(e) => prefetchFrom(e.target)}
-              onPointerLeave={() => prefetchFrom(null)}
-              onFocus={(e) => prefetchFrom(e.target)}
-              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
-            >
-              <div {...stylex.props(styles.listScroll, listScrolled && styles.listScrolled)} onScroll={(e) => setListScrolled(e.currentTarget.scrollTop > 0)}>
-                {(main || specialistRows.length > 0) && (
-                  <section aria-label={t("nav.assistant")} {...stylex.props(styles.assistantsBlock)}>
-                    <div {...stylex.props(styles.label, styles.labelAssistants)}>{t("nav.assistant")}</div>
-                    {main && (
-                      <button
-                        type="button"
-                        {...stylex.props(styles.navItem, styles.navAssistant, selected === main.id && styles.navAssistantCurrent)}
-                        data-main-assistant=""
-                        data-conversation-id={main.id}
-                        data-unread={main.unread || undefined}
-                        aria-description={stands(main)}
-                        aria-current={selected === main.id ? "page" : undefined}
-                        onClick={() => onPage({ kind: "conversation", id: main.id })}
-                      >
-                        <AssistantAvatar unread={main.unread} />
-                        <span {...stylex.props(styles.navLines)}>
-                          <span {...stylex.props(styles.navTop)}>
-                            <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)}>{main.title || own.name}</span>
-                            {main.running ? (
-                              <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
-                                <Spinner size={12} />
-                              </span>
-                            ) : (
-                              <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                <RelativeTime at={main.updatedAt} />
-                              </span>
-                            )}
-                          </span>
-                          {(() => {
-                            const mainDraft = selected !== main.id ? draftStore.draftPreview(main.id) : undefined;
-                            if (mainDraft) {
-                              return (
-                                <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${mainDraft}`}>
-                                  <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                  {cut(mainDraft, PREVIEW_CHARS)}
-                                </span>
-                              );
-                            }
-                            return mainPreview ? (
-                              <span {...stylex.props(styles.navSub)} title={mainPreview}>
-                                {cut(mainPreview, PREVIEW_CHARS)}
-                              </span>
-                            ) : null;
-                          })()}
-                        </span>
-                      </button>
-                    )}
-                    {specialistRows.map(({ assistant, conv }) => {
-                      const subText = conv.preview || assistant.description;
-                      const isSelected = selected === conv.id;
-                      const draftText = !isSelected ? draftStore.draftPreview(conv.id) : undefined;
-                      return (
-                        <button
-                          key={conv.id}
-                          type="button"
-                          {...stylex.props(styles.navItem, styles.navAssistant, isSelected && styles.navAssistantCurrent)}
-                          data-assistant-id={assistant.id}
-                          data-conversation-id={conv.id}
-                          data-unread={conv.unread || undefined}
-                          aria-description={stands(conv)}
-                          aria-current={isSelected ? "page" : undefined}
-                          onClick={() => onPage({ kind: "conversation", id: conv.id })}
-                        >
-                          <SpecialistAvatar id={assistant.id} name={assistant.name} avatar={assistant.avatar} unread={conv.unread} />
-                          <span {...stylex.props(styles.navLines)}>
-                            <span {...stylex.props(styles.navTop)}>
-                              <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)} title={assistant.name}>
-                                {assistant.name}
-                              </span>
-                              {conv.running ? (
-                                <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
-                                  <Spinner size={12} />
-                                </span>
-                              ) : (
-                                <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
-                                  <RelativeTime at={conv.updatedAt} />
-                                </span>
-                              )}
-                            </span>
-                            {draftText ? (
-                              <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${draftText}`}>
-                                <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
-                                {cut(draftText, PREVIEW_CHARS)}
-                              </span>
-                            ) : subText ? (
-                              <span {...stylex.props(styles.navSub)} title={subText}>
-                                {cut(subText, PREVIEW_CHARS)}
-                              </span>
-                            ) : null}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </section>
-                )}
-
-                <SidebarTasks
-                  page={page}
-                  tasks={tasks}
-                  conversations={conversations}
-                  projects={projects}
-                  assistants={assistants}
-                  homeId={homeId}
-                  menu={taskMenu}
-                  onPage={onPage}
-                  folded={collapsed}
-                  onFold={toggle}
-                  finishing={finishing}
-                  onNewTask={onNewTask}
-                  onAddProject={onAddProject}
-                  onEditProject={onEditProject}
-                />
-              </div>
-            </nav>
-          </ContextMenu>
-        </ViewTransition>
-      )}
-      {!isSettings && (
-        <div {...stylex.props(styles.foot)}>
-          <ServerCompatBanner compat={compat} owner={showMembers === true} />
-          <UpdateBanner onOpenNotes={() => onPage({ kind: "settings", section: "about" })} />
-          {guide}
-          <div {...stylex.props(styles.footRow)}>
-            <button
-              type="button"
-              data-shot="nav-settings"
-              {...stylex.props(styles.navItem, styles.footSettings)}
-              onClick={() => onPage({ kind: "settings", section: "general" })}
-            >
-              <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
-                <Icon icon={IconSettingsGear2} className={stylex.props(styles.navItemIcon).className} />
-              </span>
-              <span {...stylex.props(styles.navTitle)}>{t("nav.settings")}</span>
-            </button>
-            {connBadge && (
-              <Tooltip content={connectionLabel} side="top">
-                <button type="button" {...stylex.props(styles.footStatus)} onClick={() => onPage({ kind: "settings", section: "devices" })}>
-                  {connBadge}
+                <span {...stylex.props(styles.navTitle)}>{t("nav.searchField")}</span>
+                <Kbd keys={["mod", "K"]} xstyle={styles.searchKeys} />
+              </button>
+              <Tooltip content={inboxCounts} side="right" disabled={!inboxCounts}>
+                <button
+                  type="button"
+                  data-shot="nav-inbox"
+                  {...stylex.props(styles.navItem, onInbox && styles.navItemCurrent)}
+                  aria-current={onInbox ? "page" : undefined}
+                  aria-description={inboxCounts || undefined}
+                  onClick={() => onPage({ kind: "tasks" })}
+                >
+                  <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
+                    <Icon icon={IconInbox} className={stylex.props(styles.navItemIcon, onInbox && styles.navItemIconCurrent).className} />
+                  </span>
+                  <span {...stylex.props(styles.navTitle)}>{t("nav.inbox")}</span>
+                  {taskCounts.waiting > 0 && (
+                    <span aria-hidden="true" {...stylex.props(styles.inboxCount)}>
+                      {taskCounts.waiting}
+                    </span>
+                  )}
                 </button>
               </Tooltip>
-            )}
-          </div>
+            </div>
+          )}
+          {isSettings ? (
+            <ViewTransition
+              key="settings"
+              default="none"
+              enter={{ "settings-enter": "vt-fade", default: "none" }}
+              exit={{ "settings-exit": "vt-fade", default: "none" }}
+            >
+              <SettingsSidebarNav section={page.section} onBack={onBackFromSettings} onPage={onPage} showMembers={showMembers} devicesBadge={connBadge} />
+            </ViewTransition>
+          ) : (
+            <ViewTransition
+              key="main"
+              default="none"
+              enter={{ "settings-exit": "vt-fade", default: "none" }}
+              exit={{ "settings-enter": "vt-fade", default: "none" }}
+            >
+              <ContextMenu aria-label="Gooko" items={buildContextItems}>
+                <nav
+                  key="main"
+                  {...stylex.props(styles.mainPane)}
+                  aria-label="Gooko"
+                  onPointerOver={(e) => prefetchFrom(e.target)}
+                  onPointerLeave={() => prefetchFrom(null)}
+                  onFocus={(e) => prefetchFrom(e.target)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && prefetchFrom(null)}
+                >
+                  <div
+                    {...stylex.props(styles.listScroll, listScrolled && styles.listScrolled)}
+                    onScroll={(e) => setListScrolled(e.currentTarget.scrollTop > 0)}
+                  >
+                    {(main || specialistRows.length > 0) && (
+                      <section aria-label={t("nav.assistant")} {...stylex.props(styles.assistantsBlock)}>
+                        <div {...stylex.props(styles.label, styles.labelAssistants)}>{t("nav.assistant")}</div>
+                        {main && (
+                          <button
+                            type="button"
+                            {...stylex.props(styles.navItem, styles.navAssistant, selected === main.id && styles.navAssistantCurrent)}
+                            data-main-assistant=""
+                            data-conversation-id={main.id}
+                            data-unread={main.unread || undefined}
+                            aria-description={stands(main)}
+                            aria-current={selected === main.id ? "page" : undefined}
+                            onClick={() => onPage({ kind: "conversation", id: main.id })}
+                          >
+                            <AssistantAvatar unread={main.unread} />
+                            <span {...stylex.props(styles.navLines)}>
+                              <span {...stylex.props(styles.navTop)}>
+                                <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)}>{main.title || own.name}</span>
+                                {main.running ? (
+                                  <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
+                                    <Spinner size={12} />
+                                  </span>
+                                ) : (
+                                  <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
+                                    <RelativeTime at={main.updatedAt} />
+                                  </span>
+                                )}
+                              </span>
+                              {(() => {
+                                const mainDraft = selected !== main.id ? draftStore.draftPreview(main.id) : undefined;
+                                if (mainDraft) {
+                                  return (
+                                    <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${mainDraft}`}>
+                                      <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
+                                      {cut(mainDraft, PREVIEW_CHARS)}
+                                    </span>
+                                  );
+                                }
+                                return mainPreview ? (
+                                  <span {...stylex.props(styles.navSub)} title={mainPreview}>
+                                    {cut(mainPreview, PREVIEW_CHARS)}
+                                  </span>
+                                ) : null;
+                              })()}
+                            </span>
+                          </button>
+                        )}
+                        {specialistRows.map(({ assistant, conv }) => {
+                          const subText = conv.preview || assistant.description;
+                          const isSelected = selected === conv.id;
+                          const draftText = !isSelected ? draftStore.draftPreview(conv.id) : undefined;
+                          return (
+                            <button
+                              key={conv.id}
+                              type="button"
+                              {...stylex.props(styles.navItem, styles.navAssistant, isSelected && styles.navAssistantCurrent)}
+                              data-assistant-id={assistant.id}
+                              data-conversation-id={conv.id}
+                              data-unread={conv.unread || undefined}
+                              aria-description={stands(conv)}
+                              aria-current={isSelected ? "page" : undefined}
+                              onClick={() => onPage({ kind: "conversation", id: conv.id })}
+                            >
+                              <SpecialistAvatar id={assistant.id} name={assistant.name} avatar={assistant.avatar} unread={conv.unread} />
+                              <span {...stylex.props(styles.navLines)}>
+                                <span {...stylex.props(styles.navTop)}>
+                                  <span {...stylex.props(styles.navTitle, styles.navAssistantTitle)} title={assistant.name}>
+                                    {assistant.name}
+                                  </span>
+                                  {conv.running ? (
+                                    <span {...stylex.props(styles.navMeta, styles.navMetaSpin)}>
+                                      <Spinner size={12} />
+                                    </span>
+                                  ) : (
+                                    <span {...stylex.props(styles.navMeta, styles.navAssistantTime)}>
+                                      <RelativeTime at={conv.updatedAt} />
+                                    </span>
+                                  )}
+                                </span>
+                                {draftText ? (
+                                  <span {...stylex.props(styles.navSub)} title={`[${t("nav.draft")}] ${draftText}`}>
+                                    <span {...stylex.props(styles.navDraftTag)}>[{t("nav.draft")}]</span>
+                                    {cut(draftText, PREVIEW_CHARS)}
+                                  </span>
+                                ) : subText ? (
+                                  <span {...stylex.props(styles.navSub)} title={subText}>
+                                    {cut(subText, PREVIEW_CHARS)}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </section>
+                    )}
+
+                    <SidebarTasks
+                      page={page}
+                      tasks={tasks}
+                      conversations={conversations}
+                      projects={projects}
+                      assistants={assistants}
+                      homeId={homeId}
+                      menu={taskMenu}
+                      onPage={onPage}
+                      folded={collapsed}
+                      onFold={toggle}
+                      finishing={finishing}
+                      onNewTask={onNewTask}
+                      onAddProject={onAddProject}
+                      onEditProject={onEditProject}
+                    />
+                  </div>
+                </nav>
+              </ContextMenu>
+            </ViewTransition>
+          )}
+          {!isSettings && (
+            <div {...stylex.props(styles.foot)}>
+              <ServerCompatBanner compat={compat} owner={showMembers === true} />
+              <UpdateBanner onOpenNotes={() => onPage({ kind: "settings", section: "about" })} />
+              {guide}
+              <div {...stylex.props(styles.footRow)}>
+                <button
+                  type="button"
+                  data-shot="nav-settings"
+                  {...stylex.props(styles.navItem, styles.footSettings)}
+                  onClick={() => onPage({ kind: "settings", section: "general" })}
+                >
+                  <span {...stylex.props(styles.leadSlot)} aria-hidden="true">
+                    <Icon icon={IconSettingsGear2} className={stylex.props(styles.navItemIcon).className} />
+                  </span>
+                  <span {...stylex.props(styles.navTitle)}>{t("nav.settings")}</span>
+                </button>
+                {connBadge && (
+                  <Tooltip content={connectionLabel} side="top">
+                    <button type="button" {...stylex.props(styles.footStatus)} onClick={() => onPage({ kind: "settings", section: "devices" })}>
+                      {connBadge}
+                    </button>
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
       <hr
         {...stylex.props(styles.resize, resizing && styles.resizeActive)}
         aria-orientation="vertical"
         aria-label={t("nav.resize")}
-        aria-valuemin={minWidth}
-        aria-valuemax={maxWidth}
+        aria-valuemin={SIDEBAR_MIN}
+        aria-valuemax={SIDEBAR_MAX}
         aria-valuenow={Math.round(width)}
         tabIndex={0}
         data-active={resizing || undefined}
@@ -540,10 +525,10 @@ export const Sidebar = memo(function Sidebar({
             onResizeStep(e.shiftKey ? 24 : 12);
           } else if (e.key === "Home") {
             e.preventDefault();
-            onResizeStep(minWidth - width);
+            onResizeStep(SIDEBAR_MIN - width);
           } else if (e.key === "End") {
             e.preventDefault();
-            onResizeStep(maxWidth - width);
+            onResizeStep(SIDEBAR_MAX - width);
           }
         }}
       />

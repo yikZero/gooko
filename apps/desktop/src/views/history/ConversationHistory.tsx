@@ -11,22 +11,23 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Spinner } from "@/components/ui/Spinner";
 import { TextField } from "@/components/ui/TextField";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { IconCalendar1, IconCrossMedium, IconMagnifyingGlass } from "@/icons/central";
+import { IconArrowDown, IconArrowUp, IconCalendar1, IconCrossMedium, IconMagnifyingGlass } from "@/icons/central";
 import type { RecordKind } from "../../../../../src/protocol.ts";
 import type { GookoClient } from "../../client.ts";
 import { modalIsOpen } from "../../components/focusTrap.ts";
 import { ImageLightbox } from "../../components/LazyImageLightbox.tsx";
+import { addDays, dayOf } from "../../days.ts";
 import { showFile } from "../../files/previewStore.ts";
 import { fileResolver, isVideoMime } from "../../files/resolver.ts";
 import { useT } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { isPrimaryModifier } from "../../keys.ts";
-import { fullDate, monthName } from "../../time.ts";
+import { dayHeading, fullDate, monthName } from "../../time.ts";
 import { galleryEntry } from "../conversation/galleryCatalog.ts";
 import { searchTerms, useSearchHighlights } from "../conversation/useSearchHighlights.ts";
 import { FileRow, LinkRow, MediaCell, MessageRow, sourceOf } from "./HistoryRows.tsx";
 import { historyStyles as styles } from "./history.styles.ts";
-import { byMonth, daySpan, EMPTY_SEARCH, type HistorySearch, isNarrowed } from "./historySearch.ts";
+import { byDay, byMonth, daySpan, EMPTY_SEARCH, type HistorySearch, isNarrowed } from "./historySearch.ts";
 import { type RecordOf, useConversationRecords } from "./useConversationRecords.ts";
 
 const TYPING_PAUSE_MS = 140;
@@ -106,6 +107,8 @@ export function ConversationHistory({
   const terms = useMemo(() => (words ? words.split("\n") : NO_TERMS), [words]);
   useSearchHighlights(chat, terms);
 
+  // Found by words, few come from the same day: each row says its own then.
+  const days = useMemo(() => (query || search.day ? undefined : byDay(messages)), [messages, query, search.day]);
   const active = messages.findIndex(({ seq }) => seq === activeSeq);
   const pick = useCallback(
     (seq: number) => {
@@ -154,6 +157,15 @@ export function ConversationHistory({
   const dayLabel = span ? fullDate(span.sinceMs) : undefined;
   const narrowed = isNarrowed(search);
 
+  const dayName = (at: number) => {
+    const day = dayOf(at);
+    const today = dayOf(Date.now());
+    return day === today ? t("routines.today") : day === addDays(today, -1) ? t("routines.yesterday") : dayHeading(at);
+  };
+  const messageRow = (record: RecordOf<"message">) => (
+    <MessageRow key={record.seq} record={record} assistantName={assistantName} active={record.seq === activeSeq} underDay={days !== undefined} onPick={pick} />
+  );
+
   const empty = () => {
     if (found.pending) return null;
     if (found.offline && !(search.kind === "message" && query))
@@ -182,7 +194,30 @@ export function ConversationHistory({
               <Icon icon={IconMagnifyingGlass} />
             </span>
           }
-          suffix={found.stale ? <Spinner size={12} /> : undefined}
+          suffix={
+            query ? (
+              <span {...stylex.props(styles.fieldEnd)}>
+                {found.stale && <Spinner size={12} />}
+                {messages.length > 0 && (
+                  <>
+                    <Tooltip content={t("history.previous")} shortcut="⇧⌘G" side="bottom">
+                      <IconButton size="sm" icon={IconArrowUp} label={t("history.previous")} title="" disabled={active <= 0} onClick={() => step(-1)} />
+                    </Tooltip>
+                    <Tooltip content={t("history.next")} shortcut="⌘G" side="bottom">
+                      <IconButton
+                        size="sm"
+                        icon={IconArrowDown}
+                        label={t("history.next")}
+                        title=""
+                        disabled={active === messages.length - 1}
+                        onClick={() => step(1)}
+                      />
+                    </Tooltip>
+                  </>
+                )}
+              </span>
+            ) : undefined
+          }
           placeholder={t("history.placeholder")}
           aria-label={t("history.placeholder")}
           clearable
@@ -205,9 +240,12 @@ export function ConversationHistory({
             <IconButton {...triggerProps} icon={IconCalendar1} label={t("history.byDay")} title="" pressed={open || search.day !== undefined} />
           )}
         />
-        <Tooltip content={t("common.close")} shortcut="Esc" side="bottom">
-          <IconButton icon={IconCrossMedium} label={t("common.close")} title="" onClick={onClose} />
-        </Tooltip>
+        {/* Beside the chat, the button in the header right above closes it. */}
+        {floating && (
+          <Tooltip content={t("common.close")} shortcut="Esc" side="bottom">
+            <IconButton icon={IconCrossMedium} label={t("common.close")} title="" onClick={onClose} />
+          </Tooltip>
+        )}
       </search>
       {dayLabel && (
         <button
@@ -234,16 +272,23 @@ export function ConversationHistory({
       </div>
       {found.indexing && <p {...stylex.props(styles.note)}>{t("search.indexing", found.indexing)}</p>}
       {found.offline && found.records.length > 0 && <p {...stylex.props(styles.note)}>{t("search.offlineBadge")}</p>}
-      <ScrollArea fade fill viewportRef={viewport} xstyle={styles.scroll}>
-        <div {...stylex.props(styles.list, found.stale && styles.stale)}>
+      <ScrollArea fade={search.kind !== "message"} fill viewportRef={viewport} xstyle={styles.scroll}>
+        <div {...stylex.props(styles.list, search.kind === "message" && days && styles.listByDay, found.stale && styles.stale)}>
           {found.records.length === 0 ? (
             <div {...stylex.props(styles.empty)}>{empty()}</div>
           ) : search.kind === "media" ? (
             <MediaGrid client={client} records={media} onGoTo={onGoTo} />
+          ) : days && messages.length > 0 ? (
+            days.map((group) => (
+              <section key={group.at}>
+                <h2 {...stylex.props(styles.dayName)}>{dayName(group.at)}</h2>
+                {group.records.map(messageRow)}
+              </section>
+            ))
           ) : (
             found.records.map((record) =>
               record.kind === "message" ? (
-                <MessageRow key={record.seq} record={record} assistantName={assistantName} active={record.seq === activeSeq} onPick={pick} />
+                messageRow(record)
               ) : record.kind === "file" ? (
                 <FileRow key={record.file.id} client={client} record={record} onGoTo={onGoTo} />
               ) : record.kind === "link" ? (
@@ -293,8 +338,8 @@ const MediaGrid = memo(function MediaGrid({
   return (
     <div ref={grid}>
       {months.map((group) => (
-        <section key={group.month} {...stylex.props(styles.month)}>
-          <h2 {...stylex.props(styles.monthName)}>{monthName(group.month)}</h2>
+        <section key={group.at} {...stylex.props(styles.month)}>
+          <h2 {...stylex.props(styles.monthName)}>{monthName(group.at)}</h2>
           <div {...stylex.props(styles.grid)}>
             {group.records.map((record) => (
               <MediaCell key={record.file.id} record={record} onOpen={show} onGoTo={onGoTo} />

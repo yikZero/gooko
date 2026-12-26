@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { colors } from "@/theme/tokens.stylex";
+import { colors, motion } from "@/theme/tokens.stylex";
 import { useUi } from "@/uiText";
 import { withClass, type XStyle } from "./sx.ts";
 
@@ -235,7 +235,15 @@ export function ResizableHandle({ className, xstyle, "aria-label": ariaLabel, re
         self.current = node;
         setRef(ref, node);
       }}
-      {...withClass(className, stylex.props(styles.handle, horizontal ? styles.handleH : styles.handleV, dragging && styles.handleActive, xstyle))}
+      {...withClass(
+        className,
+        stylex.props(
+          styles.handle,
+          horizontal ? styles.handleH : styles.handleV,
+          dragging && (horizontal ? styles.handleActiveH : styles.handleActiveV),
+          xstyle,
+        ),
+      )}
       role="separator"
       tabIndex={0}
       aria-orientation={horizontal ? "vertical" : "horizontal"}
@@ -256,7 +264,8 @@ export function ResizableHandle({ className, xstyle, "aria-label": ariaLabel, re
 }
 
 const styles = stylex.create({
-  group: { display: "flex", width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden" },
+  // Clipped, not hidden: the focus on something still off the edge would scroll the panes away.
+  group: { display: "flex", width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "clip" },
   vertical: { flexDirection: "column" },
   // While dragging: no text selection, and the panes don't take the pointer.
   resizing: { userSelect: "none" },
@@ -280,7 +289,24 @@ const styles = stylex.create({
   handleH: {
     width: 0,
     borderInlineStartWidth: 0.5,
+    // It takes no room: half a pixel more or less would lay out a whole pane again as the line comes or goes.
+    marginInlineStart: -0.5,
+    borderColor: colors.line,
     cursor: "col-resize",
+    // As on the sidebar's edge: a line that fades toward both ends.
+    "::before": {
+      content: '""',
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: -0.5,
+      width: 1,
+      backgroundImage: `linear-gradient(to bottom, transparent, ${colors.faint} 22%, ${colors.faint} 78%, transparent)`,
+      opacity: { default: 0, ":hover": 1, ":focus-visible": 1 },
+      transitionProperty: "opacity",
+      transitionDuration: motion.base,
+      transitionDelay: { default: "0ms", ":hover": "100ms" },
+    },
     "::after": { top: 0, bottom: 0, left: -6, right: -6 },
   },
   handleV: {
@@ -289,5 +315,6 @@ const styles = stylex.create({
     cursor: "row-resize",
     "::after": { left: 0, right: 0, top: -6, bottom: -6 },
   },
-  handleActive: { borderColor: colors.faint, transitionDelay: "0ms" },
+  handleActiveH: { "::before": { opacity: 1, transitionDelay: "0ms" } },
+  handleActiveV: { borderColor: colors.faint, transitionDelay: "0ms" },
 });
