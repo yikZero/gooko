@@ -99,7 +99,7 @@ export interface DialogTools {
   readonly ownAssistants: () => AssistantInfo[];
   readonly ownAssistant: (id: string) => ReturnType<typeof readAssistant>;
   readonly text: (key: string, required?: boolean) => string | undefined;
-  readonly handedWords: (fallback: number | undefined) => PersonWords;
+  readonly handedWords: () => PersonWords;
 }
 
 /** The managed browser and the computer: Settings decide per kind of conversation, on every call. */
@@ -233,10 +233,10 @@ export async function handleGookoDialog(
     if (required) throw new Error(`${key} is required`);
     return undefined;
   };
-  /** The person's messages that go along with work handed out (`include_recent_messages`, else `fallback`), with their files. */
-  const handedWords = (fallback: number | undefined): PersonWords => {
+  /** The person's messages that go along with work handed out (`include_recent_messages`, else their message this turn), with their files. */
+  const handedWords = (): PersonWords => {
     const raw = input.include_recent_messages;
-    const count = typeof raw === "number" && Number.isFinite(raw) ? Math.max(0, Math.min(MAX_HANDED_MESSAGES, Math.floor(raw))) : fallback;
+    const count = typeof raw === "number" && Number.isFinite(raw) ? Math.max(0, Math.min(MAX_HANDED_MESSAGES, Math.floor(raw))) : undefined;
     return personWords(ctx.store, row.id, count);
   };
   const tools: DialogTools = { ownMain, gookoDir, ownAssistants, ownAssistant, text, handedWords };

@@ -111,7 +111,7 @@ export async function handleSessionDialog(
       const extraDirs = Array.isArray(input.extra_dirs) ? input.extra_dirs.filter((d): d is string => typeof d === "string") : undefined;
       assertOwnExtraDirs(ctx.store, ctx.home.root, row.userId, extraDirs);
       const folderWorktrees = parseFolderWorktrees(input.folder_worktrees);
-      const words = handedWords(undefined);
+      const words = handedWords();
       // What waited to be started, when this is it: its person's, on a list this conversation reaches.
       const suggestionId = text("suggestion", false);
       const suggestion = suggestionId ? ctx.store.suggestions.get(suggestionId) : undefined;
@@ -232,7 +232,7 @@ export async function handleSessionDialog(
           reason: "finished",
           note: "This task is finished, and your person did not write to you this turn. Tell them what you found, or suggest_task it; carry it on once they ask for that.",
         };
-      const words = handedWords(0);
+      const words = handedWords();
       const message = briefWithPersonWords(text("message")!, words.said);
       const ownerHeld = holdForOwner(ctx.store, (id) => ctx.host.isRunning(id), found.id, row.id);
       const pendingHeld = ctx.store.attention.checkPeerHold(found.id, row.id, ctx.host.isRunning(found.id));
