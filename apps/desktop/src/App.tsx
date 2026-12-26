@@ -423,7 +423,7 @@ function Workspace({ status }: { status: ConnectionStatus }) {
       )}
       data-collapsed={collapsed || undefined}
       data-resizing={resizing || undefined}
-      style={{ "--side-w": `${sidebar.width}px` } as CSSProperties}
+      style={{ "--gooko-side-w": `${sidebar.width}px` } as CSSProperties}
     >
       <ReadMarker client={client} connected={connected} conversationId={current?.id} unread={Boolean(current?.unread)} />
       <Sidebar

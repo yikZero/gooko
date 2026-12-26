@@ -22,7 +22,7 @@ export const historyStyles = stylex.create({
     paddingLeft: 12,
   },
   // It has the focus from the moment the panel opens: a lighter ring than a field in a form.
-  field: { flex: 1, minWidth: 0, "--field-focus": `0 0 0 1px color-mix(in srgb, ${colors.ink} 16%, transparent)` },
+  field: { flex: 1, minWidth: 0, "--gooko-field-focus": `0 0 0 1px color-mix(in srgb, ${colors.ink} 16%, transparent)` },
   fieldEnd: { display: "inline-flex", alignItems: "center", gap: 2 },
   fieldIcon: { display: "grid", color: colors.muted },
   dayChip: {

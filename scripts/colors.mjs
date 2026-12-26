@@ -37,8 +37,8 @@ const IOS_GROUNDS = [
 
 /** `[light, dark]` of a token written `light-dark(#rrggbb, #rrggbb)`. */
 function readToken(css, token) {
-  const match = new RegExp(`--${token}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\);`).exec(css);
-  if (!match) throw new Error(`${SOURCE}: --${token} is shared with iOS and must read light-dark(#rrggbb, #rrggbb)`);
+  const match = new RegExp(`--gooko-${token}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\);`).exec(css);
+  if (!match) throw new Error(`${SOURCE}: --gooko-${token} is shared with iOS and must read light-dark(#rrggbb, #rrggbb)`);
   return [match[1], match[2]];
 }
 
@@ -126,7 +126,7 @@ export function colorProblems() {
     const color = readToken(css, token);
     for (const theme of [0, 1]) {
       const worst = Math.min(...grounds.map((ground) => contrast(color[theme], ground[theme])));
-      if (worst < least) problems.push(`${SOURCE}: --${token} has ${worst.toFixed(2)}:1 in the ${theme ? "dark" : "light"} theme, it needs ${least}:1`);
+      if (worst < least) problems.push(`${SOURCE}: --gooko-${token} has ${worst.toFixed(2)}:1 in the ${theme ? "dark" : "light"} theme, it needs ${least}:1`);
     }
   }
   return problems;

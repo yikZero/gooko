@@ -12,7 +12,7 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
   loading?: boolean;
   icon?: ReactNode;
   iconRight?: ReactNode;
-  /** Caller overrides; `"--btn-icon"` sets the icon color. */
+  /** Caller overrides; `"--gooko-btn-icon"` sets the icon color. */
   xstyle?: XStyle;
 };
 
@@ -122,8 +122,8 @@ const ENABLED_HOVER = ":hover:not(:disabled)";
 
 const styles = stylex.create({
   button: {
-    "--btn-icon": "currentColor",
-    "--icon-stroke": 1.75,
+    "--gooko-btn-icon": "currentColor",
+    "--gooko-icon-stroke": 1.75,
     position: "relative",
     display: "inline-flex",
     alignItems: "center",
@@ -156,7 +156,7 @@ const styles = stylex.create({
     width: 16,
     height: 16,
     overflow: "hidden",
-    color: "var(--btn-icon)",
+    color: "var(--gooko-btn-icon)",
     transitionProperty: "color",
     transitionDuration: "140ms",
   },
@@ -214,9 +214,9 @@ const sizeStyles = stylex.create({
 const padStart = stylex.create({ sm: { paddingInlineStart: 6 }, md: { paddingInlineStart: 8 }, lg: { paddingInlineStart: 10 } });
 const padEnd = stylex.create({ sm: { paddingInlineEnd: 6 }, md: { paddingInlineEnd: 8 }, lg: { paddingInlineEnd: 10 } });
 const iconOnlyStyles = stylex.create({
-  sm: { "--icon-stroke": 1.5, width: 24, paddingInline: 0 },
-  md: { "--icon-stroke": 1.5, width: 28, paddingInline: 0 },
-  lg: { "--icon-stroke": 1.5, width: 32, paddingInline: 0 },
+  sm: { "--gooko-icon-stroke": 1.5, width: 24, paddingInline: 0 },
+  md: { "--gooko-icon-stroke": 1.5, width: 28, paddingInline: 0 },
+  lg: { "--gooko-icon-stroke": 1.5, width: 32, paddingInline: 0 },
 });
 
 const variantStyles = stylex.create({
@@ -225,13 +225,13 @@ const variantStyles = stylex.create({
     color: colors.onButton,
   },
   secondary: {
-    "--btn-icon": colors.muted,
+    "--gooko-btn-icon": colors.muted,
     backgroundColor: colors.card,
     color: colors.ink,
     boxShadow: { default: shadows.control, [ENABLED_HOVER]: shadows.controlHover },
   },
   ghost: {
-    "--btn-icon": { default: colors.muted, [ENABLED_HOVER]: colors.ink },
+    "--gooko-btn-icon": { default: colors.muted, [ENABLED_HOVER]: colors.ink },
     backgroundColor: { default: "transparent", [ENABLED_HOVER]: colors.wash },
     color: { default: colors.text, [ENABLED_HOVER]: colors.ink },
   },

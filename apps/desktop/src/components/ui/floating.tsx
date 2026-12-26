@@ -72,7 +72,7 @@ export const floatingStyles = stylex.create({
   itemRich: { minHeight: 44, paddingBlock: 6 },
   itemDanger: { color: colors.danger },
   itemDisabled: { color: colors.faint },
-  itemChecked: { fontWeight: 500, "--icon-stroke": 1.75 },
+  itemChecked: { fontWeight: 500, "--gooko-icon-stroke": 1.75 },
   icon: { display: "grid", flex: "none", placeItems: "center", width: 16, height: 16, color: colors.text },
   iconDanger: { color: colors.danger },
   iconDisabled: { opacity: 0.5 },

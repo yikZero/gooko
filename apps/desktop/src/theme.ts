@@ -1,15 +1,11 @@
 // Light, dark or following the system. tokens.css switches with a `.dark` class (and data-theme) on <html>;
-// StyleX tokens switch synchronously via compiled dark theme classes on <html> so Portals inherit them too;
 // the Electron window's own chrome follows through window.gooko.setTheme.
-import * as stylex from "@stylexjs/stylex";
 import { useSyncExternalStore } from "react";
-import { darkBubbleDefaultTheme } from "./theme/tokens.stylex.ts";
 
 export type ThemeMode = "system" | "light" | "dark";
 const KEY = "gooko.theme";
 const media = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set<() => void>();
-const DARK_STYLEX_CLASSES = (stylex.props(darkBubbleDefaultTheme).className ?? "").split(/\s+/).filter(Boolean);
 
 export const themeMode = (): ThemeMode => {
   const value = localStorage.getItem(KEY);
@@ -35,9 +31,6 @@ function apply(freezeTransitions = false): void {
   }
 
   root.classList.toggle("dark", dark);
-  for (const cls of DARK_STYLEX_CLASSES) {
-    root.classList.toggle(cls, dark);
-  }
   root.dataset.theme = nextTheme;
 
   window.gooko?.setTheme?.(mode);

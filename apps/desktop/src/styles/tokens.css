@@ -4,59 +4,78 @@
    dark under `.dark`). Shadows can't be (their shapes differ too): their dark values are in the `:root.dark` block. */
 :root {
   color-scheme: light;
-  --page: light-dark(#f8f8f8, #0e0e10);
-  --panel: light-dark(#ffffff, #141416);
-  --card: light-dark(#ffffff, #1b1b1e);
-  --tray: light-dark(#f4f4f4, #1d1d20);
-  --tray-hover: light-dark(#ededed, #242428);
-  --composer-tray: light-dark(#f4f4f4, #212124);
-  --composer-card: light-dark(var(--card), #1c1c1e);
-  --composer-border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.1));
-  --composer-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  --line: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
-  --line-strong: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14));
-  --strong: light-dark(#000000, #ffffff);
-  --ink: light-dark(rgba(0, 0, 0, 0.88), rgba(255, 255, 255, 0.9));
-  --text: light-dark(rgba(0, 0, 0, 0.61), rgba(255, 255, 255, 0.62));
+  /* What a theme may set: the tone, the grounds, the accent, the button and the bubble. Text, lines and washes are the
+     tone at some strength, so they follow by themselves. What says something (danger, warn, ok, merged, link) and what
+     must stay as it is (a QR code, a brand's tile) is the same in every theme: docs/design-system.md §3. */
+  --gooko-tone: light-dark(#000000, #ffffff);
+  --gooko-page: light-dark(#f8f8f8, #0e0e10);
+  --gooko-panel: light-dark(#ffffff, #141416);
+  --gooko-card: light-dark(#ffffff, #1b1b1e);
+  --gooko-tray: light-dark(#f4f4f4, #1d1d20);
+  --gooko-tray-hover: light-dark(#ededed, #242428);
+  --gooko-composer-tray: light-dark(#f4f4f4, #212124);
+  --gooko-composer-card: light-dark(var(--gooko-card), #1c1c1e);
+  --gooko-composer-border: light-dark(color-mix(in srgb, var(--gooko-tone) 9%, transparent), color-mix(in srgb, var(--gooko-tone) 10%, transparent));
+  --gooko-composer-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --gooko-line: light-dark(color-mix(in srgb, var(--gooko-tone) 6%, transparent), color-mix(in srgb, var(--gooko-tone) 8%, transparent));
+  --gooko-line-strong: light-dark(color-mix(in srgb, var(--gooko-tone) 10%, transparent), color-mix(in srgb, var(--gooko-tone) 14%, transparent));
+  --gooko-strong: var(--gooko-tone);
+  --gooko-ink: light-dark(color-mix(in srgb, var(--gooko-tone) 88%, transparent), color-mix(in srgb, var(--gooko-tone) 90%, transparent));
+  --gooko-text: light-dark(color-mix(in srgb, var(--gooko-tone) 61%, transparent), color-mix(in srgb, var(--gooko-tone) 62%, transparent));
   /* Readable secondary text: at least 4.8:1 on the panel. */
-  --muted: light-dark(rgba(0, 0, 0, 0.56), rgba(255, 255, 255, 0.52));
-  --hint: light-dark(rgba(0, 0, 0, 0.36), rgba(255, 255, 255, 0.36));
-  --faint: light-dark(rgba(0, 0, 0, 0.27), rgba(255, 255, 255, 0.28));
-  --chip: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
-  --chip-hover: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
-  --hover: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.05));
-  --select: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.08));
-  --accent: light-dark(#18181b, #f4f4f5);
-  --accent-soft: light-dark(rgba(24, 24, 27, 0.08), rgba(244, 244, 245, 0.14));
-  --link: light-dark(#2f62c0, #7fb0f5);
-  --link-hover: light-dark(#244e9e, #a3c7f8);
-  --danger: light-dark(#c4320a, #ff8a6b);
-  --danger-soft: light-dark(rgba(240, 68, 56, 0.08), rgba(255, 110, 80, 0.12));
+  --gooko-muted: light-dark(color-mix(in srgb, var(--gooko-tone) 56%, transparent), color-mix(in srgb, var(--gooko-tone) 52%, transparent));
+  --gooko-hint: color-mix(in srgb, var(--gooko-tone) 36%, transparent);
+  --gooko-faint: light-dark(color-mix(in srgb, var(--gooko-tone) 27%, transparent), color-mix(in srgb, var(--gooko-tone) 28%, transparent));
+  --gooko-chip: light-dark(color-mix(in srgb, var(--gooko-tone) 4%, transparent), color-mix(in srgb, var(--gooko-tone) 6%, transparent));
+  --gooko-chip-hover: light-dark(color-mix(in srgb, var(--gooko-tone) 6%, transparent), color-mix(in srgb, var(--gooko-tone) 9%, transparent));
+  --gooko-hover: light-dark(color-mix(in srgb, var(--gooko-tone) 3.5%, transparent), color-mix(in srgb, var(--gooko-tone) 5%, transparent));
+  --gooko-select: light-dark(color-mix(in srgb, var(--gooko-tone) 5.5%, transparent), color-mix(in srgb, var(--gooko-tone) 8%, transparent));
+  --gooko-accent: light-dark(#18181b, #f4f4f5);
+  --gooko-accent-soft: light-dark(color-mix(in srgb, var(--gooko-accent) 8%, transparent), color-mix(in srgb, var(--gooko-accent) 14%, transparent));
+  --gooko-link: light-dark(#2f62c0, #7fb0f5);
+  --gooko-link-hover: light-dark(#244e9e, #a3c7f8);
+  --gooko-danger: light-dark(#c4320a, #ff8a6b);
+  --gooko-danger-soft: light-dark(rgba(240, 68, 56, 0.08), rgba(255, 110, 80, 0.12));
   /* Dark enough to read as text on every ground, that of an iOS list included (4.5:1); the soft tints keep the brighter hue. */
-  --warn: light-dark(#946300, #e6b04a);
-  --warn-soft: light-dark(rgba(201, 138, 18, 0.12), rgba(230, 176, 74, 0.12));
-  --ok: light-dark(#197b35, #4cc785);
-  --ok-soft: light-dark(rgba(26, 143, 76, 0.12), rgba(76, 199, 133, 0.16));
-  --merged: light-dark(#7c3aed, #a78bfa);
-  --merged-soft: rgba(139, 92, 246, 0.14);
+  --gooko-warn: light-dark(#946300, #e6b04a);
+  --gooko-warn-soft: light-dark(rgba(201, 138, 18, 0.12), rgba(230, 176, 74, 0.12));
+  --gooko-ok: light-dark(#197b35, #4cc785);
+  --gooko-ok-soft: light-dark(rgba(26, 143, 76, 0.12), rgba(76, 199, 133, 0.16));
+  --gooko-merged: light-dark(#7c3aed, #a78bfa);
   /* The dots that say there is something to look at (ink), or that work has stopped on the person (amber, brighter than
      the color of text, as nothing is read in it): components/ui/Dot.tsx. At least 3:1 on the page. */
-  --dot-new: light-dark(#18181b, #f4f4f5);
-  --dot-wait: light-dark(#cf7105, #f0a93b);
-  --button: light-dark(rgba(0, 0, 0, 0.88), #f4f4f5);
-  --on-button: light-dark(#fcfcfc, #111113);
-  --focus: light-dark(rgba(24, 24, 27, 0.48), rgba(244, 244, 245, 0.55));
-  --img-hairline: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.09));
-  --cmd-backdrop: light-dark(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.5));
-  --nav-assistant-hover: light-dark(color-mix(in srgb, #000000 3.5%, #f8f8f8), color-mix(in srgb, #ffffff 5%, #0e0e10));
-  --nav-assistant-select: light-dark(color-mix(in srgb, #000000 5.5%, #f8f8f8), color-mix(in srgb, #ffffff 8%, #0e0e10));
+  --gooko-dot-new: light-dark(#18181b, #f4f4f5);
+  --gooko-dot-wait: light-dark(#cf7105, #f0a93b);
+  --gooko-button: light-dark(color-mix(in srgb, var(--gooko-tone) 88%, transparent), #f4f4f5);
+  --gooko-on-button: light-dark(#fcfcfc, #111113);
+  /* What the person wrote. An assistant's chat brings its own colors (theme/chatColors.ts); `main` is Gooko's navy. */
+  --gooko-bubble: light-dark(#0a0a0c, #2a2a2f);
+  --gooko-bubble-hover: light-dark(#1a1a1e, #333339);
+  --gooko-bubble-edge: light-dark(transparent, rgba(255, 255, 255, 0.08));
+  --gooko-on-bubble: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.92));
+  --gooko-on-bubble-muted: rgba(255, 255, 255, 0.62);
+  --gooko-bubble-selection: rgba(255, 255, 255, 0.24);
+  --gooko-bubble-main: light-dark(#0d1620, #213040);
+  --gooko-bubble-main-hover: light-dark(#152230, #293b4f);
+  --gooko-bubble-main-edge: light-dark(transparent, rgba(164, 200, 236, 0.14));
+  --gooko-focus: light-dark(color-mix(in srgb, var(--gooko-accent) 48%, transparent), color-mix(in srgb, var(--gooko-accent) 55%, transparent));
+  --gooko-img-hairline: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.09));
+  --gooko-cmd-backdrop: light-dark(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.5));
+  --gooko-nav-assistant-hover: light-dark(
+    color-mix(in srgb, var(--gooko-tone) 3.5%, var(--gooko-page)),
+    color-mix(in srgb, var(--gooko-tone) 5%, var(--gooko-page))
+  );
+  --gooko-nav-assistant-select: light-dark(
+    color-mix(in srgb, var(--gooko-tone) 5.5%, var(--gooko-page)),
+    color-mix(in srgb, var(--gooko-tone) 8%, var(--gooko-page))
+  );
   /* The ground of first-run setup's picture, with Gooko's own green and a cool blue, faint: the one tinted ground in the
      app. In the dark theme it is a step lighter than the page beside it, so that what stands on it has an edge, and its
      green leans from yellow, which turns brown on a dark ground. */
-  --stage: light-dark(#f4f4f4, #1a1b1f);
-  --stage-card: light-dark(#ffffff, #242429);
+  --gooko-stage: light-dark(#f4f4f4, #1a1b1f);
+  --gooko-stage-card: light-dark(#ffffff, #242429);
   /* Fades slower the further out, so that neither color ends in an edge. */
-  --stage-wash:
+  --gooko-stage-wash:
     radial-gradient(
       90% 60% at 100% 0%,
       light-dark(rgba(120, 160, 255, 0.26), rgba(115, 145, 255, 0.24)) 0%,
@@ -73,82 +92,82 @@
       light-dark(rgba(190, 240, 60, 0.03), rgba(125, 210, 110, 0.012)) 66%,
       transparent 90%
     );
-  --qr-paper: #ffffff;
-  --qr-ink: #111113;
+  --gooko-qr-paper: #ffffff;
+  --gooko-qr-ink: #111113;
   /* Level 0: a hairline, no drop. */
-  --card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+  --gooko-card-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 9%, transparent);
   /* Level 1 (menus, popovers, toasts) and level 2 (dialogs): docs/design-system.md §2. */
-  --pop-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 16px -4px rgba(0, 0, 0, 0.1);
-  --modal-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 32px -8px rgba(0, 0, 0, 0.16);
-  --head-height: 48px;
-  --gap: 8px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gooko-pop-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 8%, transparent), 0 4px 16px -4px rgba(0, 0, 0, 0.1);
+  --gooko-modal-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 8%, transparent), 0 12px 32px -8px rgba(0, 0, 0, 0.16);
+  --gooko-head-height: 48px;
+  --gooko-gap: 8px;
+  --gooko-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* No CJK face named: the system picks one by the text's language (<html lang>, set from the interface language), so
      Japanese and Traditional Chinese are not drawn with Simplified Chinese glyphs. */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --gooko-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --gooko-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   /* Controls and floating layers (components/ui): washes, the raised thumb of a segmented control, hairline shadows of a
      secondary button, the solid tooltip, the field focus ring. */
-  --wash: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
-  --raised: light-dark(var(--card), #2c2c2f);
-  --popover: light-dark(var(--card), #202024);
-  --tooltip: light-dark(#18181b, #fafafa);
-  --on-tooltip: light-dark(#fafafa, #18181b);
-  --skeleton: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
-  --skeleton-sheen: light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05));
-  --shine: light-dark(rgba(255, 255, 255, 0.82), #ffffff);
-  --code-bg: light-dark(#fafafa, #1c1c1e);
-  --switch-off: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16));
-  --switch-off-hover: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.22));
-  --knob: #ffffff;
-  --scroll-thumb: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2));
-  --scroll-thumb-hover: light-dark(rgba(0, 0, 0, 0.34), rgba(255, 255, 255, 0.34));
-  --control-shadow: 0 0 0 0.5px var(--line), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --control-shadow-hover: 0 0 0 0.5px var(--line-strong), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
-  --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--line);
-  --field-focus: 0 0 0 1px color-mix(in srgb, var(--ink) 32%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --check-edge: light-dark(color-mix(in srgb, var(--ink) 22%, transparent), color-mix(in srgb, var(--ink) 26%, transparent));
-  --field-invalid: 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --field-invalid-focus: 0 0 0 1px color-mix(in srgb, var(--warn) 80%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --gooko-wash: light-dark(color-mix(in srgb, var(--gooko-tone) 4%, transparent), color-mix(in srgb, var(--gooko-tone) 6%, transparent));
+  --gooko-raised: light-dark(var(--gooko-card), #2c2c2f);
+  --gooko-popover: light-dark(var(--gooko-card), #202024);
+  --gooko-tooltip: light-dark(#18181b, #fafafa);
+  --gooko-on-tooltip: light-dark(#fafafa, #18181b);
+  --gooko-skeleton: light-dark(color-mix(in srgb, var(--gooko-tone) 6%, transparent), color-mix(in srgb, var(--gooko-tone) 9%, transparent));
+  --gooko-skeleton-sheen: light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05));
+  --gooko-shine: light-dark(rgba(255, 255, 255, 0.82), #ffffff);
+  --gooko-code-bg: light-dark(#fafafa, #1c1c1e);
+  --gooko-switch-off: light-dark(color-mix(in srgb, var(--gooko-tone) 12%, transparent), color-mix(in srgb, var(--gooko-tone) 16%, transparent));
+  --gooko-switch-off-hover: light-dark(color-mix(in srgb, var(--gooko-tone) 18%, transparent), color-mix(in srgb, var(--gooko-tone) 22%, transparent));
+  --gooko-knob: #ffffff;
+  --gooko-scroll-thumb: color-mix(in srgb, var(--gooko-tone) 20%, transparent);
+  --gooko-scroll-thumb-hover: color-mix(in srgb, var(--gooko-tone) 34%, transparent);
+  --gooko-control-shadow: 0 0 0 0.5px var(--gooko-line), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --gooko-control-shadow-hover: 0 0 0 0.5px var(--gooko-line-strong), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
+  --gooko-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--gooko-line);
+  --gooko-field-focus: 0 0 0 1px color-mix(in srgb, var(--gooko-ink) 32%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --gooko-check-edge: light-dark(color-mix(in srgb, var(--gooko-ink) 22%, transparent), color-mix(in srgb, var(--gooko-ink) 26%, transparent));
+  --gooko-field-invalid: 0 0 0 1px color-mix(in srgb, var(--gooko-warn) 55%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --gooko-field-invalid-focus: 0 0 0 1px color-mix(in srgb, var(--gooko-warn) 80%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   /* A shortcut chip takes its tint from the text around it (currentColor resolves where the variable is used). */
-  --kbd-fill: light-dark(color-mix(in srgb, currentColor 7%, transparent), color-mix(in srgb, currentColor 10%, transparent));
-  --kbd-edge: light-dark(color-mix(in srgb, currentColor 6%, transparent), color-mix(in srgb, currentColor 8%, transparent));
+  --gooko-kbd-fill: light-dark(color-mix(in srgb, currentColor 7%, transparent), color-mix(in srgb, currentColor 10%, transparent));
+  --gooko-kbd-edge: light-dark(color-mix(in srgb, currentColor 6%, transparent), color-mix(in srgb, currentColor 8%, transparent));
 }
 :root.dark {
   color-scheme: dark;
-  --composer-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
-  --card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
-  --pop-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 8px 24px -6px rgba(0, 0, 0, 0.4);
-  --modal-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 16px 40px -10px rgba(0, 0, 0, 0.48);
-  --control-shadow: 0 0 0 0.5px var(--line), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --control-shadow-hover: 0 0 0 0.5px var(--line-strong), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px var(--line-strong);
-  --field-focus: 0 0 0 1px color-mix(in srgb, var(--ink) 36%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
-  --field-invalid: 0 0 0 1px color-mix(in srgb, var(--warn) 50%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --field-invalid-focus: 0 0 0 1px color-mix(in srgb, var(--warn) 75%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --gooko-composer-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  --gooko-card-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 10%, transparent);
+  --gooko-pop-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 12%, transparent), 0 8px 24px -6px rgba(0, 0, 0, 0.4);
+  --gooko-modal-shadow: 0 0 0 0.5px color-mix(in srgb, var(--gooko-tone) 14%, transparent), 0 16px 40px -10px rgba(0, 0, 0, 0.48);
+  --gooko-control-shadow: 0 0 0 0.5px var(--gooko-line), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --gooko-control-shadow-hover: 0 0 0 0.5px var(--gooko-line-strong), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --gooko-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px var(--gooko-line-strong);
+  --gooko-field-focus: 0 0 0 1px color-mix(in srgb, var(--gooko-ink) 36%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+  --gooko-field-invalid: 0 0 0 1px color-mix(in srgb, var(--gooko-warn) 50%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --gooko-field-invalid-focus: 0 0 0 1px color-mix(in srgb, var(--gooko-warn) 75%, transparent), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 /* Not interface tokens: the colors of the brand and file-type marks beside links (components/LinkBrandIcon.tsx) and
    the tile behind an integration's logo, kept apart from the black-and-white tokens above. */
 :root {
   /* White in dark too: the logos keep their own colors, and many are black. */
-  --brand-paper: #ffffff;
-  --brand-ink: rgba(0, 0, 0, 0.61);
-  --link-icon-spreadsheet: light-dark(#2e8b57, #5cc98a);
-  --link-icon-red: light-dark(#cf4a3f, #f0857c);
-  --link-icon-doc: light-dark(#3f74d1, #7fb0f5);
-  --link-icon-slides: light-dark(#c56a2c, #eda066);
-  --link-icon-archive: light-dark(#a8712b, #d9ae62);
-  --link-icon-image: light-dark(#7a55c7, #b39ae8);
-  --link-icon-atlassian: light-dark(#0052cc, #4c9aff);
-  --link-icon-gitlab: light-dark(#e24329, #fc6d26);
-  --link-icon-linear: light-dark(#5e6ad2, #818cf8);
-  --link-icon-figma: light-dark(#f24e1e, #ff6b47);
-  --link-icon-slack: light-dark(#611f69, #e05288);
-  --link-icon-discord: light-dark(#5865f2, #7b85ff);
-  --link-icon-drive: light-dark(#1fa463, #34d399);
-  --link-icon-sky: light-dark(#0ea5e9, #38bdf8);
-  --link-icon-code: light-dark(#6b7280, #a1a1aa);
-  --link-icon-video: light-dark(#2b8a9e, #5cc0d2);
-  --link-icon-audio: light-dark(#c04a7d, #ea8fb5);
+  --gooko-brand-paper: #ffffff;
+  --gooko-brand-ink: rgba(0, 0, 0, 0.61);
+  --gooko-link-icon-spreadsheet: light-dark(#2e8b57, #5cc98a);
+  --gooko-link-icon-red: light-dark(#cf4a3f, #f0857c);
+  --gooko-link-icon-doc: light-dark(#3f74d1, #7fb0f5);
+  --gooko-link-icon-slides: light-dark(#c56a2c, #eda066);
+  --gooko-link-icon-archive: light-dark(#a8712b, #d9ae62);
+  --gooko-link-icon-image: light-dark(#7a55c7, #b39ae8);
+  --gooko-link-icon-atlassian: light-dark(#0052cc, #4c9aff);
+  --gooko-link-icon-gitlab: light-dark(#e24329, #fc6d26);
+  --gooko-link-icon-linear: light-dark(#5e6ad2, #818cf8);
+  --gooko-link-icon-figma: light-dark(#f24e1e, #ff6b47);
+  --gooko-link-icon-slack: light-dark(#611f69, #e05288);
+  --gooko-link-icon-discord: light-dark(#5865f2, #7b85ff);
+  --gooko-link-icon-drive: light-dark(#1fa463, #34d399);
+  --gooko-link-icon-sky: light-dark(#0ea5e9, #38bdf8);
+  --gooko-link-icon-code: light-dark(#6b7280, #a1a1aa);
+  --gooko-link-icon-video: light-dark(#2b8a9e, #5cc0d2);
+  --gooko-link-icon-audio: light-dark(#c04a7d, #ea8fb5);
 }

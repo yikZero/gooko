@@ -154,7 +154,7 @@ export const panelStyles = stylex.create({
   noteOpen: { WebkitLineClamp: "unset" },
   noteArrow: { marginTop: 4 },
   source: { marginTop: -2, marginBottom: 12, marginInlineStart: 12, color: colors.ink },
-  fileRow: { alignItems: "center", gap: 8, "--icon-stroke": 1.75 },
+  fileRow: { alignItems: "center", gap: 8, "--gooko-icon-stroke": 1.75 },
   fileIcon: { flexShrink: 0, color: colors.muted },
   fileTitle: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   // The arrow is drawn 2 px inside its box: it ends where the hairline does.

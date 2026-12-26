@@ -4,7 +4,7 @@ import { overlay, radii, zIndex } from "../theme/tokens.stylex.ts";
 export const lightboxStyles = stylex.create({
   backdrop: {
     // The app's focus ring is ink, which in the light theme does not show on these dark controls.
-    "--focus": overlay.ink,
+    "--gooko-focus": overlay.ink,
     position: "fixed",
     inset: 0,
     width: "100%",

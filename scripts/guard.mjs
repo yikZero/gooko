@@ -290,12 +290,7 @@ for (const path of activeFiles) {
 // below predate the rule (media overlays that stay dark in both themes, brand marks); their count may only shrink.
 const COLOR_LITERAL_BUDGETS = {
   "apps/desktop/src/components/ImageLightbox.styles.ts": 23,
-  "apps/desktop/src/components/LinkBrandIcon.tsx": 1,
-  "apps/desktop/src/components/MentionChip.tsx": 2,
-  "apps/desktop/src/components/ProviderMark.tsx": 4,
-  "apps/desktop/src/components/TurnProcess.tsx": 2,
   "apps/desktop/src/notificationAvatars.ts": 12,
-  "apps/desktop/src/views/Sidebar.styles.ts": 3,
 };
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/g;
 for (const path of activeFiles) {
@@ -327,6 +322,117 @@ for (const path of activeFiles) {
   if (!/^apps\/desktop\/src\/.*\.css$/.test(path)) continue;
   for (const [, value] of readFileSync(path, "utf8").matchAll(/\bfont(?:-size)?:[^;\n]*?(\d+(?:\.\d+)?)px/g)) {
     if (!TYPE_SIZES.has(value)) fail(`${path}: font size ${value}px is not in the type scale (docs/design-system.md §4)`);
+  }
+}
+
+// Spacing (docs/design-system.md §4): padding, margin and gap are steps of one scale. Ratchet: the counts below predate
+// the scale and may only shrink; what stays says why in a comment beside it.
+const SPACING_STEPS = new Set([0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32]);
+const SPACING = /\b(?:(?:padding|margin)(?:Block|Inline|Top|Right|Bottom|Left)?(?:Start|End)?|gap|rowGap|columnGap): (\{[^{}]*\}|"[^"\n]*"|-?[\d.]+)/g;
+const SPACING_BUDGETS = {
+  "apps/desktop/src/components/AttachmentChip.tsx": 5,
+  "apps/desktop/src/components/ChatFileChip.tsx": 1,
+  "apps/desktop/src/components/CommandPalette.styles.ts": 3,
+  "apps/desktop/src/components/CopyButton.tsx": 1,
+  "apps/desktop/src/components/DecisionCard.tsx": 7,
+  "apps/desktop/src/components/ImageLightbox.styles.ts": 7,
+  "apps/desktop/src/components/LinkHoverPreview.tsx": 2,
+  "apps/desktop/src/components/ModelPicker.tsx": 8,
+  "apps/desktop/src/components/PrMark.tsx": 1,
+  "apps/desktop/src/components/ReleaseNotes.tsx": 3,
+  "apps/desktop/src/components/SetupProgressCard.tsx": 3,
+  "apps/desktop/src/components/SetupSteps.tsx": 2,
+  "apps/desktop/src/components/TurnEndLine.tsx": 3,
+  "apps/desktop/src/components/VideoControls.tsx": 1,
+  "apps/desktop/src/components/media.styles.ts": 3,
+  "apps/desktop/src/components/turnProcess.styles.ts": 8,
+  "apps/desktop/src/components/ui/Badge.tsx": 5,
+  "apps/desktop/src/components/ui/Checkbox.tsx": 1,
+  "apps/desktop/src/components/ui/CodeBlock.tsx": 3,
+  "apps/desktop/src/components/ui/Dialog.tsx": 3,
+  "apps/desktop/src/components/ui/EmptyState.tsx": 6,
+  "apps/desktop/src/components/ui/Kbd.tsx": 4,
+  "apps/desktop/src/components/ui/Resizable.tsx": 1,
+  "apps/desktop/src/components/ui/SegmentedControl.tsx": 3,
+  "apps/desktop/src/components/ui/TextArea.tsx": 1,
+  "apps/desktop/src/components/ui/field.styles.ts": 1,
+  "apps/desktop/src/components/ui/floating.tsx": 3,
+  "apps/desktop/src/theme/shared.styles.ts": 3,
+  "apps/desktop/src/views/AssistantColorPicker.tsx": 2,
+  "apps/desktop/src/views/AssistantDialog.tsx": 2,
+  "apps/desktop/src/views/AssistantLookPicker.tsx": 1,
+  "apps/desktop/src/views/Composer.styles.ts": 7,
+  "apps/desktop/src/views/ComposerQuote.tsx": 1,
+  "apps/desktop/src/views/Onboarding.styles.ts": 4,
+  "apps/desktop/src/views/ServerCompatBanner.tsx": 1,
+  "apps/desktop/src/views/Sidebar.styles.ts": 12,
+  "apps/desktop/src/views/SidebarTasks.tsx": 1,
+  "apps/desktop/src/views/UpdateBanner.tsx": 1,
+  "apps/desktop/src/views/assistant/assistantPanel.styles.ts": 2,
+  "apps/desktop/src/views/conversation/ConversationHeader.tsx": 1,
+  "apps/desktop/src/views/conversation/HeaderPrPill.tsx": 3,
+  "apps/desktop/src/views/conversation/MergePrDialog.tsx": 1,
+  "apps/desktop/src/views/conversation/NotesLine.tsx": 2,
+  "apps/desktop/src/views/conversation/QueueDock.styles.ts": 2,
+  "apps/desktop/src/views/conversation/QuoteToolbar.tsx": 1,
+  "apps/desktop/src/views/conversation/RoutineResultItem.tsx": 1,
+  "apps/desktop/src/views/conversation/RunResultCards.tsx": 4,
+  "apps/desktop/src/views/conversation/SecretRequestCard.tsx": 3,
+  "apps/desktop/src/views/conversation/UserSenderEyebrow.tsx": 1,
+  "apps/desktop/src/views/conversation/conversation.styles.ts": 31,
+  "apps/desktop/src/views/history/history.styles.ts": 9,
+  "apps/desktop/src/views/mcp/McpAddDialog.tsx": 2,
+  "apps/desktop/src/views/mcp/McpLoginDialog.tsx": 1,
+  "apps/desktop/src/views/mcp/McpServerCard.tsx": 2,
+  "apps/desktop/src/views/mcp/mcp.styles.ts": 1,
+  "apps/desktop/src/views/onboarding/OnboardingShell.styles.ts": 4,
+  "apps/desktop/src/views/onboarding/WelcomeScenes.styles.ts": 12,
+  "apps/desktop/src/views/onboarding/WorkspacePreview.styles.ts": 9,
+  "apps/desktop/src/views/project-settings/ProjectCopyFilesSection.tsx": 1,
+  "apps/desktop/src/views/project-settings/ProjectEnvSection.tsx": 2,
+  "apps/desktop/src/views/project-settings/project-settings.styles.ts": 3,
+  "apps/desktop/src/views/routines/RoutineDetail.tsx": 1,
+  "apps/desktop/src/views/routines/ScheduleRow.tsx": 2,
+  "apps/desktop/src/views/routines/ScheduleTimeline.tsx": 2,
+  "apps/desktop/src/views/routines/routines.styles.ts": 3,
+  "apps/desktop/src/views/session/session.styles.ts": 16,
+  "apps/desktop/src/views/settings/DrawerRow.tsx": 4,
+  "apps/desktop/src/views/settings/GeneralSettingsSection.tsx": 2,
+  "apps/desktop/src/views/settings/MacAppsSection.tsx": 1,
+  "apps/desktop/src/views/settings/MachineAccessRow.tsx": 1,
+  "apps/desktop/src/views/settings/ModelLoginSteps.tsx": 3,
+  "apps/desktop/src/views/settings/ModelSignIns.tsx": 2,
+  "apps/desktop/src/views/settings/PageSkeletons.tsx": 1,
+  "apps/desktop/src/views/settings/QuietHoursBar.tsx": 3,
+  "apps/desktop/src/views/settings/SkillEditorDialog.tsx": 1,
+  "apps/desktop/src/views/settings/SkillGrid.tsx": 4,
+  "apps/desktop/src/views/settings/ThemePicker.tsx": 6,
+  "apps/desktop/src/views/settings/settings.styles.ts": 11,
+  "apps/desktop/src/views/setup/FirstRunSetup.styles.ts": 2,
+  "apps/desktop/src/views/setup/GettingStartedCard.tsx": 3,
+  "apps/desktop/src/views/setup/SignInChoices.styles.ts": 4,
+  "apps/desktop/src/views/shell.styles.ts": 1,
+  "apps/desktop/src/views/tasks/SuggestionCardDialog.tsx": 1,
+  "apps/desktop/src/views/tasks/TasksPage.tsx": 4,
+  "apps/desktop/src/views/tasks/newTaskPill.styles.ts": 1,
+  "apps/desktop/src/views/tasks/taskRow.styles.ts": 1,
+};
+for (const path of activeFiles) {
+  if (!/^apps\/desktop\/src\/.*\.(ts|tsx)$/.test(path) || /^apps\/desktop\/src\/(locales|icons|scrollLab)\//.test(path)) continue;
+  let count = 0;
+  const code = readFileSync(path, "utf8").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+  for (const [, value] of code.matchAll(SPACING)) {
+    // In `{ default: 8, "@media …": 12 }` the numbers of a condition are no spacing.
+    const steps = value.replace(/"[^"\n]*":|\[[^\]]*\]:/g, "");
+    if (/calc|min\(|max\(|%|em\b/.test(steps)) continue;
+    for (const [number] of steps.matchAll(/(?<![\w.])\d*\.?\d+(?=px|[^\w.]|$)/g)) if (!SPACING_STEPS.has(Number(number))) count += 1;
+  }
+  const budget = SPACING_BUDGETS[path] ?? 0;
+  if (count > budget) fail(`${path}: ${count} spacings off the scale (allowed ${budget}); use 2 4 6 8 10 12 16 20 24 32 (docs/design-system.md §4)`);
+}
+if (isFullRepo) {
+  for (const path of Object.keys(SPACING_BUDGETS)) {
+    if (!trackedSet.has(path)) fail(`spacing ratchet: remove deleted/renamed path from SPACING_BUDGETS in scripts/guard.mjs: ${path}`);
   }
 }
 
