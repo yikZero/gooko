@@ -135,18 +135,26 @@ test("the installer runs only a package that matches its checksum", () => {
   tool(join(release, "gooko-server", "gooko-server"), 'echo "ran $*"');
   const name = "gooko-server-linux-x64.tar.gz";
   spawnSync("tar", ["-C", release, "-czf", join(release, name), "gooko-server"]);
-  const sum = spawnSync("sha256sum", [name], { cwd: release, encoding: "utf8" }).stdout;
+  const sum = spawnSync("sha256sum", [name], { cwd: release, encoding: "utf8" }).stdout.split(" ")[0]!;
+  // As scripts/desktop-publish.mjs writes it, another machine's package first.
+  const feed = (sha256: string) => {
+    const files = {
+      "linux-arm64": { url: "https://example.com/arm", size: 1, sha256: "a".repeat(64) },
+      "linux-x64": { url: "https://example.com/x64", size: 1, sha256 },
+    };
+    writeFileSync(join(release, "server.json"), `${JSON.stringify({ version: "0.4.0", build: 301, files }, null, 2)}\n`);
+  };
   const install = (): SpawnSyncReturns<string> =>
     spawnSync("/bin/sh", [script("install-server.sh")], { encoding: "utf8", env: { HOME: root, PATH: `${tools}:${process.env.PATH}` } });
 
-  writeFileSync(join(release, `${name}.sha256`), sum);
+  feed(sum);
   const good = install();
   assert.equal(good.stdout, "ran service install\n", good.stderr);
-  writeFileSync(
-    join(release, `${name}.sha256`),
-    sum.replace(/^./, (digit) => (digit === "0" ? "1" : "0")),
-  );
-  const bad = install();
-  assert.notEqual(bad.status, 0);
-  assert.equal(bad.stdout, "");
+  // Another package's checksum, and a feed that names none for this machine.
+  for (const sha256 of [sum.replace(/^./, (digit) => (digit === "0" ? "1" : "0")), ""]) {
+    feed(sha256);
+    const bad = install();
+    assert.notEqual(bad.status, 0);
+    assert.equal(bad.stdout, "");
+  }
 });

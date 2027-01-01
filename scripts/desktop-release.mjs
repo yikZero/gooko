@@ -13,7 +13,7 @@
 
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PLAIN_OUTPUT } from "../src/git-output.ts";
 import { compareReleases, compareVersions, releaseOfTag } from "../src/shared/version.ts";
@@ -60,6 +60,23 @@ export function makesLatest(release, latestTitle) {
   const order = latest && compareReleases(release, latest);
   if (order === undefined) throw new Error(`the latest release's title is not "Gooko <version> (<build>)": ${latestTitle}`);
   return order === 1;
+}
+
+/**
+ * `path` as gh uploads it, with the label GitHub's page shows instead of the bare name: a person looks for the one file
+ * that is theirs among a dozen. The name, and so the download address, stays.
+ */
+export function labelled(path) {
+  const name = basename(path);
+  const what =
+    name === "Gooko.dmg"
+      ? "Mac app"
+      : name === "install-server.sh"
+        ? "Server installer"
+        : name.startsWith("gooko-server-")
+          ? "Server package"
+          : "Used by updates";
+  return `${path}#${what}: ${name}`;
 }
 
 /**

@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { fromMarkdown } from "mdast-util-from-markdown";
 import { isVersion } from "../src/shared/version.ts";
 import { scratch } from "./helpers.ts";
 
@@ -14,6 +15,7 @@ const plan: {
   titleRelease(title: string | undefined): { version: string; build: number } | undefined;
   checkBuildAbove(build: number, releases: Titled[], tag: string): void;
   makesLatest(release: { version: string; build: number }, latestTitle: string | undefined): boolean;
+  labelled(path: string): string;
   releaseArgs(release: { tag: string; title: string; notesFile: string; files: string[]; latest: boolean }): {
     create: string[];
     publish: string[];
@@ -29,6 +31,7 @@ const notesModule: {
   RELEASE_NOTES_DIR: string;
   parseNotesFile(text: string): { en: string; zh: string };
   releaseNotesFile(version: string, dir?: string): { en: string; zh: string } | undefined;
+  releasePage(options: { notes: { en: string; zh: string }; dmg: string; repoUrl: string }): string;
 } = await import(new URL("../scripts/release-notes.mjs", import.meta.url).href);
 const { desktopReleaseId }: { desktopReleaseId(pkg: object, env: Record<string, string>): { version: string; build: number } } = await import(
   new URL("../apps/desktop/scripts/release-id.mjs", import.meta.url).href
@@ -74,6 +77,29 @@ test("gh is told outright: a draft on the pushed tag, then published, the latest
   assert.deepEqual(create, ["release", "create", "v0.2.0", "/a.zip", "--draft", "--verify-tag", "--title", "Gooko 0.2.0 (206)", "--notes-file", "/n.md"]);
   assert.deepEqual(publish.slice(-2), ["--draft=false", "--latest=true"]);
   assert.equal(plan.releaseArgs({ ...release, latest: false }).publish.at(-1), "--latest=false");
+});
+
+test("a labelled file keeps the name its download address is made of", () => {
+  // gh takes what follows the first # as the label.
+  for (const name of ["Gooko.dmg", "gooko-server-linux-x64.tar.gz", "install-server.sh", "latest.json"]) {
+    const [path, label] = plan.labelled(`/out/${name}`).split("#");
+    assert.equal(path, `/out/${name}`);
+    assert.ok(label?.endsWith(`: ${name}`), label);
+  }
+});
+
+test("a release page holds the notes of both languages as Markdown, the folded ones too", () => {
+  const page = notesModule.releasePage({
+    notes: { en: "- Faster.", zh: "- 更快。" },
+    dmg: "https://example.com/Gooko.dmg",
+    repoUrl: "https://example.com/app",
+  });
+  const blocks = fromMarkdown(page).children;
+  // Without a blank line after <summary>, GitHub shows the list as typed.
+  assert.deepEqual(
+    blocks.slice(-5).map((node) => node.type),
+    ["heading", "list", "html", "list", "html"],
+  );
 });
 
 test("a notes file is an English and a Chinese section, checked as release notes are", () => {

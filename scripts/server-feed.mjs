@@ -15,7 +15,8 @@ export const releaseFileIn = (platform) =>
   platform.startsWith("darwin-") ? "Gooko Server.app/Contents/Resources/server/release.json" : "gooko-server/server/release.json";
 
 /**
- * The feed of the packages in `dir` (scripts/server-package.mjs makes them) and every file of theirs to publish.
+ * The feed of the packages in `dir` (scripts/server-package.mjs makes them) and the packages to publish. Their .sha256
+ * files stay behind: the feed carries what they say, for the installer too.
  * `asset` gives a file's address in the release. Throws unless every platform's package is there and is what its
  * SHA-256 file says, and holds the release the feed names: they were built on other machines, and a server that
  * installed another build than it was told would take the next check for an update again.
@@ -32,7 +33,7 @@ export function serverFeed({ dir, version, build, asset }) {
     const inside = JSON.parse(execFileSync("tar", ["-xzOf", path, releaseFileIn(platform)], { encoding: "utf8" }));
     if (inside.version !== version || inside.build !== build) throw new Error(`${name} holds ${inside.version}+${inside.build}, not ${version}+${build}`);
     files[platform] = { url: asset(name), size: statSync(path).size, sha256 };
-    publish.push(path, `${path}.sha256`);
+    publish.push(path);
   }
   return { feed: { version, build, files }, publish };
 }

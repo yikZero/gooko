@@ -5,9 +5,9 @@
 You need a Mac that stays on (the **host**), Apple silicon, macOS 15 or later, and an account with a model provider Pi
 supports.
 
-1. Download `Gooko.dmg` from [Releases](https://github.com/yikZero/gooko/releases), open it and drag Gooko to
+1. [Download Gooko.dmg](https://github.com/yikZero/gooko/releases/latest/download/Gooko.dmg), open it and drag Gooko to
    Applications.
-2. Open Gooko and choose **Get started**, then **Install**. The app copies the server it carries
+2. Open Gooko and choose **Get started**, then **Set up**. The app copies the server it carries
    (`Gooko Server.app`, checked with `codesign`) to `~/.gooko/server/`, writes a LaunchAgent that runs it with its own
    Node, starts it and waits until it answers, then connects to it. macOS says a background item was added: the
    server starts at login and restarts after a crash.
@@ -16,7 +16,8 @@ supports.
    is not shown, and the network step only when this Mac seems to need a proxy (see Network below). Git and the
    sign-in can be skipped; a skipped step stays in Settings → General under **Continue setup**.
 
-To run the server without the app, on a Mac nobody sits at or on a Linux machine, see [server.md](server.md).
+To run the server without the app, on a Mac nobody sits at or on a Linux machine, see [server.md](server.md). To have an
+AI agent do either, point it at [agent-install.md](agent-install.md).
 
 Other Macs connect to this host by pairing (see Connect the apps below). The app updates itself from Releases (`docs/update.md`).
 
@@ -198,7 +199,7 @@ does that. To keep the server stopped without uninstalling: `launchctl disable g
 (`KEY=value` lines; see Environment variables above).
 
 A packaged app (`pnpm desktop:package`) carries the server, its own Node and Pi's search tools: on a Mac where no
-server runs, **Get started → Install** sets that copy up as the background service, with no
+server runs, **Get started → Set up** sets that copy up as the background service, with no
 checkout, Node or pnpm. It copies `Gooko Server.app` to `~/.gooko/server/` and writes the same LaunchAgent; Settings
 → Computer & devices → Advanced → Remove background service takes it away again (the data stays), and Repair background service
 there installs it again. A service installed from a checkout is never touched by the app.

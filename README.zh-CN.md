@@ -8,7 +8,7 @@
 
 住在你自己的电脑上，写代码，也管日常琐事。
 
-[下载](https://github.com/yikZero/gooko/releases/latest) · [安装说明](docs/install.md) · [安全](SECURITY.md) · [English](README.md) · 简体中文
+[Mac](#mac) · [iPhone](#iphone) · [服务端](#服务端) · [让 AI 帮你装](#让-ai-帮你装) · [English](README.md) · 简体中文
 
 <sub>macOS 15+（Apple 芯片）· Linux 服务端 · iPhone（准备中）· Apache 2.0</sub>
 
@@ -72,26 +72,53 @@
 
 ## 安装
 
-**装在你的 Mac 上**，需要 Apple 芯片和 macOS 15 或更高版本：
+| | 需要什么 | 怎么装 |
+|---|---|---|
+| [**Mac**](#mac) | Apple 芯片，macOS 15 或更高版本 | [下载 Gooko.dmg](https://github.com/yikZero/gooko/releases/latest/download/Gooko.dmg) |
+| [**iPhone**](#iphone) | iOS 26 或更高版本，并且有一台电脑装了 Gooko | 目前需要自己构建 |
+| [**服务端**](#服务端) | 一台常开的 Mac mini 或 Linux 机器 | 一行命令 |
 
-1. 从 [Releases](https://github.com/yikZero/gooko/releases/latest) 下载 `Gooko.dmg`，把 Gooko 拖进「应用程序」。
-2. 打开后点**开始使用**，再点**安装**。
-3. 登录一家模型服务，比如 Anthropic、OpenAI 或 Google，也可以沿用电脑上已有的 Pi。
-
-**装在一台常开的电脑上**，比如 Mac mini 或 Linux 机器，只装服务端就行：
-
-```bash
-curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
-```
-
-再用平时的 Mac 和 iPhone 连上它，在家里的网络或 Tailscale 这样的私有网络里都可以，步骤见 [docs/server.md](docs/server.md)。有些功能要用到 Git、GitHub CLI 等[其他工具](docs/install.md#tools-some-features-need)。
-
-订阅账号能不能在 Gooko 这类第三方应用里使用，由各家服务的条款决定，请先确认。
+拿不准就先装 Mac 应用，它什么都带了。
 
 > [!IMPORTANT]
 > Gooko 里的助手对运行它的系统账号有**完全访问权限**，包括文件、命令和已登录的服务，没有沙盒。
 > 对话和记忆保存在你自己的电脑上，每次请求需要的内容会发给你选择的模型服务。
 > 安装前请先读 [SECURITY.md](SECURITY.md)。Gooko 还在早期开发阶段，变化会比较频繁。
+
+订阅账号能不能在 Gooko 这类第三方应用里使用，由各家服务的条款决定，请先确认。
+
+### Mac
+
+1. [下载 Gooko.dmg](https://github.com/yikZero/gooko/releases/latest/download/Gooko.dmg)，打开后把 Gooko 拖进「应用程序」。
+2. 打开 Gooko，点**开始使用**，再点**启用后台服务**。
+3. 登录一家模型服务，比如 Anthropic、OpenAI 或 Google，也可以沿用电脑上已有的 Pi。
+
+之后它会自己更新。有些功能要用到 Git、GitHub CLI 等[其他工具](docs/install.md#tools-some-features-need)。
+
+### iPhone
+
+应用还没有上架，目前需要[用 Xcode 自己构建](apps/ios/README.md)。装好后和电脑配对：在 Mac 上打开「设置 → 电脑与设备 → 配对新设备」，用手机扫二维码。
+
+### 服务端
+
+在一台常开的电脑上只装服务端，你的 Mac 睡着了 Gooko 也照样干活：
+
+```bash
+curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
+~/.local/bin/gooko-server pair
+```
+
+然后在 Mac 应用里选**连接到另一台电脑**，输入 6 位数字和地址。在家里的网络能用，出门时可以走 Tailscale 这样的私有网络。Linux 机器会先问你[让设备怎么连进来](docs/server.md#who-can-reach-it)。
+
+### 让 AI 帮你装
+
+把这段话发给能在你电脑上运行命令的 AI，比如 Claude Code 或 Codex：
+
+```text
+帮我装好 Gooko。先读 https://raw.githubusercontent.com/yikZero/gooko/main/docs/agent-install.md，照着里面的步骤做，动手安装之前先问我。
+```
+
+它会先问你装在哪台电脑上，剩下的它来做。登录模型和输入配对码由你自己来。
 
 ## 它是怎么工作的
 
@@ -116,6 +143,7 @@ curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-ser
 |---|---|
 | 安装、卸载，或者查看数据存在哪里 | [docs/install.md](docs/install.md) |
 | 不装应用，只运行服务 | [docs/server.md](docs/server.md) |
+| 让 AI 帮忙安装 | [docs/agent-install.md](docs/agent-install.md) |
 | 从 Raycast 或别的应用打开 Gooko | [docs/links.md](docs/links.md) |
 | 让助手用自己的 GitHub 身份 | [docs/github-app.md](docs/github-app.md) |
 | 了解怎么更新 | [docs/update.md](docs/update.md) |

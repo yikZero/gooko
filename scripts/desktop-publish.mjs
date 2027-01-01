@@ -28,9 +28,9 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { isDeveloperIdSigned, isStapled, notarizeAndStapleApp, notarizeAndStapleDmg, resolveNotaryAuthArgs } from "../apps/desktop/scripts/codesign.mjs";
 import { desktopReleaseId } from "../apps/desktop/scripts/release-id.mjs";
-import { checkBuildAbove, checkRemoteTag, latestReleaseTitle, listReleases, makesLatest, releaseArgs } from "./desktop-release.mjs";
+import { checkBuildAbove, checkRemoteTag, labelled, latestReleaseTitle, listReleases, makesLatest, releaseArgs } from "./desktop-release.mjs";
 import { packMacServer } from "./mac-server-package.mjs";
-import { readNotesArg, releaseNotes, releaseNotesFile } from "./release-notes.mjs";
+import { readNotesArg, releaseNotes, releaseNotesFile, releasePage } from "./release-notes.mjs";
 import { serverFeed } from "./server-feed.mjs";
 
 const require = createRequire(import.meta.url);
@@ -297,8 +297,7 @@ if (opts.github) {
   const server = serverFeed({ dir: opts.serverPackages, version, build, asset });
   writeFileSync(join(GITHUB_DIR, "server.json"), `${JSON.stringify(server.feed, null, 2)}\n`, "utf8");
   serverFiles = [...server.publish, join(ROOT, "scripts/install-server.sh")];
-  // The two sections as the notes file has them: a group's ### stays under its ## on the release page.
-  writeFileSync(join(GITHUB_DIR, "notes.md"), `## English\n\n${notes.en}\n\n## 简体中文\n\n${notes.zh}\n`, "utf8");
+  writeFileSync(join(GITHUB_DIR, "notes.md"), releasePage({ notes, dmg: githubManifest.dmgPath, repoUrl: `https://github.com/${githubRepo}` }), "utf8");
 }
 
 if (opts.dryRun) {
@@ -313,7 +312,7 @@ if (opts.github) {
     throw new Error("--github: the app and the DMG must be Developer ID signed, notarized and stapled");
   }
   const gh = (args) => execFileSync("gh", [...args, "--repo", githubRepo], { cwd: ROOT, stdio: "inherit" });
-  const files = [...[ZIP_NAME, AAR_NAME, DELTA_MANIFEST_NAME, DELTA_PACK_NAME, "Gooko.dmg"].map((name) => join(STAGE_DIR, name)), ...serverFiles];
+  const files = [...[ZIP_NAME, AAR_NAME, DELTA_MANIFEST_NAME, DELTA_PACK_NAME, "Gooko.dmg"].map((name) => join(STAGE_DIR, name)), ...serverFiles].map(labelled);
   let state = "";
   try {
     state = execFileSync("gh", ["release", "view", githubTag, "--repo", githubRepo, "--json", "isDraft", "--jq", ".isDraft"], {
@@ -340,7 +339,7 @@ if (opts.github) {
   checkRemoteTag(githubRepo, githubTag, head);
   if (state === "true") gh(["release", "upload", githubTag, ...files, "--clobber"]);
   else gh(args.create);
-  gh(["release", "upload", githubTag, join(GITHUB_DIR, "latest.json"), join(GITHUB_DIR, "server.json"), "--clobber"]);
+  gh(["release", "upload", githubTag, ...["latest.json", "server.json"].map((name) => labelled(join(GITHUB_DIR, name))), "--clobber"]);
   checkRemoteTag(githubRepo, githubTag, head);
   // A draft from a run that broke off gets this run's title and notes too.
   gh(args.publish);

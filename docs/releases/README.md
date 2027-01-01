@@ -47,8 +47,9 @@ A release is a pushed tag: the desktop app, and the server's packages for Linux 
 4. Boots its server the way the LaunchAgent does, and opens the window.
 5. Makes the DMG and notarizes it, and packs the server taken out of the notarized app
    (`scripts/mac-server-package.mjs`): the Mac's package, with a notarization ticket of its own.
-6. Uploads every file, the packages, their checksums and `install-server.sh` too, before `latest.json` (the apps' feed)
-   and `server.json` (the feed of servers on their own), then publishes the release.
+6. Uploads every file, the packages and `install-server.sh` too, before `latest.json` (the apps' feed) and `server.json`
+   (the feed of servers on their own, and the installer's checksums), then publishes the release. Each file has a label
+   that says who it is for (`labelled`): people need only `Gooko.dmg`, updates and the installer the rest.
 
 ### Re-running a failed run
 
@@ -136,9 +137,19 @@ The notes file may be missing in a rehearsal. It still needs the `release` envir
 
 ## Notes files
 
-One file per version, named for it (`0.2.0.md`): `## English` and then `## 简体中文`, nothing before them. The same
-Markdown goes to the release page on GitHub and to the desktop app, which shows it in Settings → Updates & about and
-its first line on the sidebar’s update card. Each language is a small subset of Markdown:
+One file per version, named for it (`0.2.0.md`): `## English` and then `## 简体中文`, nothing before them. The desktop app
+shows them in Settings → Updates & about and their first line on the sidebar’s update card. The release page on GitHub
+opens with what to download, then has the English notes and the Chinese ones folded (`releasePage`).
+
+Keep them short, for someone who reads them in half a minute:
+
+- **About five items**, in a big release too: what a person will notice, the most useful first. Leave the rest out, or
+  put several small ones in one item. The commits hold the full list.
+- **One or two short sentences each:** what is different now, not how it was built or what went wrong inside.
+- **Update notes only when there is something to do** or to know before updating (an order, a step, data an older version
+  can’t open). “Update in any order” is not one.
+
+Each language is a small subset of Markdown:
 
 - **Blocks:**
   - An optional paragraph to open (the update card’s line) or to close.

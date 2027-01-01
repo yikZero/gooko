@@ -64,10 +64,13 @@ main() {
     if [ -n "${GOOKO_VERSION:-}" ]; then from="$releases/download/$GOOKO_VERSION"; else from="$releases/latest/download"; fi
     package="$tmp/$name"
     say "Downloading $from/$name"
-    for file in "$name" "$name.sha256"; do
+    for file in "$name" server.json; do
       curl --fail --location --proto '=https' --retry 3 --progress-bar --output "$tmp/$file" "$from/$file" || fail "couldn't download $from/$file"
     done
-    [ "$(sum "$package" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$package.sha256")" ] || fail "the package does not match its SHA-256; try again"
+    # The release's feed (scripts/server-feed.mjs) names each platform's package with its SHA-256, one field to a line.
+    expected="$(sed -n "/\"$os-$arch\": {/,/}/s/.*\"sha256\": \"\([0-9a-f]\{64\}\)\".*/\1/p" "$tmp/server.json")"
+    [ -n "$expected" ] || fail "the release does not say what this machine's package is; try again"
+    [ "$(sum "$package" | cut -d' ' -f1)" = "$expected" ] || fail "the package does not match its SHA-256; try again"
   fi
   tar -xzf "$package" -C "$tmp" --no-same-owner
   [ -x "$tmp/$command" ] || fail "$package is not a Gooko server package for this machine"

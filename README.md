@@ -8,7 +8,7 @@
 
 A private assistant on your own computer, for code and everyday life.
 
-[Download](https://github.com/yikZero/gooko/releases/latest) · [Install guide](docs/install.md) · [Security](SECURITY.md) · English · [简体中文](README.zh-CN.md)
+[Mac](#mac) · [iPhone](#iphone) · [Server](#server) · [Let your AI install it](#let-your-ai-install-it) · English · [简体中文](README.zh-CN.md)
 
 <sub>macOS 15+ on Apple silicon · Linux server · iPhone (in preparation) · Apache 2.0</sub>
 
@@ -78,27 +78,57 @@ another app. The iPhone app is not in the App Store yet, so for now you [build i
 
 ## Install
 
-**On your Mac**, with Apple silicon and macOS 15 or later:
+| | What you need | How |
+|---|---|---|
+| [**Mac**](#mac) | Apple silicon, macOS 15 or later | [Download Gooko.dmg](https://github.com/yikZero/gooko/releases/latest/download/Gooko.dmg) |
+| [**iPhone**](#iphone) | iOS 26 or later, and Gooko on a computer | Build it yourself for now |
+| [**Server**](#server) | A Mac mini or a Linux machine that stays on | One command |
 
-1. Download `Gooko.dmg` from [Releases](https://github.com/yikZero/gooko/releases/latest) and drag Gooko to Applications.
-2. Open it, choose **Get started**, then **Install**.
-3. Sign in to a model provider, such as Anthropic, OpenAI or Google, or keep using the Pi you already have.
-
-**On a computer that stays on**, such as a Mac mini or a Linux machine, install only the server:
-
-```bash
-curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
-```
-
-Then connect your Mac and iPhone to it, at home or through a private network such as Tailscale. [docs/server.md](docs/server.md)
-has the steps. Some features need [other tools](docs/install.md#tools-some-features-need), such as Git or the GitHub CLI.
-
-Whether a subscription may be used from an app like Gooko is up to each provider, so check the terms of yours.
+Start with the Mac app if you are not sure: it has everything in it.
 
 > [!IMPORTANT]
 > Agents in Gooko have **full access** to the files, commands and logins of the account they run as. There is no sandbox.
 > Your conversations and memory stay on your computer, and what a request needs is sent to the model provider you chose.
 > Read [SECURITY.md](SECURITY.md) before you install it. Gooko is in early development and changes often.
+
+Whether a subscription may be used from an app like Gooko is up to each provider, so check the terms of yours.
+
+### Mac
+
+1. [Download Gooko.dmg](https://github.com/yikZero/gooko/releases/latest/download/Gooko.dmg), open it and drag Gooko to Applications.
+2. Open Gooko, choose **Get started**, then **Set up**.
+3. Sign in to a model provider, such as Anthropic, OpenAI or Google, or keep using the Pi you already have.
+
+It updates itself from then on. Some features need [other tools](docs/install.md#tools-some-features-need), such as Git
+or the GitHub CLI.
+
+### iPhone
+
+The app is not in the App Store yet, so for now you [build it with Xcode](apps/ios/README.md). Then pair it: on the Mac,
+**Settings → Computer & devices → Pair new device** shows a QR code to scan.
+
+### Server
+
+Install only the server on a computer that stays on, and Gooko goes on working while your Mac sleeps:
+
+```bash
+curl -fsSL https://github.com/yikZero/gooko/releases/latest/download/install-server.sh | sh
+~/.local/bin/gooko-server pair
+```
+
+In the Mac app, choose **Connect to another computer** and type the 6 digits and the address. It works at home, or anywhere
+through a private network such as Tailscale. A Linux machine asks you first [how your devices may reach
+it](docs/server.md#who-can-reach-it).
+
+### Let your AI install it
+
+Paste this to an agent that can run commands on your computer, such as Claude Code or Codex:
+
+```text
+Set up Gooko for me. Read https://raw.githubusercontent.com/yikZero/gooko/main/docs/agent-install.md and follow it. Ask me before you install anything.
+```
+
+It asks where Gooko should run and does the rest. You sign in to your model and type the pairing code yourself.
 
 ## How it fits together
 
@@ -126,6 +156,7 @@ everything and changing it as I went, I’m sharing it.
 |---|---|
 | Install or remove Gooko, or see where my data lives | [docs/install.md](docs/install.md) |
 | Run the server without the app | [docs/server.md](docs/server.md) |
+| Have an AI agent install it | [docs/agent-install.md](docs/agent-install.md) |
 | Open Gooko from Raycast or another app | [docs/links.md](docs/links.md) |
 | Give assistants a GitHub account of their own | [docs/github-app.md](docs/github-app.md) |
 | Know how updates work | [docs/update.md](docs/update.md) |

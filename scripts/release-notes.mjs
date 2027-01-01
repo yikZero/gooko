@@ -210,6 +210,23 @@ export function releaseNotesFile(version, dir = RELEASE_NOTES_DIR) {
   }
 }
 
+/**
+ * The release page on GitHub: for whoever lands there, what to download, then the notes. The Chinese ones are folded so
+ * that the page is not twice as long. `dmg` is the Mac app's address, `repoUrl` the repository's. The apps show the notes
+ * alone (latest.json).
+ */
+export function releasePage({ notes, dmg, repoUrl }) {
+  return [
+    `**New to Gooko?** [Download it for your Mac](${dmg}) (Apple silicon, macOS 15 or later). For a server or an iPhone, see [how to install](${repoUrl}#install).`,
+    "**Already have it?** Update in Settings → Updates & about. You need no file from this page.",
+    "",
+    `**第一次用？** [下载 Mac 版](${dmg})（Apple 芯片，macOS 15 或更高版本），服务端和 iPhone 见[安装说明](${repoUrl}/blob/main/README.zh-CN.md#安装)。`,
+    "**已经装过？** 在「设置 → 更新与关于」里更新，不用在这里下载。",
+    `\n## What’s new\n\n${notes.en}\n`,
+    `<details>\n<summary><b>更新内容（简体中文）</b></summary>\n\n${notes.zh}\n\n</details>\n`,
+  ].join("\n");
+}
+
 /** Reads `--notes` / `--notes-zh` from argv[i]; returns how many arguments it took (0 when argv[i] is neither). */
 export function readNotesArg(argv, i, opts) {
   if (argv[i] === "--notes") opts.notes = argv[i + 1] ?? "";
