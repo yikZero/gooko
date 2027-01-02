@@ -100,7 +100,8 @@ enum ChatMarkdown {
                 out.append(contentsOf: textBlocks(text, style: style))
             }
         }
-        return out
+        // After a line break nothing is added to the words before it, also where the start of the next line still waits.
+        return withFoundLinks(out, style: style, isArriving: style.streaming && !markdown.hasSuffix("\n"))
     }
 
     /// Models write `<br>` for a line break, usually in a table cell (where a newline would end the row), sometimes as
@@ -468,10 +469,12 @@ enum ChatMarkdown {
     private static let bareURL = try! NSRegularExpression(pattern: bareURLPattern, options: [.caseInsensitive])
     private static let trailingURLPunctuation = CharacterSet(charactersIn: ".,;:!?'\"]")
 
-    /// Normalizes a link to an openable browser/mail URL, rejecting local paths (`file://`, relative code paths) so
-    /// non-openable references are never styled as dead blue links.
+    /// Normalizes a link to an openable browser, mail, phone or map URL, rejecting local paths (`file://`, relative code
+    /// paths) so non-openable references are never styled as dead blue links.
     static func openableURL(from url: URL) -> URL? {
         if let scheme = url.scheme?.lowercased() {
+            if let number = ChatPhoneNumbers.number(from: url) { return ChatPhoneNumbers.url(calling: number) }
+            if ChatMapLinks.isMap(url) { return ChatMapLinks.showing(url) }
             guard scheme == "http" || scheme == "https" || scheme == "mailto" else { return nil }
             return url
         }
@@ -486,7 +489,7 @@ enum ChatMarkdown {
             "txt", "log", "png", "jpg", "jpeg", "webp", "svg", "pdf", "lock",
         ]
         guard tld.count >= 2, !codeExtensions.contains(tld) else { return nil }
-        return URL(string: "https://\(raw)")
+        return URL(string: "https://\(raw)").flatMap(openableURL(from:))
     }
 
     /// Resolves a Markdown link to an internal `gooko://` URI (valid `files` or `fs`), rejecting `pending` and unknown

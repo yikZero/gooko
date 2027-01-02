@@ -69,6 +69,9 @@ targets:
         # A computer waiting to be paired says so under this name (Features/Pairing/PairingCodeSheet.swift).
         NSBonjourServices:
           - _gooko._tcp
+        # Amap, which shows an address when it is installed (Features/Chat/List/ChatMapLinks.swift).
+        LSApplicationQueriesSchemes:
+          - iosamap
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
             CFBundleURLName: $(GOOKO_BUNDLE_ID).url

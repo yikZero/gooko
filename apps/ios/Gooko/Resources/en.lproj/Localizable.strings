@@ -293,6 +293,10 @@
 "chat.file.copyPath" = "Copy path";
 "chat.file.keptCopyTitle" = "%@ (saved copy)";
 "chat.file.startTitle" = "%@ (first 2 MB)";
+"chat.phone.call" = "Call";
+"chat.phone.copy" = "Copy number";
+"chat.address.open" = "Show on map";
+"chat.address.copy" = "Copy address";
 "chat.file.downloading" = "Downloading…";
 "chat.dir.empty" = "Empty folder";
 "chat.dir.truncated" = "Showing first 500 items";

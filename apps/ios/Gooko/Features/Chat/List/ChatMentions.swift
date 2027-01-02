@@ -291,7 +291,9 @@ extension ChatHistoryController {
             return openGookoURI(gooko, rowId: rowId)
         }
         if let mentioned = ChatMention.conversationId(from: url) { return openConversation(mentioned) }
-        guard let resolved = ChatMarkdown.openableURL(from: url) else { return }
+        guard let openable = ChatMarkdown.openableURL(from: url),
+            let resolved = ChatMapLinks.destination(of: openable, canOpen: UIApplication.shared.canOpenURL)
+        else { return }
         UIApplication.shared.open(resolved, options: [:], completionHandler: nil)
     }
 }

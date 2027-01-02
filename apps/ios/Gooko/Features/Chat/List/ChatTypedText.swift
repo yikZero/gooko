@@ -141,7 +141,7 @@ extension ChatMarkdown {
                 out.append(NSAttributedString(string: "\n", attributes: base))
             }
         }
-        return out
+        return withFoundLinks(out, color: nil)
     }
 
     private static func written(_ text: String, style: Style) -> NSAttributedString {
