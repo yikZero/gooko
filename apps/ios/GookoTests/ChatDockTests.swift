@@ -12,7 +12,7 @@ import UIKit
 @MainActor
 final class DockLab {
     /// One frame as it is on screen.
-    struct Frame {
+    struct Frame: Equatable {
         /// How far the keyboard is up.
         let keyboard: CGFloat
         /// The lower edge of the text field.
@@ -90,14 +90,21 @@ final class DockLab {
             sequence(first: list as UIResponder, next: \.next).lazy
                 .compactMap { $0 as? ChatHistoryController }.first)
         let (history, list) = (history, list)
+        // In real time a keyboard without keys: it takes its room as the system's does, whose keys are drawn again for each
+        // change to the text. On GitHub's Macs that held up the next frame, for up to a minute, and once its service ended
+        // and it went away by itself.
+        if isInRealTime { field.inputView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 300)) }
         // The keyboard of the case before is gone.
         let keyboard = keyboard
         await waitUntil {
             !history.rows.isEmpty && list.contentOffset.y > 0 && keyboard.frame.minY >= root.view.bounds.height
         }
         await history.settled()
+        if isInRealTime {
+            await over(#_sourceLocation) { [self] in isSettled($0) }
+            return
+        }
         await settle()
-        if isInRealTime { return }
         let layer = root.view.layer
         CATransaction.flush()
         layer.timeOffset = layer.convertTime(CACurrentMediaTime(), from: nil)
@@ -147,6 +154,35 @@ final class DockLab {
         CATransaction.flush()
     }
 
+    /// On screen the keyboard is where it goes, and the bars are those there is reason for. The pill of a command is away
+    /// while the keyboard is up.
+    private func isSettled(_ frame: Frame) -> Bool {
+        let jobs = app.conversations.first?.runningJobs ?? 0
+        return (frame.keyboard > 100) == isUp && (frame.queue != nil) == !chat.queuedMessages.isEmpty
+            && (frame.bar != nil) == (jobs > 0 && !isUp)
+    }
+
+    /// In real time: what changed shows (`isThere`), and nothing has moved for 30 frames since. Each frame on the way is
+    /// looked at. No time says this: on a slow Mac the first frame after a change can come late, and only then do the
+    /// animations begin.
+    private func over(_ at: SourceLocation, _ isThere: (Frame) -> Bool) async {
+        let end = ContinuousClock.now + .seconds(60)
+        var still = 0
+        while still < 30 {
+            RunLoop.main.pass()
+            try? await Task.sleep(for: .milliseconds(8))
+            let (before, now) = (frames.last, frame())
+            still = now == before && !history.scroll.isGliding && isThere(now) ? still + 1 : 0
+            frames.append(now)
+            if still < 30, ContinuousClock.now > end {
+                Issue.record(
+                    "It is \(isThere(now) ? "still moving" : "not there"): \(now), before \(String(describing: before)), \(scene)",
+                    sourceLocation: at)
+                return
+            }
+        }
+    }
+
     private var isUp: Bool { keyboard.frame.minX == 0 && keyboard.frame.minY < window.bounds.height - 100 }
 
     /// Where the keyboard is and who has it, for a test that waits for it in vain.
@@ -192,11 +228,15 @@ final class DockLab {
     }
 
     /// The keyboard is up, or away, and nothing moves.
-    func rest(typing on: Bool) async {
+    func rest(typing on: Bool, at: SourceLocation = #_sourceLocation) async {
         await type(on)
-        pass(40)
-        await settle()
-        pass(1)
+        if isInRealTime {
+            await over(at) { [self] in isUp == on && isSettled($0) }
+        } else {
+            pass(40)
+            await settle()
+            pass(1)
+        }
         if isUp != on { Issue.record("The keyboard does not stay \(on ? "up" : "away"): \(scene)") }
     }
 
@@ -264,16 +304,16 @@ final class DockLab {
         }
     }
 
-    /// What changes now, as it is on screen until it is over. In real time, which is the one of SwiftUI's animations.
-    func watch(_ change: () -> Void) async {
-        record()
+    /// What changes now, as it is on screen until it is over: `isThere` tells its end from the first frame. In real time,
+    /// which is the one of SwiftUI's animations.
+    func watch(
+        at: SourceLocation = #_sourceLocation, _ change: () -> Void,
+        until isThere: (_ first: Frame, _ now: Frame) -> Bool
+    ) async {
+        let first = frame()
+        frames = [first]
         change()
-        let end = ContinuousClock.now + .milliseconds(700)
-        while ContinuousClock.now < end {
-            RunLoop.main.pass()
-            try? await Task.sleep(for: .milliseconds(8))
-            frames.append(frame())
-        }
+        await over(at) { isThere(first, $0) }
     }
 
     private func frame() -> Frame {

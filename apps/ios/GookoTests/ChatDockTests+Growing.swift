@@ -41,13 +41,16 @@ extension ChatDockTests {
         await lab.watch {
             lab.wait(0)
             lab.app.takeBack(waiting.messages, conversation: "s-1")
+        } until: { first, now in
+            now.queue == nil && (waiting == .oneText || now.card.height - first.card.height > 15)
         }
         let (first, last) = (try #require(lab.frames.first), try #require(lab.frames.last))
         let card = try #require(first.queue, "they wait")
         #expect(last.queue == nil, "none waits any more")
         #expect((first.bar == nil) == typing && (last.bar == nil) == typing, "a command runs")
         #expect(waiting == .oneText || last.card.height - first.card.height > 15, "the composer grows")
-        #expect(lab.frames.filter { $0.queue != nil }.count > 4, "it is looked at on its way")
+        let moving = lab.frames.drop { $0 == first }
+        #expect(moving.filter { $0.queue != nil }.count > 2, "it is looked at on its way")
         let way: CGFloat = last.end < first.end ? -1 : 1
         var before = first
         for (index, frame) in lab.frames.enumerated() {
@@ -85,13 +88,16 @@ extension ChatDockTests {
                 case .quote: store.setQuote(grows ? MessageQuote(text: "A passage") : nil, for: "s-1")
                 case .lines: store.setText(grows ? "one\ntwo\nthree\nfour" : "", for: "s-1")
                 }
+            } until: { first, now in
+                abs(now.card.height - first.card.height) > 15
             }
             let (first, last) = (try #require(lab.frames.first), try #require(lab.frames.last))
             let (from, to) = (try #require(first.queue), try #require(last.queue))
             let gap = first.card.minY - from.maxY
             #expect(abs(last.card.height - first.card.height) > 15, "the composer changes")
             #expect((abs(to.height - from.height) > 15) == joins, "the card changes")
-            #expect(lab.frames.count > 20, "it is looked at on its way")
+            let heights = Set(lab.frames.map(\.card.height)).subtracting([first.card.height, last.card.height])
+            #expect(heights.count > 2, "it is looked at on its way")
             for (index, frame) in lab.frames.enumerated() {
                 let now = try #require(frame.queue, "\(grows), frame \(index)")
                 let off = frame.card.minY - now.maxY - gap
